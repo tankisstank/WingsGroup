@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-04T13:53:00.073Z",
+  "verifiedAt": "2026-11-04T14:32:48.292Z",
   "project": {
     "id": "173b4ca7-5f3f-428f-a414-bcdf87064d22",
     "name": "WingsGo"
@@ -11,6 +11,12 @@
   "story": "US-094",
   "state": "Đang rà soát",
   "proof": "Partial; candidate local only",
+  "technicalReview": {
+    "verdict": "GO candidate/local",
+    "commit": "4146f8ccc996ee8d9bbde168a2b887663e35e3fe",
+    "findingsP1P2P3": 0,
+    "log": "us094-implementation-20261104/release-review-resumed.log"
+  },
   "dateMeaning": "Actual implementation/review checkpoint04Nov; original requirements02Nov retained, no production release promise",
   "checks": {
     "items": 11,

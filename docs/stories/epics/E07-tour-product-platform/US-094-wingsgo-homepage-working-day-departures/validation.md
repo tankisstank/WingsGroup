@@ -124,3 +124,7 @@ Final root commands and outcomes (evidence under `E:/repo/WingsTravel/us094-impl
 - Earlier native CMS editor save, four VI/EN desktop/mobile views, empty states, full schedule and CTA form evidence retained in the same leader folder.
 
 Codex first release review found two P2 issues; AGY corrected both and root regressions now pass. Independent follow-up review was interrupted by provider usage limit before its verdict (`../release-review2.log` in run root). **No final independent GO claimed.** Story remains in review, not closed/released. No push/deploy/production CMS changes. Actual holiday calendar is not supplied; all QA calendar data synthetic. ARM64 runtime and complete repository suite not run.
+
+### Resumed independent review — 04/11/2026
+
+Final Codex verdict on application candidate4146f8cc: **GO for candidate/local technical readiness**, no remaining P1/P2/P3 in remediation scope. Reviewer independently reran109 unit/4 component (exit0) and canonical-ID/confirmation assertions under UTC and Asia/Bangkok (both PASS). See audit.md and run/release-review-resumed.log. Prior quota interruption is resolved. No app changes since final root171unit/98component/build/postbuild/browser checks, so those results remain applicable. AC10 still Partial pending actual annual holiday source and confirmation; no production/ARM64 or Full delivery claim.

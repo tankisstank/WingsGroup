@@ -106,3 +106,7 @@ Current status **Đang rà soát / Partial**, Harness in_progress. AC1–9 in re
 ### Plane readback after implementation sync
 
 `plane:preview` and filtered `plane:sync:workitems` exit0, patchedCount11/missingCount0. API readback2026-11-04T13:53Z confirms original11 IDs, E07 parent,10 children, ownerc0508g, all actual checkpoint dates04Nov, no generic names/missing dates/incorrect parents or states. Story/AC1–9 Đang rà soát, AC10 Chờ xác nhận. See plane-candidate-verification.json. Existing plan limits: no Initiatives support; archived unrelated projects preserved. No structure/pages imports required.
+
+### Codex release review resumed — 04/11/2026
+
+Same independent Codex session resumed after quota recovery; final GO for candidate/local technical readiness on4146f8cc, no remaining P1/P2/P3 in remediation scope. Reviewer109unit/4component and UTC/Bangkok assertion checks exit0. Quota-related pending gate above is resolved. Application unchanged; documentation/tracking follow-up only. Current story remains Đang rà soát / Partial and AC10 Chờ xác nhận for actual annual calendar/source by editor/admin. No push/deploy/production writes; do not equate technical candidate GO with Full delivery. Evidence release-review-resumed.log and audit.md; filtered Plane sync/readback refreshed after this update.

@@ -85,3 +85,14 @@ Final production-mode local HTTP ACL checks pass, including existing site-manage
 Codex follow-up review session01a1a6d0-584d-7b13-ad4d-73209475331e independently ran109 unit and4 component tests successfully but then hit provider usage limit before returning a verdict. The two original findings are resolved by code and independent root tests; **final Codex release GO remains pending**, so no story closure or deployment is authorized by this evidence. Logs: run/release-review2.log, leader/unit-final.log, component-final.log, build-final.log, postbuild-final.log, http-boundary-final.log, production-mode-*.log/png.
 
 Calendar ownership decision is editor/admin, not a requirement for a new user collection or approval workflow. Real annual holiday source and confirmation remain pending; synthetic test data must never be imported to production.
+
+## Codex resumed release verdict — 04/11/2026 21:31 ICT
+
+Quota restored; resumed the same independent session01a1a6d0-584d-7b13-ad4d-73209475331e against clean candidate4146f8ccc996ee8d9bbde168a2b887663e35e3fe. Final verdict **GO — candidate/local technical readiness**, exit0; **no remaining P1/P2/P3 within remediation scope**. This supersedes the pending-review note above.
+
+- Canonical serial IDs: safe positive integer/canonical decimal only; parser duplicate detection and selector identity share the same helper. Reviewer independently asserted11/"11" duplicate rejection and explicit-route selection.
+- Confirmation: explicit timezone and real date/time required; parser and runtime share validation. UTC and Asia/Bangkok assertions both PASS, including aliases, rolled times, invalid offsets, equivalent instants and future confirmation.
+- Catalog fixture clock remains scoped to the one Date-sensitive test with cleanup; no application catalog changes.
+- Independent reviewer reran109 unit +4 component tests, all exit0; additional timezone assertions exit0. Root broader171 unit/98 component, lint/build/postbuild and browser/HTTP evidence remains applicable: application code unchanged since reviewed commit.
+
+Full transcript `E:/repo/WingsTravel/us094-implementation-20261104/release-review-resumed.log`. No production changes, no new code fixes needed. Remaining operational acceptance is actual annual holiday source/calendar confirmation by editor/admin. ARM64 runtime and production application remain unverified; this verdict does not authorize deployment or claim Full delivery.
