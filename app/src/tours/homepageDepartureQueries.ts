@@ -113,6 +113,7 @@ export const getHomepageDepartureCandidates = async ({
       collection: 'tour-departures' as never,
       depth: 2,
       draft: false,
+      fallbackLocale: false,
       limit: 200,
       locale,
       overrideAccess: false,
@@ -170,6 +171,110 @@ export const getHomepageDepartureCandidates = async ({
 
     return true
   })
+
+  const isBlank = (val: unknown): boolean =>
+    typeof val !== 'string' || !val.trim()
+
+  if (locale === 'en' && validDocs.length > 0) {
+    const docsNeedingFallback = validDocs.filter((doc) => {
+      const prod = doc.tourProduct as Record<string, unknown> | null
+      const prodTitle = prod?.title
+      return (
+        isBlank(doc.airline) ||
+        isBlank(doc.departureCity) ||
+        isBlank(prodTitle)
+      )
+    })
+
+    const missingIds = docsNeedingFallback.map((doc) => doc.id)
+    for (let offset = 0; offset < missingIds.length; offset += 200) {
+      const batchIds = missingIds.slice(offset, offset + 200)
+      const viRes = await payload.find({
+        collection: 'tour-departures' as never,
+        depth: 2,
+        draft: false,
+        fallbackLocale: false,
+        limit: 200,
+        locale: 'vi',
+        overrideAccess: false,
+        pagination: false,
+        populate: {
+          'tour-products': {
+            _status: true,
+            durationDays: true,
+            durationNights: true,
+            heroMedia: true,
+            itineraryPdf: true,
+            market: true,
+            site: true,
+            slug: true,
+            summary: true,
+            title: true,
+          },
+        },
+        where: {
+          and: [
+            where,
+            { id: { in: batchIds } },
+          ],
+        },
+      })
+
+      const viDocsById = new Map<string, Record<string, unknown>>()
+      for (const viDoc of (viRes.docs || []) as Array<Record<string, unknown>>) {
+        viDocsById.set(String(viDoc.id), viDoc)
+      }
+
+      for (const doc of docsNeedingFallback) {
+        const viDoc = viDocsById.get(String(doc.id))
+        if (!viDoc) continue
+
+        // Validate fallback relationship/site/published
+        if (viDoc._status !== 'published') continue
+
+        const viDepSite = viDoc.site
+        const viDepSiteID =
+          viDepSite && typeof viDepSite === 'object' && 'id' in viDepSite
+            ? (viDepSite as { id: unknown }).id
+            : viDepSite
+        if (String(viDepSiteID) !== String(site.id)) continue
+
+        const viProd = viDoc.tourProduct as Record<string, unknown> | null
+        if (!viProd || typeof viProd !== 'object') continue
+        if (viProd._status !== 'published') continue
+
+        const viProdSite = viProd.site
+        const viProdSiteID =
+          viProdSite && typeof viProdSite === 'object' && 'id' in viProdSite
+            ? (viProdSite as { id: unknown }).id
+            : viProdSite
+        if (String(viProdSiteID) !== String(site.id)) continue
+
+        // Validate same product identity
+        const enProd = doc.tourProduct as Record<string, unknown>
+        const enProdID =
+          enProd && typeof enProd === 'object' && 'id' in enProd
+            ? (enProd as { id: unknown }).id
+            : enProd
+        const viProdID =
+          viProd && typeof viProd === 'object' && 'id' in viProd
+            ? (viProd as { id: unknown }).id
+            : viProd
+        if (String(viProdID) !== String(enProdID)) continue
+
+        // Fill ONLY missing airline/departureCity and missing product title
+        if (isBlank(doc.airline) && !isBlank(viDoc.airline)) {
+          doc.airline = viDoc.airline
+        }
+        if (isBlank(doc.departureCity) && !isBlank(viDoc.departureCity)) {
+          doc.departureCity = viDoc.departureCity
+        }
+        if (isBlank(enProd.title) && !isBlank(viProd.title)) {
+          enProd.title = viProd.title
+        }
+      }
+    }
+  }
 
   return validDocs.map((doc) =>
     normalizeDepartureCard(doc, false, effectiveNowDate, locale),
