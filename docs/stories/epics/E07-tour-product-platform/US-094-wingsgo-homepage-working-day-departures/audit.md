@@ -100,3 +100,7 @@ Full transcript `E:/repo/WingsTravel/us094-implementation-20261104/release-revie
 ## Public-sector calendar confirmation — 04/11/2026
 
 The user confirmed the Vietnam public-sector arrangement. The 2026–2027 source-backed bundle was applied only to the owned local PostgreSQL candidate. Routes, unrelated SiteSettings fields, and the other tenant remained unchanged; a repeat apply returned `noop`. Focused tests passed 58/58, and fresh browser checks passed at Vietnamese desktop1440 and English mobile390 with expected selections, localized CTA paths, no metadata leak, no horizontal overflow, and no console errors. Production CMS, ARM64 runtime, and deployment remain unverified.
+
+## Production authorization and gate — 04/11/2026
+
+User explicitly authorized production deployment and confirmed future holiday announcements are routine maintenance, not a blocker. Independent production review returned NO-GO pending three operational P2 prerequisites: policy/calendar before activation with cache invalidation and semantic VI/EN checks; encrypted production backup with actual restore and previous immutable image verification; exact ARM64 app/ops runtime evidence. One P3 found missing current-year calendars were explained as insufficient lead time after query returned no candidates. The selector now reports calendar-unconfirmed even for empty candidates and uncovered current year; regression assertions added. All prerequisites must be evidenced and independently reviewed before cutover. Transcript: run/leader/release-review-production.log.

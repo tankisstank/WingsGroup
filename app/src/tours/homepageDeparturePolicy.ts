@@ -304,6 +304,18 @@ export const selectHomepageDepartures = ({
   const effectiveNow = now ?? new Date()
   const results: HomepageDepartureSelectionResult[] = []
 
+  const currentYear = Number(toBusinessCalendarDay(effectiveNow)?.slice(0, 4))
+  const currentCalendarConfirmed = policy.calendars.some((calendar) =>
+    calendar.year === currentYear && isCalendarConfirmed(calendar, effectiveNow),
+  )
+  if (!currentCalendarConfirmed) {
+    return policy.routes.map((route) => ({
+      route,
+      departure: null,
+      reason: 'calendar-unconfirmed' as const,
+    }))
+  }
+
   // Memoize counts by civil target day within selector evaluation
   const dayCountCache = new Map<string, number | null>()
   const getWorkingDaysForDate = (departureDate: unknown): number | null => {

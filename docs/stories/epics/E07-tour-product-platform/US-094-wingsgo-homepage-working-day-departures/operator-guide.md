@@ -64,9 +64,9 @@ Lưu chính sách không publish tour hoặc xác nhận tồn chỗ. Release c�
 
 ## Áp dụng và rollback
 
-1. Trước phát hành, backup PostgreSQL và export riêng `homepageDeparturePolicy` từng site; ghi nhận giá trị cũ/hash và người sửa. Candidate này không chứa lịch chính thức.
-2. Chạy migration đã đăng ký `20261104_120000_homepage_departure_policy` theo runbook VPS ARM64, kiểm cột nullable và cấu hình tenant khác không đổi; rồi đưa code tương thích vào vận hành.
-3. Editor/admin nhập lịch thật, nguồn HTTP(S), người chuẩn bị/xác nhận và timestamp có timezone. Kiểm VI/EN và lịch đầy đủ trước nghiệm thu.
+1. Trước phát hành, backup PostgreSQL mã hóa và restore thử thành công, export riêng `homepageDeparturePolicy` từng site; ghi nhận giá trị cũ/hash và người sửa. Dùng bundle 2026–2027 đã được người dùng xác nhận, không dùng fixture QA.
+2. Chạy migration đã đăng ký `20261104_120000_homepage_departure_policy` theo runbook VPS ARM64, kiểm cột nullable và cấu hình tenant khác không đổi. Trước cutover, dùng operations image đúng candidate nạp policy đầy đủ cho WingsGo qua Payload, so sánh snapshot dưới row lock; giữ routes đang có, dừng nếu editor đã sửa.
+3. Xóa cache settings đúng tenant/locale sau commit, chạy candidate ARM64 với namespace cache riêng và đối chiếu VI/EN theo policy thật trước khi chuyển traffic. Nếu chọn sai đợt, metadata rò rỉ, lỗi CTA hoặc lịch đầy đủ bị ảnh hưởng thì không cutover; sau cutover kiểm lại cùng điều kiện và rollback image cũ nếu thất bại. Editor/admin tiếp tục quản lý lịch bằng CMS sau phát hành.
 4. Rollback nội dung: đọc lại current policy, so với snapshot sau áp dụng để tránh ghi đè thay đổi editor; chỉ restore policy của đúng SiteSettings record sau khi xử lý conflict. Dữ liệu tour không nằm trong rollback này.
 5. Rollback code: đưa code cũ vào trước; có thể giữ cột nullable. Chỉ chạy migration down sau backup policy, vì down xóa toàn bộ dữ liệu trong cột mới. Không chạy down khi code mới vẫn truy vấn cột.
 

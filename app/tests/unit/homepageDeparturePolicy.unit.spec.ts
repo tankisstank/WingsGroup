@@ -96,6 +96,8 @@ describe('US094 selection independent of shared schedule ranking', () => {
   })
   it('returns empty until calendars confirmed and after threshold/day changes', () => {
     expect(choose([departure(1, '2026-11-23')], { ...policy(), calendars: [] })[0]).toMatchObject({ departure: null, reason: 'calendar-unconfirmed' })
+    expect(choose([], { ...policy(), calendars: [] })[0]).toMatchObject({ departure: null, reason: 'calendar-unconfirmed' })
+    expect(choose([], policy(), '2027-01-04T00:00:00Z')[0]).toMatchObject({ departure: null, reason: 'calendar-unconfirmed' })
     expect(choose([departure(1, '2026-11-23')], policy(), '2026-11-03T00:00:00Z')[0].departure).toBeNull()
     const settings = policy()
     settings.routes[0].minimumWorkingDays = 15
