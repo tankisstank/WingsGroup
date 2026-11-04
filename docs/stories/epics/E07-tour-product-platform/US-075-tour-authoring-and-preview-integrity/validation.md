@@ -613,3 +613,13 @@ Redis operation, or Plane-date repair occurred during this UAT.
 - Screenshot phase 2 lỗi 10060, nguyên nhân chưa rõ. Browser sau gián đoạn ở `about:blank`; JSON tái dựng từ pane phải ghi provenance, không coi là raw DOM mới.
 - Codex preflight yêu cầu làm rõ implicit writes và residual cleanup; delta GO cho một draft probe sau chỉnh cleanup chỉ qua UI. Finding về role/transaction/coverage vẫn mở trước Full. Final review chỉ duyệt tính chính xác của báo cáo không đạt UAT.
 - Chi tiết finding và AC ledger: `docs/releases/us075-production-uat-20261104.md`; artefact: `us075-production-uat-20261104/`.
+
+## Candidate remediation sau production UAT — 2026-11-04
+
+- AGY hiện hữu sửa Site selector và itinerary validation navigator trên candidate base38c1bd2b. Super-admin dùng site API-readable; vai trò thường giao assignment/API. Chờ fetch trước prefill, giữ readOnly/existing, bảo toàn ID native. Server access/schema/migration không đổi.
+- Browser PostgreSQL riêng xác nhận lỗi UX: ngày đầu collapsed, ngày lỗi không mở/focus. Sửa dùng Payload SET_ROW_COLLAPSED, chờ first-row isLoading kết thúc và target visible; giữ thao tác collapse chủ ý. Nhập đầy đủ rồi Save/reload không mất hai ngày, không kết luận lỗi mất dữ liệu.
+- Root independent: 74 component / 25 unit pass; browser manager chọn WingSide EN, dòng lỗi mở và focus đúng, Save Draft/reload giữ hai ngày. Admin WingsGo VI và editor fixed-site đã kiểm local. Logs mới, các vòng FAIL trước sửa và giới hạn seed/runtime được lưu trong report.
+- Codex delta GO cho patch, ba finding trước đã có regression và sửa. Không coi code review hoặc local QA là nghiệm thu production. Static/build outcome được ghi ở report cuối.
+- US-075 vẫn Partial / in_progress / Chờ xác nhận, không đóng task con. Chưa deploy/push/ghi CMS production đợt này; full preview/publish/gallery/freshness/mobile/role/rollback UAT còn mở. Không đổi các US005/081/088/095 đã accepted.
+- Report: `docs/releases/us075-remediation-20261104.md`; artefact: `us075-remediation-20261104/`.
+- Gate cuối: scoped ESLint, production webpack build (gồm TypeScript/static generation) và postbuild standalone đều exit0. Recovery tests chạy lại sau sửa lint mock: 9/9 pass. Build Windows x64; ARM64/production chưa kiểm trong đợt này.

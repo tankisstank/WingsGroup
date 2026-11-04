@@ -1,18 +1,25 @@
 import { cleanup, render, waitFor } from '@testing-library/react'
 import React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const formMocks = vi.hoisted(() => ({ fields: {} as Record<string, { errorMessage?: string; valid?: boolean }>, submitted: false }))
 
 vi.mock('@payloadcms/ui', () => ({
   useAllFormFields: () => [formMocks.fields, vi.fn()],
   useFormSubmitted: () => formMocks.submitted,
+  useDocumentInfo: () => ({ isEditing: true }),
 }))
 
 import TourItineraryValidationNavigator from '@/components/TourItineraryValidationNavigator'
 
+const originalGetClientRects = HTMLElement.prototype.getClientRects
+beforeEach(() => {
+  Object.defineProperty(HTMLElement.prototype, 'getClientRects', { configurable: true, value: () => [new DOMRect(0, 0, 100, 20)] })
+})
+
 afterEach(() => {
   cleanup()
+  Object.defineProperty(HTMLElement.prototype, 'getClientRects', { configurable: true, value: originalGetClientRects })
   vi.unstubAllGlobals()
   formMocks.fields = {}
   formMocks.submitted = false

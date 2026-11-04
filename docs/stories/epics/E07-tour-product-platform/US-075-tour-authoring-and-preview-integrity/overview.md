@@ -447,3 +447,9 @@ Trang chủ WingsGroup (`https://wingsgroup.vn`) gặp hiện tượng hiển th
 
 - **Nguyên nhân gốc rễ**: Tại `app/src/components/WingsGroupV3/model.ts`, hàm `isWingsGroupPublishedMedia` chỉ chấp nhận các tài sản chứa bộ metadata mock governance chặt chẽ (`governance.managedBy === 'wingsgroup-v3'`, SHA-256 hashes, và mảng phái sinh `responsiveDerivatives` AVIF/WebP). Khi biên tập viên tải ảnh thực tế lên qua CMS Admin, Payload thiết lập mặc định `managedBy = NULL` và `publicationState = 'pending'`. Do đó, `areAllHeroMediaGoverned` kích hoạt cơ chế fail-closed, triệt tiêu `slide.media = null` cho toàn bộ hero carousel.
 - **Giải pháp căn cơ (Source Fix)**: Cập nhật `isWingsGroupPublishedMedia` trong `model.ts` để công nhận các media chuẩn thuộc site `wings-group` (có `url` và `alt` hoặc `filename`) là hợp lệ để render công khai; đồng thời duy trì kiểm tra khắt khe đối với các tài sản do hệ thống quản trị (`governance.managedBy === 'wingsgroup-v3'`) và chặn ảnh ngoại lai từ tenant khác (`wings-go`, v.v.). Bổ sung unit test suite hoàn chỉnh trong `wingsGroupV3PublicModel.unit.spec.ts`.
+
+### Candidate sửa lỗi Site và phục hồi validation — 2026-11-04
+
+AGY sửa picker Site cho super-admin không assignment; giữ quyền site của editor/manager, readOnly và tour hiện hữu. Navigator tự mở ngày đầu sau khi Payload tải xong, mở dòng lỗi và focus vào field hiển thị. Root kiểm độc lập 74 component/25 unit và browser PostgreSQL riêng: Save Draft/reload giữ hai ngày trên WingsGo VI/WingSide EN. Codex delta GO cho patch. Chi tiết build/static, review và giới hạn: `docs/releases/us075-remediation-20261104.md`.
+
+Candidate chưa triển khai; US-075 vẫn Partial / Chờ xác nhận. Cần hoàn tất UAT production preview/publish, gallery/freshness/mobile, quyền và rollback trước nghiệm thu Full. Không đổi dữ liệu production để xử lý khác biệt baseline chưa rõ actor.
