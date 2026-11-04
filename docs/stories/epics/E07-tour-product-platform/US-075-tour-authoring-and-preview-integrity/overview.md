@@ -6,6 +6,8 @@ in_progress / Chờ xác nhận — đối soát 2026-11-04, proof Partial. Lỗ
 
 Còn thiếu UAT toàn luồng Save→Preview→Publish, gallery, itinerary validation và phân quyền VI/EN WingsGo/WingSide trên runtime hiện hành. Chưa đóng toàn bộ bảy AC bằng bằng chứng của riêng tour181.
 
+Production UAT 2026-11-04 qua AGY: **chưa đạt nghiệm thu**. Super-admin `sites=[]` không chọn được Site bắt buộc ở màn hình tạo tour; Save draft báo required ở Site và itinerary. Không tạo được fixture, chưa chạy hết Preview/Publish. Query PostgreSQL xác nhận fixtureProducts=0, public fixture404; baseline có thay đổi nonfixture đồng thời chưa xác định actor, không tuyên bố dữ liệu bất biến. Báo cáo: `docs/releases/us075-production-uat-20261104.md`. Giữ Partial và bảy AC chưa đóng.
+
 Trạng thái hiện tại: `docs/releases/us-status-20261104.md`. Các finding/checkpoint bên dưới là lịch sử; giữ nguyên ngày và bằng chứng đã ghi nhận.
 
 ## Lane

@@ -601,3 +601,15 @@ Redis operation, or Plane-date repair occurred during this UAT.
 - Production release `release-5585697` activated. Existing authenticated Edge tab now renders tour 181, title input enabled, published departure loaded, itinerary tab has 11 rows. Flight resolves `default`, with no new browser errors or server invalid-element errors.
 - No production tour/departure content was saved during QA. Earlier US-075 acceptance gaps remain separate; this follow-up does not mark the entire story accepted.
 - Full report and rollback: `docs/releases/cms-tour-edit-20261103.md`. Local evidence: `cms-tour-edit-20261103/production-qa.json`, `local-flight.json`, `codex-review.md`, build/test/deployment logs.
+
+## Production UAT qua AGY — 2026-11-04
+
+- Người dùng yêu cầu dùng pane AGY hiện có để kiểm thử/nghiệm thu toàn luồng. Pane chính `wP:p1`, session `c16b0794-77d4-4ee3-b1c0-dcb713baf22b`; giữ phiên AGY US-093.
+- Mã ứng dụng candidate `55c5b0f7` trùng production `2265e13`. Focused tests: 43 unit / 39 component pass; không thay thế live UAT.
+- Tour 181: form mở, departure 411, wrapper 381 và 11 ngày lịch trình quan sát được; không sửa nội dung tour này.
+- AC1 FAIL: super-admin có sites rỗng, đọc đủ 6 site qua API nhưng form tạo tour không có picker Site; vẫn báo “Tài khoản chưa được gán site.” sau chọn phạm vi WingsGo/WingSide. Component chỉ render picker nếu `getTourAuthoringSiteState` trả `choose`, không xử lý global admin có sites rỗng.
+- Synthetic Save draft bị required ở Site và itinerary; chưa xác nhận các field khác hợp lệ. Không bypass bằng API seed hoặc đổi quyền. Query DB sau test xác nhận `fixtureProducts=0`; public fixture trên WingsGo trả 404. Preview/publish, gallery/freshness/mobile, quyền và PostgreSQL rollback còn thiếu proof; chưa nghiệm thu.
+- Backup mã hóa và disposable restore đạt, không restore production. Baseline hash đối soát FAIL: 79 hash cũ khác, 1186 hash mới; metadata thấy nonfixture tour 184/185, pages 388/389, departures 414–418, media 1523–1526 thay đổi sau probe. Chưa xác định actor. Không sửa/xóa/restore các record đó; không tuyên bố dữ liệu bất biến.
+- Screenshot phase 2 lỗi 10060, nguyên nhân chưa rõ. Browser sau gián đoạn ở `about:blank`; JSON tái dựng từ pane phải ghi provenance, không coi là raw DOM mới.
+- Codex preflight yêu cầu làm rõ implicit writes và residual cleanup; delta GO cho một draft probe sau chỉnh cleanup chỉ qua UI. Finding về role/transaction/coverage vẫn mở trước Full. Final review chỉ duyệt tính chính xác của báo cáo không đạt UAT.
+- Chi tiết finding và AC ledger: `docs/releases/us075-production-uat-20261104.md`; artefact: `us075-production-uat-20261104/`.
