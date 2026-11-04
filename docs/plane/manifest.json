@@ -650,11 +650,23 @@
       "phase": "Phase 1",
       "workstream": "Tours",
       "customerVisible": "Yes",
-      "startDate": "2026-11-02",
-      "targetDate": "2026-11-02",
-      "planeStateOverride": "Đã lên kế hoạch",
-      "proofStatusOverride": "Pending",
-      "proofStatusNote": "Soạn yêu cầu và 10 AC ngày 02/11/2026, chưa triển khai hoặc có proof ứng dụng. Ngày start/target là mốc soạn yêu cầu, không phải deadline triển khai hay nghiệm thu. Chỉ áp dụng khối Lịch khởi hành sắp tới trên homepage WingsGo VI/EN. Mốc ban đầu 7 ngày làm việc cho Malaysia/Singapore/Thái Lan, 14 cho tuyến khác; editor cấu hình thêm tuyến và mốc riêng, tuyến kết hợp dùng một mốc chung chỉ định. Chỉ đếm ngày nằm giữa hôm nay và ngày đi theo lịch Việt Nam, loại thứ Bảy/Chủ nhật, lễ VN và nghỉ bù. Đủ đúng mốc được chọn. Lọc đủ điều kiện trước, ưu tiên nổi bật rồi ngày gần nhất; không có đợt thì thông báo và Xem toàn bộ lịch. Đợt sát ngày vẫn có trong lịch đầy đủ và được liên hệ sale. Tự xét lại theo ngày và thay đổi editor. Chủ lịch nghỉ, xử lý lịch thiếu và thời gian hiệu lực cụ thể còn chốt ở bước giải pháp; chưa chọn schema/UI/API. Harness planned, unit/integration/E2E/platform đều 0. Tám ví dụ đếm ngày tự kiểm khớp, không phải test sản phẩm. Source: docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/overview.md và validation.md."
+      "startDate": "2026-11-04",
+      "targetDate": "2026-11-04",
+      "planeStateOverride": "Đang rà soát",
+      "proofStatusOverride": "Partial",
+      "childStateOverrides": {
+        "1": "Đang rà soát",
+        "2": "Đang rà soát",
+        "3": "Đang rà soát",
+        "4": "Đang rà soát",
+        "5": "Đang rà soát",
+        "6": "Đang rà soát",
+        "7": "Đang rà soát",
+        "8": "Đang rà soát",
+        "9": "Đang rà soát",
+        "10": "Chờ xác nhận"
+      },
+      "proofStatusNote": "Triển khai candidate bắt đầu và review local ngày 04/11/2026, chưa push/deploy/ghi CMS production. Mốc target là checkpoint review thực tế, không phải cam kết phát hành; lịch sử soạn yêu cầu 02/11 giữ trong tracking. AGY thực hiện qua pane hiện hữu, Codex điều phối kiểm thử độc lập. Chính sách JSON nullable trên SiteSettings, editor/admin cập nhật và xác nhận; editor chỉ sửa policy đúng site, các field khác và createdAt được khóa. Calendar thiếu/chưa xác nhận không chọn đợt homepage; nguyên tắc đếm exclusive theo Việt Nam, 7/14 ngày, featured rồi gần nhất. Đã kiểm thực tế PostgreSQL up/down/up bảo toàn dữ liệu cũ, REST quyền/cách ly site, browser anonymous VI/EN 1440/390, CTA/form, lịch đầy đủ giữ đợt sát ngày, thay đổi ngưỡng/lịch nghỉ/nổi bật có hiệu lực sau request. 53 test tập trung đạt; regression unit171/171 và component98/98; lỗi fixture catalog phụ thuộc ngày đã cố định clock trong test. Scoped ESLint, build webpack gồm TypeScript và postbuild exit0; local production-mode HTTP/browser VI1440/EN390 đạt. Codex review đầu phát hiện2P2 đã sửa và kiểm lại độc lập; review cuối bị ngắt do provider usage limit, chưa có verdict GO nên chưa đóng story/phát hành. Chờ editor/admin cung cấp lịch nghỉ thật có nguồn và xác nhận cho từng năm; không dùng dữ liệu giả lập production. Source: docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/overview.md, validation.md, audit.md, operator-guide.md."
     },
     "US-086": {
       "projectKey": "core",

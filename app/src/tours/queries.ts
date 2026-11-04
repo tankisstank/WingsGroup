@@ -779,3 +779,5 @@ export const isConsultativeTourSite = async () => {
 
   return isConsultativeTourSiteCode(site?.code)
 }
+
+export { getHomepageDepartureCandidates } from './homepageDepartureQueries'

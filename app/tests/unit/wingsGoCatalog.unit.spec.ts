@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildCatalogCursorContext,
@@ -59,6 +59,8 @@ const card = (id: number, date: string, title = `Tour ${id}`) => ({
   summary: '',
   title,
 })
+
+afterEach(() => vi.useRealTimers())
 
 describe('WingsGo dynamic catalog constraints', () => {
   it('requires the WingsGo site, published product and wrapper, and a future published departure', () => {
@@ -293,6 +295,8 @@ describe('WingsGo dynamic catalog constraints', () => {
   })
 
   it('loads featured tours via getWingsGoFeaturedTours helper with locale and promoLabel', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-25T00:00:00Z'))
     const products = [
       product({ id: 1, slug: 'tour-1', title: 'Tour Seoul', wrapperPage: 101 }),
       product({ id: 2, slug: 'tour-2', title: 'Tour Tokyo', wrapperPage: 102 }),

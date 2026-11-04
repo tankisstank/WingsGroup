@@ -461,6 +461,7 @@ export async function renderCmsPageByPath({
             <WingsGoHomepageSections
               featuredTours={wingsGoFeaturedTours}
               locale={getCopyLocale(locale)}
+              policy={settings?.homepageDeparturePolicy}
             />
           ) : null}
           {useWingsGoTourCatalog ? (

@@ -512,8 +512,20 @@ export interface SiteSetting {
         }[]
       | null;
   };
-  updatedAt: string;
   createdAt: string;
+  /**
+   * Chính sách hiển thị lịch khởi hành trang chủ WingsGo (quy tắc tuyến, ngưỡng ngày làm việc và lịch nghỉ lễ). Chỉ áp dụng cho site WingsGo.
+   */
+  homepageDeparturePolicy?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3311,8 +3323,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  updatedAt?: T;
   createdAt?: T;
+  homepageDeparturePolicy?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
