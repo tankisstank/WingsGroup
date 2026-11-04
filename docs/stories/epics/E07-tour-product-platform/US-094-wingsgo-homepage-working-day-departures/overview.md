@@ -150,6 +150,6 @@ Mười tiêu chí trên được diễn giải bằng tình huống và bằng 
 
 - Một JSON không localized `homepageDeparturePolicy` trong SiteSettings; native JSON editor, một cột PostgreSQL nullable, không tạo collection hay đổi market enum.
 - Editor WingsGo được phân quyền hoặc admin/site-manager cập nhật và xác nhận lịch; editor chỉ sửa field chính sách trên record site của mình. Xác nhận là khai báo trách nhiệm vận hành, không phải luồng hai người phê duyệt được xác thực.
-- Lịch thiếu/chưa xác nhận làm khối homepage không chọn đợt; vẫn có liên kết lịch đầy đủ. Không dùng lịch nghỉ giả định trên production.
+- Lịch 2026–2027 theo phương án khối cơ quan nhà nước đã được người dùng xác nhận ngày 04/11/2026, đối chiếu nguồn công khai và chỉ áp dụng vào candidate local; chưa dùng cho production. Lịch thiếu/chưa xác nhận vẫn làm khối homepage không chọn đợt và giữ liên kết lịch đầy đủ.
 - Ưu tiên ID tour chỉ định trước market; tính lại mỗi request theo ngày Việt Nam và settings mới. Lịch đầy đủ/catalog giữ nguyên.
 - Xem [operator-guide.md](operator-guide.md) để nhập cấu hình. Run và kiến trúc: `us094-implementation-20261104/plan.md`; chỉ candidate, chưa push/deploy.

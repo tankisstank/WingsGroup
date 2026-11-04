@@ -111,7 +111,11 @@ Historical requirements-only checkpoint above remains unchanged. Current accepta
 | 7 | New day unit fixture; threshold/calendar/featured updates visible after request without restart | Pass local |
 | 8 | November9 near departure excluded homepage, retained in full schedule with original CTA | Pass browser |
 | 9 | Selected IDs3/4, prices2345/700, airline/date, EN CTA and prefilled contact form | Pass browser |
-| 10 | User assigns editor/admin; scoped ACL and guide implemented. Actual annual source/calendar confirmation outstanding | Partial |
+| 10 | User confirms public-sector calendar option; 2026–2027 source-backed bundle applied to isolated PostgreSQL candidate, idempotent noop verified, VI/EN desktop/mobile rechecked | Pass candidate/local |
+
+### Actual public-sector calendar confirmation — 04/11/2026
+
+The user confirmed the Vietnam public-sector holiday arrangement. The bundle is stored in `calendar-vn-public-sector-2026-2027.json`; source notes and rejected proposals are in `calendar-sources.md`. The local rehearsal applied only `SiteSettings.homepageDeparturePolicy.calendars`, preserved routes and the other tenant, then a second run returned `noop`. Focused calendar/application tests passed **58/58**; desktop1440 and English mobile390 browser checks passed with fresh screenshots and no console errors. This remains candidate/local evidence; no production CMS write or deployment occurred.
 
 Final root commands and outcomes (evidence under `E:/repo/WingsTravel/us094-implementation-20261104/leader/`):
 

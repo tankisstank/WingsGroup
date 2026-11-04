@@ -42,7 +42,7 @@ Mảng `calendars` gồm `year`, `holidays`, `substituteHolidays`, `sourceUrl`, 
 - Các nhãn là **tuyên bố vận hành trong quyền CMS**, không chứng minh hệ thống đã xác thực hai người phê duyệt.
 - Có thể lưu thông tin còn chờ xác nhận, nhưng lịch đó chưa được dùng để chọn đợt trên homepage. Timestamp xác nhận trong tương lai không hợp lệ cho lựa chọn.
 - Khoảng chuẩn bị qua năm cần đủ lịch đã xác nhận của các năm liên quan.
-- Doanh nghiệp phải chỉ định người thật và nguồn lịch chính thức trước vận hành. Candidate không tự xác nhận lịch lễ Việt Nam. Mẫu synthetic trong artefact chỉ dành cho QA local.
+- Người dùng đã xác nhận phương án khối cơ quan nhà nước ngày 04/11/2026. Candidate có bundle nguồn công khai cho 2026–2027 tại `calendar-vn-public-sector-2026-2027.json`; `calendar-sources.md` ghi nguồn bổ sung, ngày nghỉ bù và các đề xuất bị loại. Đây là xác nhận lựa chọn vận hành của người dùng, không phải xác thực hai người hay thông báo chính thức mới. Chỉ đưa dữ liệu vào production sau backup, đối chiếu lại thông báo mới nhất và được cho phép phát hành.
 
 ## Kết quả và thời gian có hiệu lực
 

@@ -96,3 +96,7 @@ Quota restored; resumed the same independent session01a1a6d0-584d-7b13-ad4d-7320
 - Independent reviewer reran109 unit +4 component tests, all exit0; additional timezone assertions exit0. Root broader171 unit/98 component, lint/build/postbuild and browser/HTTP evidence remains applicable: application code unchanged since reviewed commit.
 
 Full transcript `E:/repo/WingsTravel/us094-implementation-20261104/release-review-resumed.log`. No production changes, no new code fixes needed. Remaining operational acceptance is actual annual holiday source/calendar confirmation by editor/admin. ARM64 runtime and production application remain unverified; this verdict does not authorize deployment or claim Full delivery.
+
+## Public-sector calendar confirmation — 04/11/2026
+
+The user confirmed the Vietnam public-sector arrangement. The 2026–2027 source-backed bundle was applied only to the owned local PostgreSQL candidate. Routes, unrelated SiteSettings fields, and the other tenant remained unchanged; a repeat apply returned `noop`. Focused tests passed 58/58, and fresh browser checks passed at Vietnamese desktop1440 and English mobile390 with expected selections, localized CTA paths, no metadata leak, no horizontal overflow, and no console errors. Production CMS, ARM64 runtime, and deployment remain unverified.
