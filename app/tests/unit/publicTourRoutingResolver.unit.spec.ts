@@ -59,7 +59,10 @@ const fixture = () => {
       name: 'postgres',
       sessions: { snapshot: { db: {} } },
       execute: vi.fn(async () => undefined),
-      findOne: vi.fn(async (options: Doc) => data.pages.find((document) => matches(document, options.where)) || null),
+      findOne: vi.fn(async (options: Doc): Promise<Doc | null> => {
+        const page = data.pages.find((document) => matches(document, options.where))
+        return page ? { title: { vi: page.title }, hero: { vi: page.hero }, layout: { vi: page.layout } } : null
+      }),
       beginTransaction: vi.fn(async () => 'snapshot'),
       commitTransaction: vi.fn(async () => undefined),
       rollbackTransaction: vi.fn(async () => undefined),
@@ -417,5 +420,8 @@ describe('publicTourRouting published identity and provenance', () => {
     await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
       .rejects.toThrow('Page SQL timeout')
     expect(state.payload.db.rollbackTransaction).toHaveBeenCalledWith('snapshot')
+    state.payload.db.findOne.mockResolvedValueOnce({ title: { en: 'Other language only' } })
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
+      .resolves.toEqual({ action: 'notFound' })
   })
 })

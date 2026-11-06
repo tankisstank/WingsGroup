@@ -433,7 +433,17 @@ export const resolvePublicTourRoute = async (
         where: { and: [{ id: { equals: scope.pageID } }, { site: { equals: scope.siteID } },
           { pathname: { equals: scope.pathname } }, { _status: { equals: 'published' } }] },
       }) : null
-      if (!hasRenderableLocalizedPageContent(page)) decision = missing
+      // Adapter reads retain locale maps; select only the requested locale, without fallback.
+      const localized = page as null | {
+        title?: Partial<Record<SupportedLocaleCode, string>>
+        hero?: Partial<Record<SupportedLocaleCode, { richText?: unknown }>>
+        layout?: Partial<Record<SupportedLocaleCode, unknown[]>>
+      }
+      if (!hasRenderableLocalizedPageContent(localized ? {
+        title: localized.title?.[scope.locale],
+        hero: localized.hero?.[scope.locale],
+        layout: localized.layout?.[scope.locale],
+      } : null)) decision = missing
     }
     await applyReadBudget(payload, req)
     await payload.db.commitTransaction(transactionID)
