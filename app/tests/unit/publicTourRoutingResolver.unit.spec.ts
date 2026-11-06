@@ -168,6 +168,39 @@ describe('publicTourRouting published identity and provenance', () => {
       expect(await state.resolve(headers('wingsgo.vn', path))).not.toHaveProperty('target')
     }
   })
+  it('omits nested group and tab arrays in both current and version identity reads', async () => {
+    const state = fixture()
+    const nestedGroup = {
+      type: 'group',
+      name: 'nestedWrapper',
+      flattenedFields: [{
+        type: 'tab',
+        name: 'panel',
+        flattenedFields: [{
+          type: 'group',
+          name: 'body',
+          flattenedFields: [
+            { type: 'array', name: 'cards' },
+            { type: 'group', name: 'emptyGroup', flattenedFields: [] },
+          ],
+        }],
+      }],
+    }
+    state.payload.collections.pages.config.flattenedFields.push(nestedGroup)
+    await expect(state.resolve(headers())).resolves.toEqual({ action: 'redirect', target: '/tour/new' })
+    const expected = { nestedWrapper: { panel: { body: { emptyGroup: {} } } } }
+    const pageReads = state.payload.find.mock.calls.map(([query]) => query).filter((query) => query.collection === 'pages')
+    const versionReads = state.payload.findVersions.mock.calls.map(([query]) => query).filter((query) => query.collection === 'pages')
+    expect(pageReads.length).toBeGreaterThan(0)
+    expect(versionReads.length).toBeGreaterThan(0)
+    for (const query of pageReads) {
+      expect(query.select).toMatchObject({ id: true, site: true, ...expected })
+    }
+    for (const query of versionReads) {
+      expect(query.select.version).toMatchObject(expected)
+    }
+  })
+
   it('proves actual rename shape: same product with different original/current wrappers', async () => {
     const state = fixture()
     await expect(state.resolve(headers())).resolves.toEqual({ action: 'redirect', target: '/tour/new' })

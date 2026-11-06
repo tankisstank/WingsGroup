@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest, Where } from 'payload'
+import type { FlattenedField, Payload, PayloadRequest, Where } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
 import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import {
@@ -56,15 +56,18 @@ const none: PublicTourRouteDecision = { action: 'none' }
 const missing: PublicTourRouteDecision = { action: 'notFound' }
 
 const identityProjection = (payload: Payload, collection: string, select: Record<string, unknown>) => {
-  const projection = { ...select }
-  const fields = payload.collections?.[collection as keyof typeof payload.collections]?.config.flattenedFields || []
-  // Payload 3.84 traverses omitted groups with select=undefined, hydrating their arrays.
-  for (const field of fields) {
-    if ((field.type === 'group' || field.type === 'tab') && !(field.name in projection)) {
-      projection[field.name] = {}
+  const omitGroups = (fields: FlattenedField[], selected: Record<string, unknown>) => {
+    const projection: Record<string, unknown> = { ...selected }
+    // Payload 3.84 hydrates arrays whenever a nested group receives select=undefined.
+    for (const field of fields) {
+      if ((field.type === 'group' || field.type === 'tab') && !(field.name in projection)) {
+        projection[field.name] = omitGroups(field.flattenedFields || [], {})
+      }
     }
+    return projection
   }
-  return projection
+  const fields = payload.collections?.[collection as keyof typeof payload.collections]?.config.flattenedFields || []
+  return omitGroups(fields, select)
 }
 
 const applyReadBudget = async (payload: Payload, req: PayloadRequest) => {
