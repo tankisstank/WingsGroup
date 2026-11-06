@@ -105,13 +105,16 @@ const getCandidates = async (
   const result = await payload.find({
     collection: 'posts',
     draft: false,
-    depth: 3,
+    depth: fallbackSlugs ? 0 : 3,
     fallbackLocale: false,
     limit: 3,
     locale: locale as SupportedLocaleCode | undefined,
     overrideAccess: true,
     pagination: false,
     sort: '-publishedAt',
+    ...(fallbackSlugs ? {
+      select: { _status: true, content: true, site: true, slug: true, title: true },
+    } : {}),
     where,
   })
 

@@ -375,7 +375,7 @@ export const getWingsGoScheduleSnapshot = async ({
           durationNights: true,
           heroMedia: true,
           editorialBadges: true,
-          wrapperPage: true,
+          ...(locale === 'en' && !draft ? { wrapperPage: true } : {}),
         },
       } as any,
     })

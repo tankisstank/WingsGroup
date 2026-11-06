@@ -85,6 +85,11 @@ describe('US-093 Phase 1A - Schedule Snapshot & Integration Contracts', () => {
     expect(snapshot).not.toBeNull()
     // 250 in page 1 + 20 in page 2 - 6 overlapping (245..250) = 264 total unique rows
     expect(snapshot?.rows.length).toBe(264)
+    for (const [query] of mocks.find.mock.calls) {
+      if (query.collection === 'tour-departures') {
+        expect(query.populate['tour-products']).not.toHaveProperty('wrapperPage')
+      }
+    }
     // Check pagination was called with page 1 and page 2
     expect(mocks.find).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -456,6 +461,100 @@ describe('US-093 Phase 1A - Schedule Snapshot & Integration Contracts', () => {
 
     // verifiedDay computed from latest verifiedAt ('2027-01-16T10:00:00.000Z' -> '2027-01-16')
     expect(snapshot?.stats.verifiedDay).toBe('2027-01-16')
+  })
+})
+
+describe('US-093 schedule wrapper population and EN public visibility', () => {
+  const wrapper = {
+    id: 'wrapper-test',
+    site: 7,
+    _status: 'published',
+    pathname: '/tour/tour-test',
+    title: 'English tour page',
+  }
+  const departure = {
+    id: 'dep-test',
+    departureDate: '2027-02-10T00:00:00.000Z',
+    airline: 'Vietnam Airlines',
+    departureCity: 'hanoi',
+    tourProduct: {
+      id: 'tour-test',
+      site: 7,
+      _status: 'published',
+      slug: 'tour-test',
+      title: 'English tour',
+      wrapperPage: wrapper.id,
+    },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it.each([
+    { locale: 'vi' as const, draft: false, requestsWrapper: false },
+    { locale: 'vi' as const, draft: true, requestsWrapper: false },
+    { locale: 'en' as const, draft: true, requestsWrapper: false },
+    { locale: 'en' as const, draft: false, requestsWrapper: true },
+  ])('requests wrapperPage=$requestsWrapper for $locale with draft=$draft', async ({
+    locale,
+    draft,
+    requestsWrapper,
+  }) => {
+    mocks.find.mockImplementation(async (options: any) => ({
+      docs: options.collection === 'pages' ? [wrapper] : [departure],
+      hasNextPage: false,
+    }))
+
+    const snapshot = await getWingsGoScheduleSnapshot({
+      locale,
+      draft,
+      now: new Date('2027-01-01T00:00:00.000Z'),
+    })
+
+    expect(snapshot?.rows.map((row) => row.id)).toEqual(['dep-test'])
+    const departureQueries = mocks.find.mock.calls
+      .map(([options]) => options)
+      .filter((options) => options.collection === 'tour-departures')
+    expect(departureQueries).toHaveLength(1)
+    const populatedProduct = departureQueries[0].populate['tour-products']
+    if (requestsWrapper) {
+      expect(populatedProduct).toHaveProperty('wrapperPage', true)
+    } else {
+      expect(populatedProduct).not.toHaveProperty('wrapperPage')
+      expect(mocks.find).not.toHaveBeenCalledWith(
+        expect.objectContaining({ collection: 'pages' }),
+      )
+    }
+  })
+
+  it.each([
+    { reason: 'invalid relation', relation: {}, page: null },
+    { reason: 'missing relation', relation: null, page: null },
+    { reason: 'unresolved relation', relation: wrapper.id, page: null },
+    { reason: 'cross-site wrapper', relation: wrapper.id, page: { ...wrapper, site: 99 } },
+    { reason: 'unpublished wrapper', relation: wrapper.id, page: { ...wrapper, _status: 'draft' } },
+    { reason: 'no wrapper title', relation: wrapper.id, page: { ...wrapper, title: ' ' } },
+    { reason: 'wrong wrapper path', relation: wrapper.id, page: { ...wrapper, pathname: '/tour/other' } },
+  ])('excludes EN public tours with $reason', async ({ relation, page }) => {
+    mocks.find.mockImplementation(async (options: any) => ({
+      docs: options.collection === 'pages'
+        ? (page ? [page] : [])
+        : [{
+            ...departure,
+            tourProduct: { ...departure.tourProduct, wrapperPage: relation },
+          }],
+      hasNextPage: false,
+    }))
+
+    const snapshot = await getWingsGoScheduleSnapshot({
+      locale: 'en',
+      draft: false,
+      now: new Date('2027-01-01T00:00:00.000Z'),
+    })
+
+    expect(snapshot?.rows).toEqual([])
+    expect(snapshot?.tours).toEqual({})
   })
 })
 
