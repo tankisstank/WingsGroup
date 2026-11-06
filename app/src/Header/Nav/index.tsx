@@ -122,6 +122,7 @@ export const HeaderNav: React.FC<{
   showSearch?: boolean
   siteCode?: string
   supportedLocales?: SupportedLocaleCode[]
+  tourPageLocales?: { path: string; locales: SupportedLocaleCode[] }
   themeKey?: string
   wingsGroupV3Home?: boolean
   wingsGroupV3Surface?: boolean
@@ -136,6 +137,7 @@ export const HeaderNav: React.FC<{
   showSearch = true,
   siteCode,
   supportedLocales,
+  tourPageLocales,
   themeKey,
   wingsGroupV3Home,
   wingsGroupV3Surface,
@@ -214,10 +216,13 @@ export const HeaderNav: React.FC<{
   const pathname = useSitePublicPathname()
   const searchParams = useSearchParams()
   const localeSwitchPathname = pathname || publicPathname || '/'
+  const localeSwitchRoute = getPublicRoutePathname(localeSwitchPathname)
   const availableLocales = getPublicLocaleMetadataForSite(supportedLocales).filter(
     (candidateLocale) =>
       !(isWingsGo && candidateLocale.code === 'en' &&
-        getWingsGoVietnameseFallbackPath(getPublicRoutePathname(localeSwitchPathname))),
+        (getWingsGoVietnameseFallbackPath(localeSwitchRoute) ||
+          (/^\/tour\/[^/]+$/u.test(localeSwitchRoute) &&
+            !(tourPageLocales?.path === localeSwitchRoute && tourPageLocales.locales.includes('en'))))),
   )
   const switcherLocales =
     siteCode === 'wings-group'

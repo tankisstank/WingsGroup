@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }))
-vi.mock('@/providers/SitePath', () => ({ useSitePublicPathname: () => '/' }))
+const mocks = vi.hoisted(() => ({ pathname: '/' }))
+vi.mock('@/providers/SitePath', () => ({ useSitePublicPathname: () => mocks.pathname }))
 vi.mock('@/components/SiteLink', () => ({
   SiteLink: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={String(href)} {...props}>{children}</a>
@@ -13,9 +14,26 @@ vi.mock('@/components/Link', () => ({ CMSLink: () => null }))
 
 import { HeaderNav } from '@/Header/Nav'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  mocks.pathname = '/'
+})
 
 describe('WingsGo hotline navigation', () => {
+  it('advertises only verified tour English and suppresses stale layout grants after navigation', () => {
+    mocks.pathname = '/tour/live'
+    const props = { data: { navItems: [] }, defaultLocale: 'vi' as const,
+      resolvedLocale: 'vi' as const, siteCode: 'wings-go', supportedLocales: ['vi', 'en'] as ('vi' | 'en')[] }
+    const { container, rerender } = render(<HeaderNav {...props} />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    rerender(<HeaderNav {...props} tourPageLocales={{ path: '/tour/live', locales: ['vi', 'en'] }} />)
+    expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/live')
+    mocks.pathname = '/tour/untranslated'
+    rerender(<HeaderNav {...props} tourPageLocales={{ path: '/tour/live', locales: ['vi', 'en'] }} />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    rerender(<HeaderNav {...props} siteCode="wing-side" />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeTruthy()
+  })
   it('hides rejected English publication links for WingsGo without changing another tenant', () => {
     const { container, rerender } = render(
       <HeaderNav data={{ navItems: [] }} defaultLocale="vi" resolvedLocale="vi" siteCode="wings-go" supportedLocales={['vi', 'en']} />,

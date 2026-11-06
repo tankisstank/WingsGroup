@@ -8,8 +8,19 @@ import type { SupportedLocaleCode } from './sitePaths'
 import { hasMatchingWingSideTourWrapper } from '@/tours/wingsSideTourViewModel'
 import { getCurrentSiteSettings } from './getSiteSettings'
 import { getWingsGoVietnameseFallbackPath } from './wingsGoLocalePolicy'
+import { resolvePublicTourRoute } from '@/tours/publicTourRoute'
+import { domainCandidates } from './siteDomains'
+import { cache } from 'react'
 
 type PayloadLike = Pick<Awaited<ReturnType<typeof getPayload>>, 'find'>
+
+// Header and metadata share the same public snapshot lookup within one render.
+const resolveTourLocale = cache(async (payload: PayloadLike, host: string, publicPath: string) =>
+  resolvePublicTourRoute(payload as Awaited<ReturnType<typeof getPayload>>, new Headers({
+    'x-site-host': host,
+    'x-public-path': publicPath,
+  })),
+)
 
 const normalizePathname = (pathname: string): string => {
   if (!pathname || pathname === '/') return '/'
@@ -32,6 +43,19 @@ export const queryPublishedPageLocalesByExactPath = async ({
   const publishedLocales: SupportedLocaleCode[] = []
 
   for (const candidateLocale of locales) {
+    if (site.code === 'wings-go' && /^\/tour\/[^/]+$/u.test(normalizedPathname)) {
+      try {
+        const decision = await resolveTourLocale(
+          payload,
+          domainCandidates(site.primaryDomain)[0] || '',
+          `${candidateLocale === site.defaultLocale ? '' : `/${candidateLocale}`}${normalizedPathname}`,
+        )
+        if (decision.action === 'none') publishedLocales.push(candidateLocale)
+      } catch {
+        console.warn('Tour locale publication lookup unavailable', normalizedPathname, candidateLocale)
+      }
+      continue
+    }
     if (
       site.code === 'wings-go' &&
       candidateLocale === 'en' &&

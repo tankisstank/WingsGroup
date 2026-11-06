@@ -26,6 +26,7 @@ interface HeaderClientProps {
   siteName?: null | string
   siteCode?: string
   supportedLocales?: SupportedLocaleCode[]
+  tourPageLocales?: { path: string; locales: SupportedLocaleCode[] }
   tagline?: null | string
   themeKey?: string
   wingsGroupV3Home?: boolean
@@ -49,6 +50,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   siteName,
   siteCode,
   supportedLocales,
+  tourPageLocales,
   tagline,
   themeKey,
   wingsGroupV3Home = false,
@@ -106,6 +108,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           showSearch={showSearch}
           siteCode={siteCode}
           supportedLocales={supportedLocales}
+          tourPageLocales={tourPageLocales}
           themeKey={themeKey}
           wingsGroupV3Home={wingsGroupV3Home}
           wingsGroupV3Surface={wingsGroupV3Surface}
