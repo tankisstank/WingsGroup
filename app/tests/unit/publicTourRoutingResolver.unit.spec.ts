@@ -59,6 +59,7 @@ const fixture = () => {
       name: 'postgres',
       sessions: { snapshot: { db: {} } },
       execute: vi.fn(async () => undefined),
+      findOne: vi.fn(async (options: Doc) => data.pages.find((document) => matches(document, options.where)) || null),
       beginTransaction: vi.fn(async () => 'snapshot'),
       commitTransaction: vi.fn(async () => undefined),
       rollbackTransaction: vi.fn(async () => undefined),
@@ -396,17 +397,24 @@ describe('publicTourRouting published identity and provenance', () => {
 
   it('runs localized renderability within the same budgeted snapshot and rolls back read failures', async () => {
     const state = fixture()
-    const check = vi.fn(async (req) => {
-      expect(req.transactionID).toBe('snapshot')
-      expect(req.context.publicTourDeadline).toBeGreaterThan(Date.now())
-      return false
-    })
     const publicHeaders = headers('wingsgo.vn', '/tour/new')
-    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, check))
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
       .resolves.toEqual({ action: 'notFound' })
-    expect(check).toHaveBeenCalledTimes(1)
-    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750,
-      async () => { throw new Error('Page SQL timeout') }))
+    expect(state.payload.db.findOne).toHaveBeenCalledWith(expect.objectContaining({
+      collection: 'pages', locale: 'vi',
+      req: expect.objectContaining({ transactionID: 'snapshot' }),
+      where: { and: [{ id: { equals: 85 } }, { site: { equals: 2 } },
+        { pathname: { equals: '/tour/new' } }, { _status: { equals: 'published' } }] },
+    }))
+    state.data.pages[1].title = 'Published wrapper'
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
+      .resolves.toEqual({ action: 'none' })
+    state.data.pages[1].title = 'Page'
+    state.data.pages[1].layout = [{ blockType: 'content' }]
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
+      .resolves.toEqual({ action: 'none' })
+    state.payload.db.findOne.mockRejectedValueOnce(new Error('Page SQL timeout'))
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, true))
       .rejects.toThrow('Page SQL timeout')
     expect(state.payload.db.rollbackTransaction).toHaveBeenCalledWith('snapshot')
   })

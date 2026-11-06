@@ -61,14 +61,28 @@ describe('WingsGo hotline navigation', () => {
     canonical.href = 'https://wingsgo.vn/tour/second'
     await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
   })
-  it('advertises only verified tour English and suppresses stale layout grants after navigation', () => {
+  it('revokes the initial layout grant permanently after current metadata removes EN', async () => {
     mocks.pathname = '/tour/live'
     const props = { data: { navItems: [] }, defaultLocale: 'vi' as const,
       resolvedLocale: 'vi' as const, siteCode: 'wings-go', supportedLocales: ['vi', 'en'] as ('vi' | 'en')[] }
-    const { container, rerender } = render(<HeaderNav {...props} />)
-    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
-    rerender(<HeaderNav {...props} tourPageLocales={{ path: '/tour/live', locales: ['vi', 'en'] }} />)
-    expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/live')
+    const canonical = document.createElement('link')
+    canonical.rel = 'canonical'
+    canonical.href = 'https://wingsgo.vn/tour/live'
+    canonical.setAttribute('data-tour-nav-test', '')
+    const english = document.createElement('link')
+    english.rel = 'alternate'
+    english.hreflang = 'en'
+    english.href = 'https://wingsgo.vn/en/tour/live'
+    english.setAttribute('data-tour-nav-test', '')
+    document.head.append(canonical, english)
+    const { container, rerender } = render(
+      <HeaderNav {...props} tourPageLocales={{ path: '/tour/live', locales: ['vi', 'en'] }} />,
+    )
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/live'))
+    english.remove()
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
+    canonical.remove()
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
     mocks.pathname = '/tour/untranslated'
     rerender(<HeaderNav {...props} tourPageLocales={{ path: '/tour/live', locales: ['vi', 'en'] }} />)
     expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()

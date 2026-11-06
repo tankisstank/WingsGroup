@@ -229,7 +229,8 @@ export const HeaderNav: React.FC<{
       const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
       const canonicalURL = canonical ? new URL(canonical.href, window.location.href) : null
       if (!canonicalURL || getPublicRoutePathname(canonicalURL.pathname) !== localeSwitchRoute) {
-        setTourAvailability((previous) => previous.metadata ? { ...previous, metadata: undefined } : previous)
+        setTourAvailability((previous) => previous.initial || previous.metadata
+          ? { ...previous, initial: false, metadata: undefined } : previous)
         return
       }
       const hasEnglish = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]'))
@@ -239,9 +240,9 @@ export const HeaderNav: React.FC<{
             getPublicRoutePathname(alternate.pathname) === localeSwitchRoute
         })
       setTourAvailability((previous) =>
-        previous.metadata?.path === localeSwitchRoute && previous.metadata.locales.includes('en') === hasEnglish
+        !previous.initial && previous.metadata?.path === localeSwitchRoute && previous.metadata.locales.includes('en') === hasEnglish
           ? previous
-          : { ...previous, metadata: { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] } },
+          : { ...previous, initial: false, metadata: { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] } },
       )
     }
     readCurrentMetadata()

@@ -19,6 +19,7 @@ import {
   type PublicTourRouteDecision,
 } from './publicTourRoutePath'
 import { getPublicTourLegacyRoute } from './publicTourLegacyRoutes'
+import { hasRenderableLocalizedPageContent } from '@/utilities/pageRuntimeResolvable'
 
 type Identity = {
   id: number | string
@@ -205,6 +206,7 @@ const resolveInSnapshot = async (
   const pages = await reads.find('pages', { and: [scope, pathWhere, published] }, pageSelect)
   if (pages.length > 1) return missing
   const page = pages[0]
+  req.context.publicTourPage = { siteID: site.id, pageID: page?.id, locale, pathname: identity.path }
 
   const token = previewCookie(headers).slice(PREVIEW_HANDOFF_COOKIE.length + 1)
   const preview = await verifyPreviewHandoff(token)
@@ -387,7 +389,7 @@ export const resolvePublicTourRoute = async (
   payload: Payload,
   headers: Headers,
   deadline = Date.now() + 750,
-  isRenderable?: (req: PayloadRequest) => Promise<boolean>,
+  requireRenderablePage = false,
 ): Promise<PublicTourRouteDecision> => {
   if (Date.now() >= deadline) throw new Error('Tour resolver deadline exceeded')
   const acquisition = payload.db.beginTransaction(
@@ -419,9 +421,19 @@ export const resolvePublicTourRoute = async (
   const req = { payload, transactionID, context: payload.db.name === 'postgres' ? { publicTourDeadline: deadline } : {} } as PayloadRequest
   try {
     let decision = await resolveInSnapshot(payload, req, headers)
-    if (decision.action === 'none' && isRenderable) {
+    if (decision.action === 'none' && requireRenderablePage) {
       await applyReadBudget(payload, req)
-      if (!(await isRenderable(req))) decision = missing
+      const scope = req.context.publicTourPage as {
+        siteID: string | number; pageID?: string | number; locale: SupportedLocaleCode; pathname: string
+      }
+      // One adapter query avoids access hooks that swallow errors and release the snapshot.
+      const page = scope.pageID ? await payload.db.findOne({
+        collection: 'pages', locale: scope.locale, req,
+        select: { title: true, hero: true, layout: true },
+        where: { and: [{ id: { equals: scope.pageID } }, { site: { equals: scope.siteID } },
+          { pathname: { equals: scope.pathname } }, { _status: { equals: 'published' } }] },
+      }) : null
+      if (!hasRenderableLocalizedPageContent(page)) decision = missing
     }
     await applyReadBudget(payload, req)
     await payload.db.commitTransaction(transactionID)
