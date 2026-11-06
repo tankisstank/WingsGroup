@@ -217,24 +217,31 @@ export const HeaderNav: React.FC<{
   const searchParams = useSearchParams()
   const localeSwitchPathname = pathname || publicPathname || '/'
   const localeSwitchRoute = getPublicRoutePathname(localeSwitchPathname)
-  const [metadataTourLocales, setMetadataTourLocales] = useState<typeof tourPageLocales>()
+  const [tourAvailability, setTourAvailability] = useState({
+    route: localeSwitchRoute, initial: true, metadata: undefined as typeof tourPageLocales,
+  })
+  if (tourAvailability.route !== localeSwitchRoute) {
+    setTourAvailability({ route: localeSwitchRoute, initial: false, metadata: undefined })
+  }
   useEffect(() => {
     if (!isWingsGo || !/^\/tour\/[^/]+$/u.test(localeSwitchRoute)) return
     const readCurrentMetadata = () => {
       const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-      if (!canonical) return
-      const canonicalURL = new URL(canonical.href, window.location.href)
-      if (getPublicRoutePathname(canonicalURL.pathname) !== localeSwitchRoute) return
+      const canonicalURL = canonical ? new URL(canonical.href, window.location.href) : null
+      if (!canonicalURL || getPublicRoutePathname(canonicalURL.pathname) !== localeSwitchRoute) {
+        setTourAvailability((previous) => previous.metadata ? { ...previous, metadata: undefined } : previous)
+        return
+      }
       const hasEnglish = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]'))
         .some((link) => {
           const alternate = new URL(link.href, window.location.href)
           return alternate.origin === canonicalURL.origin &&
             getPublicRoutePathname(alternate.pathname) === localeSwitchRoute
         })
-      setMetadataTourLocales((previous) =>
-        previous?.path === localeSwitchRoute && previous.locales.includes('en') === hasEnglish
+      setTourAvailability((previous) =>
+        previous.metadata?.path === localeSwitchRoute && previous.metadata.locales.includes('en') === hasEnglish
           ? previous
-          : { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] },
+          : { ...previous, metadata: { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] } },
       )
     }
     readCurrentMetadata()
@@ -242,7 +249,9 @@ export const HeaderNav: React.FC<{
     observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'hreflang'] })
     return () => observer.disconnect()
   }, [isWingsGo, localeSwitchRoute])
-  const currentTourLocales = metadataTourLocales?.path === localeSwitchRoute ? metadataTourLocales : tourPageLocales
+  const currentTourLocales = tourAvailability.route === localeSwitchRoute
+    ? tourAvailability.metadata || (tourAvailability.initial ? tourPageLocales : undefined)
+    : undefined
   const availableLocales = getPublicLocaleMetadataForSite(supportedLocales).filter(
     (candidateLocale) =>
       !(isWingsGo && candidateLocale.code === 'en' &&

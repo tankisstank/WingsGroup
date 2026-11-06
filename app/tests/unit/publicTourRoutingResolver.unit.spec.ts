@@ -393,4 +393,21 @@ describe('publicTourRouting published identity and provenance', () => {
     await vi.waitFor(() => expect(state.payload.db.rollbackTransaction).toHaveBeenCalledWith('late-transaction'))
     expect(state.payload.db.commitTransaction).not.toHaveBeenCalled()
   })
+
+  it('runs localized renderability within the same budgeted snapshot and rolls back read failures', async () => {
+    const state = fixture()
+    const check = vi.fn(async (req) => {
+      expect(req.transactionID).toBe('snapshot')
+      expect(req.context.publicTourDeadline).toBeGreaterThan(Date.now())
+      return false
+    })
+    const publicHeaders = headers('wingsgo.vn', '/tour/new')
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750, check))
+      .resolves.toEqual({ action: 'notFound' })
+    expect(check).toHaveBeenCalledTimes(1)
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, publicHeaders, Date.now() + 750,
+      async () => { throw new Error('Page SQL timeout') }))
+      .rejects.toThrow('Page SQL timeout')
+    expect(state.payload.db.rollbackTransaction).toHaveBeenCalledWith('snapshot')
+  })
 })

@@ -48,6 +48,18 @@ describe('WingsGo hotline navigation', () => {
     await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/second'))
     english.remove()
     await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
+    english.href = 'https://wingsgo.vn/en/tour/second'
+    document.head.append(english)
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeTruthy())
+    mocks.pathname = '/'
+    canonical.href = 'https://wingsgo.vn/'
+    english.remove()
+    rerender(<HeaderNav {...props} />)
+    mocks.pathname = '/tour/second'
+    rerender(<HeaderNav {...props} />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    canonical.href = 'https://wingsgo.vn/tour/second'
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
   })
   it('advertises only verified tour English and suppresses stale layout grants after navigation', () => {
     mocks.pathname = '/tour/live'

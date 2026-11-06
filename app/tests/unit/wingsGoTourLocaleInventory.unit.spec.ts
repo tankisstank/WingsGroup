@@ -15,11 +15,15 @@ describe('WingsGo tour advertised locales', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.find.mockResolvedValue({ docs: [{ title: 'Published wrapper' }] })
+    mocks.resolve.mockImplementation(async (_payload, _headers, _deadline, isRenderable) => ({
+      action: await isRenderable({ transactionID: 'bounded-snapshot' }) ? 'none' : 'notFound',
+    }))
   })
 
   it('uses the public boundary and excludes missing English content', async () => {
-    mocks.resolve.mockImplementation(async (_payload, headers: Headers) => ({
-      action: headers.get('x-public-path')?.startsWith('/en/') ? 'notFound' : 'none',
+    mocks.resolve.mockImplementation(async (_payload, headers: Headers, _deadline, isRenderable) => ({
+      action: headers.get('x-public-path')?.startsWith('/en/') ? 'notFound'
+        : await isRenderable({ transactionID: 'bounded-snapshot' }) ? 'none' : 'notFound',
     }))
     expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/live/' })).toEqual(['vi'])
     expect(mocks.resolve).toHaveBeenCalledTimes(2)
@@ -29,21 +33,28 @@ describe('WingsGo tour advertised locales', () => {
   })
 
   it('retains English once the exact tour is publicly resolvable', async () => {
-    mocks.resolve.mockResolvedValue({ action: 'none' })
     expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/translated' })).toEqual(['vi', 'en'])
   })
 
   it('excludes an empty localized wrapper even when the tour boundary allows it', async () => {
-    mocks.resolve.mockResolvedValue({ action: 'none' })
     mocks.find.mockImplementation(async ({ locale }) => ({
       docs: [{ title: locale === 'vi' ? 'Published wrapper' : 'Page', hero: null, layout: [] }],
     }))
     expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/translated' })).toEqual(['vi'])
     for (const [query] of mocks.find.mock.calls) {
       expect(query).toMatchObject({ collection: 'pages', draft: false, fallbackLocale: false,
+        req: { transactionID: 'bounded-snapshot' },
         overrideAccess: false, where: { and: [{ site: { equals: 2 } },
           { pathname: { equals: '/tour/translated' } }, { _status: { equals: 'published' } }] } })
     }
+  })
+
+  it('suppresses locales when their transaction-bound Page read fails', async () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mocks.find.mockRejectedValue(new Error('statement timeout'))
+    expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/blocked' })).toEqual([])
+    expect(warning).toHaveBeenCalledTimes(2)
+    warning.mockRestore()
   })
 
   it('excludes aliases and fails closed when the publication lookup fails', async () => {

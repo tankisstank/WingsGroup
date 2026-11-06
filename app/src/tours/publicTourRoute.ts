@@ -387,6 +387,7 @@ export const resolvePublicTourRoute = async (
   payload: Payload,
   headers: Headers,
   deadline = Date.now() + 750,
+  isRenderable?: (req: PayloadRequest) => Promise<boolean>,
 ): Promise<PublicTourRouteDecision> => {
   if (Date.now() >= deadline) throw new Error('Tour resolver deadline exceeded')
   const acquisition = payload.db.beginTransaction(
@@ -417,7 +418,11 @@ export const resolvePublicTourRoute = async (
   if (!transactionID) throw new Error('Tour lookup requires a consistent transaction')
   const req = { payload, transactionID, context: payload.db.name === 'postgres' ? { publicTourDeadline: deadline } : {} } as PayloadRequest
   try {
-    const decision = await resolveInSnapshot(payload, req, headers)
+    let decision = await resolveInSnapshot(payload, req, headers)
+    if (decision.action === 'none' && isRenderable) {
+      await applyReadBudget(payload, req)
+      if (!(await isRenderable(req))) decision = missing
+    }
     await applyReadBudget(payload, req)
     await payload.db.commitTransaction(transactionID)
     return decision
