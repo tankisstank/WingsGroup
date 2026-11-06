@@ -50,11 +50,11 @@ export const queryPublishedPageLocalesByExactPath = async ({
           domainCandidates(site.primaryDomain)[0] || '',
           `${candidateLocale === site.defaultLocale ? '' : `/${candidateLocale}`}${normalizedPathname}`,
         )
-        if (decision.action === 'none') publishedLocales.push(candidateLocale)
+        if (decision.action !== 'none') continue
       } catch {
         console.warn('Tour locale publication lookup unavailable', normalizedPathname, candidateLocale)
+        continue
       }
-      continue
     }
     if (
       site.code === 'wings-go' &&

@@ -23,7 +23,7 @@ it.each(fixture)('removes only the broken CTA $brokenURL from actual production 
     return entry.table === 'pages_blocks_feature_grid_items'
       ? <FeatureGridBlock blockType="featureGrid" title="Mùa du lịch" items={[{ ...item, enableLink: enabled }]} />
       : <PricingTableBlock blockType="pricingTable" title="Lịch tham khảo" items={[{
-        ...item, price: 'price' in entry.row ? entry.row.price : '', enableLink: enabled,
+        ...item, price: 'price' in entry.row ? entry.row.price ?? '' : '', enableLink: enabled,
       }]} />
   }
   const { container, rerender } = render(block(true))

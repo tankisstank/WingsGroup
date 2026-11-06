@@ -379,4 +379,18 @@ describe('publicTourRouting published identity and provenance', () => {
     bounded.versions['tour-products'] = Array.from({ length: 101 }, () => bounded.versions['tour-products'][0])
     await expect(bounded.resolve(headers())).rejects.toThrow('lookup bound')
   })
+
+  it('bounds pool acquisition and rolls back a transaction arriving after the deadline', async () => {
+    const state = fixture()
+    let releaseAcquisition!: (transactionID: string) => void
+    state.payload.db.beginTransaction.mockImplementation(() => new Promise<string>((resolve) => {
+      releaseAcquisition = resolve
+    }))
+    await expect(resolvePublicTourRoute(state.payload as unknown as Payload, headers(), Date.now() + 25))
+      .rejects.toThrow('acquisition deadline exceeded')
+    expect(state.payload.find).not.toHaveBeenCalled()
+    releaseAcquisition('late-transaction')
+    await vi.waitFor(() => expect(state.payload.db.rollbackTransaction).toHaveBeenCalledWith('late-transaction'))
+    expect(state.payload.db.commitTransaction).not.toHaveBeenCalled()
+  })
 })

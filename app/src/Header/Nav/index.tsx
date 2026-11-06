@@ -217,12 +217,38 @@ export const HeaderNav: React.FC<{
   const searchParams = useSearchParams()
   const localeSwitchPathname = pathname || publicPathname || '/'
   const localeSwitchRoute = getPublicRoutePathname(localeSwitchPathname)
+  const [metadataTourLocales, setMetadataTourLocales] = useState<typeof tourPageLocales>()
+  useEffect(() => {
+    if (!isWingsGo || !/^\/tour\/[^/]+$/u.test(localeSwitchRoute)) return
+    const readCurrentMetadata = () => {
+      const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      if (!canonical) return
+      const canonicalURL = new URL(canonical.href, window.location.href)
+      if (getPublicRoutePathname(canonicalURL.pathname) !== localeSwitchRoute) return
+      const hasEnglish = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]'))
+        .some((link) => {
+          const alternate = new URL(link.href, window.location.href)
+          return alternate.origin === canonicalURL.origin &&
+            getPublicRoutePathname(alternate.pathname) === localeSwitchRoute
+        })
+      setMetadataTourLocales((previous) =>
+        previous?.path === localeSwitchRoute && previous.locales.includes('en') === hasEnglish
+          ? previous
+          : { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] },
+      )
+    }
+    readCurrentMetadata()
+    const observer = new MutationObserver(readCurrentMetadata)
+    observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'hreflang'] })
+    return () => observer.disconnect()
+  }, [isWingsGo, localeSwitchRoute])
+  const currentTourLocales = metadataTourLocales?.path === localeSwitchRoute ? metadataTourLocales : tourPageLocales
   const availableLocales = getPublicLocaleMetadataForSite(supportedLocales).filter(
     (candidateLocale) =>
       !(isWingsGo && candidateLocale.code === 'en' &&
         (getWingsGoVietnameseFallbackPath(localeSwitchRoute) ||
           (/^\/tour\/[^/]+$/u.test(localeSwitchRoute) &&
-            !(tourPageLocales?.path === localeSwitchRoute && tourPageLocales.locales.includes('en'))))),
+            !(currentTourLocales?.path === localeSwitchRoute && currentTourLocales.locales.includes('en'))))),
   )
   const switcherLocales =
     siteCode === 'wings-group'

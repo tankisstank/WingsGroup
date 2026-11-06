@@ -1,5 +1,5 @@
 import React from 'react'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }))
@@ -17,9 +17,38 @@ import { HeaderNav } from '@/Header/Nav'
 afterEach(() => {
   cleanup()
   mocks.pathname = '/'
+  document.head.querySelectorAll('[data-tour-nav-test]').forEach((element) => element.remove())
 })
 
 describe('WingsGo hotline navigation', () => {
+  it('recovers EN availability from current page metadata after client navigation', async () => {
+    const canonical = document.createElement('link')
+    canonical.rel = 'canonical'
+    canonical.href = 'https://wingsgo.vn/'
+    canonical.setAttribute('data-tour-nav-test', '')
+    const english = document.createElement('link')
+    english.rel = 'alternate'
+    english.hreflang = 'en'
+    english.href = 'https://wingsgo.vn/en/tour/first'
+    english.setAttribute('data-tour-nav-test', '')
+    document.head.append(canonical, english)
+    const props = { data: { navItems: [] }, defaultLocale: 'vi' as const,
+      resolvedLocale: 'vi' as const, siteCode: 'wings-go', supportedLocales: ['vi', 'en'] as ('vi' | 'en')[] }
+    const { container, rerender } = render(<HeaderNav {...props} />)
+    mocks.pathname = '/tour/first'
+    rerender(<HeaderNav {...props} />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    canonical.href = 'https://wingsgo.vn/tour/first'
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/first'))
+    mocks.pathname = '/tour/second'
+    rerender(<HeaderNav {...props} />)
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    canonical.href = 'https://wingsgo.vn/tour/second'
+    english.href = 'https://wingsgo.vn/en/tour/second'
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en/tour/second'))
+    english.remove()
+    await waitFor(() => expect(container.querySelector('a[data-locale-code="en"]')).toBeNull())
+  })
   it('advertises only verified tour English and suppresses stale layout grants after navigation', () => {
     mocks.pathname = '/tour/live'
     const props = { data: { navItems: [] }, defaultLocale: 'vi' as const,

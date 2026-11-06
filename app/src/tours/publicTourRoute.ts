@@ -389,9 +389,31 @@ export const resolvePublicTourRoute = async (
   deadline = Date.now() + 750,
 ): Promise<PublicTourRouteDecision> => {
   if (Date.now() >= deadline) throw new Error('Tour resolver deadline exceeded')
-  const transactionID = await payload.db.beginTransaction(
+  const acquisition = payload.db.beginTransaction(
     payload.db.name === 'postgres' ? { isolationLevel: 'repeatable read', accessMode: 'read only' } : undefined,
   )
+  let expired = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // The adapter cannot cancel pool acquisition; release any transaction arriving late.
+  void acquisition.then(async (lateTransactionID) => {
+    if (expired && lateTransactionID) await payload.db.rollbackTransaction(lateTransactionID)
+  }).catch((error) => {
+    if (expired) console.error('Expired tour transaction acquisition cleanup failed', error)
+  })
+  let transactionID: Awaited<typeof acquisition>
+  try {
+    transactionID = await Promise.race([
+      acquisition,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          expired = true
+          reject(new Error('Tour resolver acquisition deadline exceeded'))
+        }, Math.max(0, deadline - Date.now()))
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
   if (!transactionID) throw new Error('Tour lookup requires a consistent transaction')
   const req = { payload, transactionID, context: payload.db.name === 'postgres' ? { publicTourDeadline: deadline } : {} } as PayloadRequest
   try {
