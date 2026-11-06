@@ -73,6 +73,7 @@ export const WingsGoHeroTourRow: React.FC<WingsGoHeroTourRowProps> = ({
             imgClassName="object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
             pictureClassName="h-full w-full"
+            placeholder="empty"
             resource={tour.image.resource}
             size="(min-width: 768px) 72px, 64px"
           />
@@ -175,6 +176,7 @@ const MosaicImage: React.FC<{
       imgClassName="object-cover"
       loading="lazy"
       pictureClassName="h-full w-full"
+      placeholder="empty"
       priority={priority}
       resource={card.image.resource}
       size={size}

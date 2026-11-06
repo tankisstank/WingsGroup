@@ -6,8 +6,17 @@ import { ImageMedia } from '@/components/Media/ImageMedia'
 import type { Media } from '@/payload-types'
 
 vi.mock('next/image', () => ({
-  default: (props: React.ComponentProps<'img'> & { unoptimized?: boolean }) => (
-    <img {...props} data-unoptimized={props.unoptimized ? 'true' : undefined} />
+  default: ({ blurDataURL, placeholder, unoptimized, ...props }: React.ComponentProps<'img'> & {
+    blurDataURL?: string
+    placeholder?: 'blur' | 'empty'
+    unoptimized?: boolean
+  }) => (
+    <img
+      {...props}
+      data-blur-data-url={blurDataURL}
+      data-placeholder={placeholder}
+      data-unoptimized={unoptimized ? 'true' : undefined}
+    />
   ),
 }))
 
@@ -78,27 +87,45 @@ const publishedMedia = (publicationState: 'pending' | 'published'): Media =>
   }) as Media
 
 describe('WingsGroup ImageMedia responsive delivery', () => {
-  it('emits verified AVIF/WebP sources while retaining the original fallback', () => {
-    const { container } = render(<ImageMedia resource={publishedMedia('published')} />)
+  it.each([undefined, 'empty'] as const)(
+    'emits verified AVIF/WebP sources while retaining the original fallback with placeholder %s',
+    (placeholder) => {
+      const { container } = render(
+        <ImageMedia placeholder={placeholder} resource={publishedMedia('published')} />,
+      )
 
-    expect(container.querySelector('source[type="image/avif"]')?.getAttribute('srcset')).toMatch(
-      /current-640\.avif\?.* 640w/,
-    )
-    expect(container.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
-      /current-640\.webp\?.* 640w/,
-    )
-    expect(container.querySelector('source[type="image/avif"]')?.getAttribute('srcset')).not.toContain(
-      '/media/a-640.avif',
-    )
-    expect(container.querySelector('img')?.getAttribute('src')).toContain('/media/a.png')
-  })
+      expect(container.querySelector('source[type="image/avif"]')?.getAttribute('srcset')).toMatch(
+        /current-640\.avif\?.* 640w/,
+      )
+      expect(container.querySelector('source[type="image/webp"]')?.getAttribute('srcset')).toMatch(
+        /current-640\.webp\?.* 640w/,
+      )
+      expect(container.querySelector('source[type="image/avif"]')?.getAttribute('srcset')).not.toContain(
+        '/media/a-640.avif',
+      )
+      expect(container.querySelector('img')?.getAttribute('src')).toContain('/media/a.png')
+      expect(container.querySelector('img')?.getAttribute('data-placeholder')).toBe(placeholder ?? 'blur')
+      expect(container.querySelector('img')?.getAttribute('data-blur-data-url')).toEqual(
+        placeholder === 'empty' ? null : expect.stringMatching(/^data:image\/png;base64,.+/),
+      )
+    },
+  )
 
-  it('does not emit responsive sources for pending development media', () => {
-    const { container } = render(<ImageMedia resource={publishedMedia('pending')} />)
+  it.each([undefined, 'empty'] as const)(
+    'does not emit responsive sources for pending development media with placeholder %s',
+    (placeholder) => {
+      const { container } = render(
+        <ImageMedia placeholder={placeholder} resource={publishedMedia('pending')} />,
+      )
 
-    expect(container.querySelectorAll('source')).toHaveLength(0)
-    expect(container.querySelector('img')?.getAttribute('src')).toContain('/media/a.png')
-  })
+      expect(container.querySelectorAll('source')).toHaveLength(0)
+      expect(container.querySelector('img')?.getAttribute('src')).toContain('/media/a.png')
+      expect(container.querySelector('img')?.getAttribute('data-placeholder')).toBe(placeholder ?? 'blur')
+      expect(container.querySelector('img')?.getAttribute('data-blur-data-url')).toEqual(
+        placeholder === 'empty' ? null : expect.stringMatching(/^data:image\/png;base64,.+/),
+      )
+    },
+  )
 
   it('derives a readable fallback alt from the filename when localized alt is missing', () => {
     const { container } = render(

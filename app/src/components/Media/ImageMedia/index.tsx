@@ -88,6 +88,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     size: sizeFromProps,
     src: srcFromProps,
     loading: loadingFromProps,
+    placeholder = 'blur',
     onLoad,
     onError,
   } = props
@@ -208,8 +209,8 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         fill={fill}
         fetchPriority={fetchPriority}
         height={!fill ? height : undefined}
-        placeholder="blur"
-        blurDataURL={placeholderBlur}
+        placeholder={placeholder}
+        blurDataURL={placeholder === 'blur' ? placeholderBlur : undefined}
         priority={nextImagePriority ? true : undefined}
         quality={80}
         unoptimized={Boolean(useAuthenticatedPreviewImage || useDirectMediaRoute)}

@@ -14,6 +14,7 @@ export interface Props {
   onLoad?: () => void
   onError?: ReactEventHandler<HTMLImageElement> | (() => void)
   loading?: 'lazy' | 'eager' // for NextImage only
+  placeholder?: 'blur' | 'empty'
   priority?: boolean // for NextImage only
   ref?: Ref<HTMLImageElement | HTMLVideoElement | null>
   resource?: MediaType | string | number | null // for Payload media

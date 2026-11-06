@@ -112,6 +112,7 @@ export const WingsGoTourCard = ({
               imgClassName="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               loading="lazy"
               pictureClassName="h-full w-full"
+              placeholder="empty"
               resource={card.image.resource}
               size={isWide
                 ? '(min-width: 1280px) 500px, (min-width: 768px) 40vw, calc(100vw - 2rem)'

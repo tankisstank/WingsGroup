@@ -1,4 +1,5 @@
 import { cleanup, render } from '@testing-library/react'
+import NextImage, { type ImageProps } from 'next/image'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -8,11 +9,22 @@ import { buildWingsGoCatalogCard } from '@/tours/wingsGoCatalog'
 import { WingsGoTourCard } from '@/tours/WingsGoTourCard'
 import { WingsGoHeroFeatureTile, WingsGoHeroSideTile, WingsGoHeroTourRow } from '@/heros/WingsGoCommerceHero'
 
+vi.mock('next/image', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/image')>()
+  return {
+    ...actual,
+    default: vi.fn((props: ImageProps) => <actual.default {...props} />),
+  }
+})
+
 vi.mock('@/components/SiteLink', () => ({
   SiteLink: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...props}>{children}</a>,
 }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
 
 const resource: Media = {
   id: 12,
@@ -59,6 +71,12 @@ describe('WingsGo cards use real ImageMedia and NextImage responsive delivery', 
     expect(container.querySelector('picture')?.className).toContain('h-full')
     expect(container.querySelector('link[rel="preload"]')).toBeNull()
     expect(image.getAttribute('fetchpriority')).not.toBe('high')
+    expect(vi.mocked(NextImage).mock.calls).toHaveLength(1)
+    expect(vi.mocked(NextImage).mock.calls[0][0]).toMatchObject({
+      placeholder: 'empty',
+      blurDataURL: undefined,
+    })
+    expect(image.style.backgroundImage).toBe('')
   })
 
   it('supplies mini, feature, side and single-mosaic slot widths without original preloads', () => {
@@ -75,11 +93,17 @@ describe('WingsGo cards use real ImageMedia and NextImage responsive delivery', 
     expect(sizes[1]).toContain('35vw')
     expect(sizes[2]).toContain('24vw')
     expect(sizes[3]).toContain('58vw')
+    expect(vi.mocked(NextImage).mock.calls).toHaveLength(4)
     for (const [index, image] of [...container.querySelectorAll('img')].entries()) {
       const isMain = index === 1 || index === 3
       expect(image.getAttribute('loading')).toBe(isMain ? 'eager' : 'lazy')
       expect(image.getAttribute('data-nimg')).toBe('fill')
       expect(image.getAttribute('fetchpriority')).toBe(isMain ? 'high' : null)
+      expect(vi.mocked(NextImage).mock.calls[index][0]).toMatchObject({
+        placeholder: 'empty',
+        blurDataURL: undefined,
+      })
+      expect(image.style.backgroundImage).toBe('')
     }
     expect(container.querySelector('link[rel="preload"]')).toBeNull()
     expect(document.head.querySelector('link[rel="preload"][href*="/media/tour.png"]')).toBeNull()
