@@ -10,7 +10,7 @@ Base production revision: `8054e258fb9dd622d262c342253457770ee5a864`. This check
 - `pnpm run build -- --webpack`, TypeScript and postbuild, exit0. Build ID `uOY74qOiFxu5S89ZkyrDB`.
 - `pnpm run test:unit`:189 files,1786/1786, exit0. Initial three failures were obsolete EN fixture/expectation assumptions; corrected fixtures retain cursor-reset assertions and strict EN publication checks.
 - `pnpm run test:component -- --maxWorkers=2`:72 files,541/541, exit0. Existing jsdom media/navigation warnings remain, no failing test.
-- Scoped ESLint for changed source/tests exit0; no diagnostic output.
+- Scoped ESLint for changed source/tests exit0: 0 errors, 148 warnings (including explicit-any and unused-variable warnings). This is not a warning-free lint result.
 - Actual standalone native HTTP16/16, raw unknown/noncanonical tour GET/HEAD12/12, all26 EN307-to-VI200/lang/hreflang/sitemap cases pass.
 - Actual assigned-site CMS login, real preview mint, cross-domain handoff, scoped EN preview and invalid-grant cases10/10 pass. Authorized published preview now has `X-Robots-Tag:noindex, nofollow` and `Cache-Control:private, no-store`; anonymous VI lacks that preview header.
 - Local package script exit0; archive3652 entries,40,737,897B, SHA256 `397f735098a72158ebf9046d988aed9b44a44896fdd44180881c5422ec6495d2`. Integrity test and independent extraction pass; no .env/database/private key/public media or nested zip. ARM64 native execution has not run.
