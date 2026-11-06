@@ -375,6 +375,7 @@ export const getWingsGoScheduleSnapshot = async ({
           durationNights: true,
           heroMedia: true,
           editorialBadges: true,
+          wrapperPage: true,
         },
       } as any,
     })
@@ -434,37 +435,41 @@ export const getWingsGoScheduleSnapshot = async ({
     }
   }
 
-  // D11 locale fallback: if EN and some products have no title, fetch VI products
-  let viProductsById: Map<string, Record<string, any>> | null = null
-  if (locale === 'en') {
-    const productIds = new Set<string>()
+  // A published product alone does not make its English detail route available.
+  const englishWrappers = new Map<string, Record<string, any>>()
+  if (locale === 'en' && !draft) {
+    const wrapperIds = new Set<string>()
     for (const doc of allDocs) {
       const product = asDoc<Record<string, any>>(doc.tourProduct)
-      if (product?.id && !product.title) {
-        productIds.add(String(product.id))
+      const wrapper = product?.wrapperPage
+      const wrapperId = wrapper && typeof wrapper === 'object' ? wrapper.id : wrapper
+      if (wrapperId != null && product?.title?.trim()) {
+        wrapperIds.add(String(wrapperId))
       }
     }
-    if (productIds.size > 0) {
-      // F4: Scope by site and published for VI fallback query
-      const viResult = await payload.find({
-        collection: 'tour-products' as never,
-        depth: 1,
+    const ids = Array.from(wrapperIds)
+    for (let offset = 0; offset < ids.length; offset += batchSize) {
+      const result = await payload.find({
+        collection: 'pages',
+        depth: 0,
         draft: false,
-        locale: 'vi' as any,
-        limit: 0,
+        fallbackLocale: false,
+        locale: 'en',
+        limit: batchSize,
         overrideAccess: false,
         pagination: false,
+        select: { _status: true, pathname: true, site: true, title: true },
         where: {
           and: [
-            { id: { in: Array.from(productIds) } },
+            { id: { in: ids.slice(offset, offset + batchSize) } },
             { site: { equals: siteId } },
             { _status: { equals: 'published' } },
           ],
         },
       })
-      viProductsById = new Map(
-        ((viResult.docs || []) as any[]).map((p) => [String(p.id), p]),
-      )
+      for (const wrapper of result.docs) {
+        englishWrappers.set(String(wrapper.id), wrapper)
+      }
     }
   }
 
@@ -494,15 +499,25 @@ export const getWingsGoScheduleSnapshot = async ({
 
     const productId = String(rawProduct.id)
 
-    // D11: EN products missing title → use VI content but keep EN badges
-    let productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(rawProduct.title))
-    if (!productTitle && viProductsById) {
-      const viProduct = viProductsById.get(productId)
-      if (viProduct) {
-        productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(viProduct.title))
-      }
+    const productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(rawProduct.title))
+    if (!productTitle?.trim()) continue
+
+    if (locale === 'en' && !draft) {
+      const wrapperRelation = rawProduct.wrapperPage
+      const wrapperId = wrapperRelation && typeof wrapperRelation === 'object'
+        ? wrapperRelation.id
+        : wrapperRelation
+      const wrapper = englishWrappers.get(String(wrapperId))
+      const wrapperSite = wrapper?.site && typeof wrapper.site === 'object'
+        ? wrapper.site.id
+        : wrapper?.site
+      if (
+        !wrapper?.title?.trim() ||
+        wrapper._status !== 'published' ||
+        String(wrapperSite) !== String(siteId) ||
+        wrapper.pathname !== `/tour/${rawProduct.slug}`
+      ) continue
     }
-    if (!productTitle) productTitle = ''
 
     // Badge always from EN strict read
     const { editorialBadges, hasHotEditorialBadge } = normalizeEditorialBadges(

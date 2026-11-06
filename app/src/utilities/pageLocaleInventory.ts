@@ -7,6 +7,7 @@ import { getSiteSitemapLocales } from './siteSEO'
 import type { SupportedLocaleCode } from './sitePaths'
 import { hasMatchingWingSideTourWrapper } from '@/tours/wingsSideTourViewModel'
 import { getCurrentSiteSettings } from './getSiteSettings'
+import { getWingsGoVietnameseFallbackPath } from './wingsGoLocalePolicy'
 
 type PayloadLike = Pick<Awaited<ReturnType<typeof getPayload>>, 'find'>
 
@@ -31,6 +32,13 @@ export const queryPublishedPageLocalesByExactPath = async ({
   const publishedLocales: SupportedLocaleCode[] = []
 
   for (const candidateLocale of locales) {
+    if (
+      site.code === 'wings-go' &&
+      candidateLocale === 'en' &&
+      getWingsGoVietnameseFallbackPath(normalizedPathname)
+    ) {
+      continue
+    }
     const result = await payload.find({
       collection: 'pages',
       depth: 0,

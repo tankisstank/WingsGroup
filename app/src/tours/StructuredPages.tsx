@@ -1,5 +1,6 @@
 'use client'
 import { cn } from '@/utilities/ui'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import React from 'react'
 
@@ -1856,7 +1857,7 @@ const TourItinerarySection = ({
   const itineraryPdf = asDoc<Record<string, any>>(tour.itineraryPdf)
   const itineraryPdfURL =
     itineraryPdf?.mimeType === 'application/pdf' && typeof itineraryPdf.url === 'string'
-      ? itineraryPdf.url
+      ? getMediaUrl(itineraryPdf.url)
       : null
   const wingSideCopy = getWingSideTourCopy(locale)
   const heading = isConsultative

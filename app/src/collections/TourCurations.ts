@@ -69,7 +69,7 @@ export const TourCurations: CollectionConfig = {
           Field: '@/components/WingsGoTourCuration/FeaturedToursCurationField',
         },
         description:
-          'Kéo thả để sắp xếp vị trí hiển thị. 3 vị trí đầu tiên sẽ xuất hiện trên Hero panel.',
+          'Kéo thả để sắp xếp: Hero chính #1, ô phụ #2–#3, thẻ rộng Tour nổi bật #4–#6. Mô phỏng dùng dữ liệu cùng site và ngôn ngữ CMS; kiểm tra cảnh báo lịch khởi hành và giá đã xác minh.',
       },
     },
     {

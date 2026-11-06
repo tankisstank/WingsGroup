@@ -2,6 +2,7 @@
 import React from 'react'
 
 import { SiteLink } from '@/components/SiteLink'
+import { ImageMedia } from '@/components/Media/ImageMedia'
 import { getDurationLabel, formatTourDate } from './utils'
 import { isDisplayablePromoLabel, PromotionBadge, PromotionPrice } from './PromotionPrice'
 import { getWingsGoCatalogCopy } from './wingsGoCatalogCopy'
@@ -104,7 +105,19 @@ export const WingsGoTourCard = ({
               ) : null}
             </div>
           ) : null}
-          {card.image ? (
+          {card.image?.resource ? (
+            <ImageMedia
+              alt={card.image.alt}
+              fill
+              imgClassName="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              loading="lazy"
+              pictureClassName="h-full w-full"
+              resource={card.image.resource}
+              size={isWide
+                ? '(min-width: 1280px) 500px, (min-width: 768px) 40vw, calc(100vw - 2rem)'
+                : '(min-width: 1280px) 400px, (min-width: 768px) calc(50vw - 2rem), calc(100vw - 2rem)'}
+            />
+          ) : card.image ? (
             <img
               alt={card.image.alt}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

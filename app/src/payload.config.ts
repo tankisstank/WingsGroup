@@ -206,6 +206,8 @@ export default buildConfig({
     ? postgresAdapter({
         pool: {
           connectionString: databaseURL,
+          // Bound pool acquisition without making normal CMS cold starts fail at the resolver budget.
+          connectionTimeoutMillis: 5000,
         },
         push: shouldPushDatabaseSchema,
       })

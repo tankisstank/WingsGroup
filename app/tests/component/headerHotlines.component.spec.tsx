@@ -16,6 +16,17 @@ import { HeaderNav } from '@/Header/Nav'
 afterEach(cleanup)
 
 describe('WingsGo hotline navigation', () => {
+  it('hides rejected English publication links for WingsGo without changing another tenant', () => {
+    const { container, rerender } = render(
+      <HeaderNav data={{ navItems: [] }} defaultLocale="vi" resolvedLocale="vi" siteCode="wings-go" supportedLocales={['vi', 'en']} />,
+    )
+    expect(container.querySelector('a[data-locale-code="en"]')).toBeNull()
+    expect(container.querySelector('a[data-locale-code="vi"]')?.getAttribute('href')).toBe('/')
+    rerender(
+      <HeaderNav data={{ navItems: [] }} defaultLocale="vi" resolvedLocale="vi" siteCode="wings-plus" supportedLocales={['vi', 'en']} />,
+    )
+    expect(container.querySelector('a[data-locale-code="en"]')?.getAttribute('href')).toBe('/en')
+  })
   it('keeps the main number callable and opens supplementary numbers with keyboard dismissal', () => {
     const { container } = render(
       <HeaderNav data={{ navItems: [] }} publicPathname="/" resolvedLocale="vi" siteCode="wings-go" />,

@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const payloadMock = vi.hoisted(() => ({
-  find: vi.fn(async () => ({ docs: [] })),
+  find: vi.fn(async () => ({ docs: [] as unknown[] })),
 }))
 
 vi.mock('@payload-config', () => ({ default: {} }))
@@ -23,9 +23,66 @@ vi.mock('@/components/SiteLink', () => ({
 
 import { WingsGroupEditorialRail } from '@/components/WingsGroupV3/EditorialRail'
 
+afterEach(cleanup)
+
+const fallbackSlugs = [
+  'giay-phep-lu-hanh-va-cac-tin-hieu-trust-khi-chon-cong-ty-du-lich',
+  'cach-chon-dung-line-outbound-cho-han-nhat-trung',
+  'xu-huong-du-lich-cao-cap-va-private-journey-2026',
+]
+
+const publishedPost = (slug: string, site = 1, status = 'published') => ({
+  id: slug,
+  slug,
+  site,
+  _status: status,
+  title: slug,
+  content: { root: { children: [] } },
+})
+
+const fallbackBlock = {
+  blockType: 'archive',
+  limit: 3,
+  locale: 'vi',
+  populateBy: 'collection',
+  relationTo: 'posts',
+}
+
 describe('WingsGroup English editorial rail', () => {
   beforeEach(() => {
-    payloadMock.find.mockClear()
+    payloadMock.find.mockReset()
+    payloadMock.find.mockResolvedValue({ docs: [] })
+  })
+
+  it('links each VI fallback card to its matching published same-site article', async () => {
+    payloadMock.find.mockResolvedValue({ docs: fallbackSlugs.map((slug) => publishedPost(slug)) })
+    render(await WingsGroupEditorialRail(fallbackBlock as never))
+    expect(screen.getAllByRole('link', { name: 'Đọc bài viết' }).map((link) => link.getAttribute('href')))
+      .toEqual(fallbackSlugs.map((slug) => `/tin-tuc/${slug}`))
+    expect(payloadMock.find).toHaveBeenLastCalledWith(expect.objectContaining({
+      collection: 'posts',
+      draft: false,
+      fallbackLocale: false,
+      locale: 'vi',
+    }))
+  })
+
+  it('does not link a missing, draft or foreign-tenant fallback article', async () => {
+    payloadMock.find.mockResolvedValue({ docs: [
+      publishedPost(fallbackSlugs[0]!, 1, 'draft'),
+      publishedPost(fallbackSlugs[1]!, 99),
+    ] })
+    render(await WingsGroupEditorialRail(fallbackBlock as never))
+    expect(screen.queryByRole('link', { name: 'Đọc bài viết' })).toBeNull()
+    expect(screen.getAllByText('Đang cập nhật')).toHaveLength(3)
+  })
+
+  it('keeps the available VI target when another fallback article is unavailable', async () => {
+    payloadMock.find.mockResolvedValue({ docs: [publishedPost(fallbackSlugs[1]!)] })
+    render(await WingsGroupEditorialRail(fallbackBlock as never))
+    expect(screen.getByRole('link', { name: 'Đọc bài viết' }).getAttribute('href'))
+      .toBe(`/tin-tuc/${fallbackSlugs[1]}`)
+    expect(screen.getAllByText('Đang cập nhật')).toHaveLength(2)
   })
 
   it('uses the customer-facing WingsGroup source label in the guarded fallback rail', async () => {

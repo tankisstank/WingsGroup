@@ -82,6 +82,7 @@ import { hydrateWingsSideHomeCuration, projectWingsSideHomeCuration } from '@/to
 import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
 import type { Form as PayloadForm } from '@/payload-types'
 import { getAuthorizedPreviewHandoff } from '@/utilities/previewHandoff'
+import { isStructuredTourWrapper } from '@/tours/publicTourRoute'
 
 type CmsPathArgs = {
   requestedPath: string
@@ -689,6 +690,14 @@ const resolveStructuredTourPage = async ({
 
   if (segments.length === 2 && segments[0] === 'tour' && segments[1]) {
     if (!isStructuredTourDetailEnabledSiteCode(site.code)) return null
+    const payload = await getPayload({ config: configPromise })
+    const structuredWrapper = await isStructuredTourWrapper({
+      payload,
+      locale,
+      pageID: wrapperPageID,
+      siteID: site.id,
+    })
+    if (!structuredWrapper) return null
 
     const tourData = await getResolvedTourDetailBySlug({
       draft,
@@ -698,8 +707,9 @@ const resolveStructuredTourPage = async ({
     })
 
     if (!tourData) {
-      return null
+      notFound()
     }
+    if (!hasMatchingWingSideTourWrapper(tourData.tour, wrapperPageID)) notFound()
     if (
       handoff?.collection === 'tour-products' &&
       String(handoff.documentID) !== String(tourData.tour.id)

@@ -41,6 +41,10 @@ describe('TourAuthoringReadiness', () => {
 
     const { rerender } = render(<TourAuthoringReadiness />)
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo wrapper thay thế' })).toBeTruthy())
+    const preview = screen.getByRole('link', { name: 'Xem preview bản nháp' })
+    const previewURL = new URL(preview.getAttribute('href')!, 'https://wingsgroup.vn')
+    expect(previewURL.searchParams.get('collection')).toBe('tour-products')
+    expect(previewURL.searchParams.get('id')).toBe('75')
     const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[]
     expect(checkboxes.map((checkbox) => checkbox.checked)).toEqual([false, false])
     expect((screen.getByRole('button', { name: 'Xuất bản tour' }) as HTMLButtonElement).disabled).toBe(true)

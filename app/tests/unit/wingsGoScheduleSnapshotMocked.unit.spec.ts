@@ -227,7 +227,7 @@ describe('US-093 Phase 1A - Schedule Snapshot & Integration Contracts', () => {
     expect(tourForeignMedia?.media).toBeNull()
   })
 
-  it('implements D11 locale fallback: untranslated EN tour shows VI content without leaking VI badge', async () => {
+  it('omits untranslated EN tours without falling back to VI marketing content', async () => {
     // EN query returns a departure whose product has no EN title
     const enDepartures = [
       {
@@ -279,13 +279,11 @@ describe('US-093 Phase 1A - Schedule Snapshot & Integration Contracts', () => {
     })
 
     expect(snapshot).not.toBeNull()
-    const tour = snapshot?.tours['tour-d11']
-    // Title took VI fallback
-    expect(tour?.title).toBe('Bắc Kinh - Vạn Lý Trường Thành (Tiếng Việt)')
-    // Route title generated from fallback title
-    expect(tour?.routeTitle).toBeDefined()
-    // Editorial badges came strictly from the EN read
-    expect(tour?.badges).toEqual([{ kind: 'specialized', label: 'Expert Guide' }])
+    expect(snapshot?.tours['tour-d11']).toBeUndefined()
+    expect(snapshot?.rows).toEqual([])
+    expect(mocks.find).not.toHaveBeenCalledWith(
+      expect.objectContaining({ collection: 'tour-products', locale: 'vi' }),
+    )
   })
 
   it('preserves getResolvedScheduleData behavior for homepage with empty, past-only, and future departures', async () => {
@@ -371,12 +369,24 @@ describe('US-093 Phase 1A - Schedule Snapshot & Integration Contracts', () => {
           site: 7,
           slug: 'tour-other',
           title: 'Tour Other',
+          wrapperPage: 'wrapper-other',
           market: 'other',
         },
       },
     ]
 
-    mocks.find.mockResolvedValue({ docs: otherDepartures, hasNextPage: false })
+    mocks.find.mockImplementation(async (options: any) => {
+      if (options.collection === 'pages') {
+        return { docs: [{
+          id: 'wrapper-other',
+          site: 7,
+          _status: 'published',
+          pathname: '/tour/tour-other',
+          title: 'Other destinations tour',
+        }] }
+      }
+      return { docs: otherDepartures, hasNextPage: false }
+    })
 
     const snapshotVi = await getWingsGoScheduleSnapshot({
       locale: 'vi',

@@ -1,158 +1,136 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { WingsGoHeroFeatureTile, WingsGoHeroSideTile } from '@/heros/WingsGoCommerceHero'
+import { WingsGoTourCard } from '@/tours/WingsGoTourCard'
+import { getSiteThemeTokens } from '@/utilities/siteTheme'
 import type { CuratedTourCardData, SimulatorViewportMode } from './types'
 
 interface Props {
   tours: CuratedTourCardData[]
+  locale?: 'en' | 'vi'
+  loading?: boolean
+  error?: string | null
 }
 
-const formatPriceVND = (price?: number | null, currency = 'VND') => {
-  if (price === undefined || price === null || isNaN(price)) return 'Liên hệ'
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: currency || 'VND',
-    maximumFractionDigits: 0,
-  }).format(price)
-}
+const viewportWidths = { desktop: 1440, tablet: 768, mobile: 390 }
+const previewTheme = getSiteThemeTokens({ branding: { themeKey: 'wings-go' } }, { siteCode: 'wings-go' })
 
-const formatDateVN = (dateStr?: string | null) => {
-  if (!dateStr) return 'Đang cập nhật'
-  try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return dateStr
-    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
-  } catch {
-    return dateStr
-  }
-}
-
-export const LiveSimulatorPreview: React.FC<Props> = ({ tours }) => {
+export const LiveSimulatorPreview: React.FC<Props> = ({
+  tours,
+  locale = 'vi',
+  loading = false,
+  error,
+}) => {
   const [mode, setMode] = useState<SimulatorViewportMode>('desktop')
-
-  const heroTours = tours.slice(0, 3)
-  const catalogTours = tours.slice(3, 6)
+  const viewportContainer = useRef<HTMLDivElement>(null)
+  const [availableWidth, setAvailableWidth] = useState<number | null>(null)
+  useEffect(() => {
+    if (!viewportContainer.current || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry?.contentRect.width > 0) setAvailableWidth(entry.contentRect.width)
+    })
+    observer.observe(viewportContainer.current)
+    return () => observer.disconnect()
+  }, [])
+  const isEn = locale === 'en'
+  const heroCount = Math.min(tours.length, 3)
+  const renderSlot = (tour: CuratedTourCardData, index: number) => {
+    const card = tour.previewCard
+    const slot = index + 1
+    return (
+      <div
+        className={`sim-public-slot ${index === 0 ? 'sim-public-slot--main' : ''} ${index === 0 && heroCount === 1 ? 'sim-public-slot--single' : ''} ${index === 1 && heroCount === 2 ? 'sim-public-slot--tall' : ''}`}
+        data-slot={slot}
+        data-testid={`sim-${index < 3 ? 'hero' : 'catalog'}-card-${tour.id}`}
+        key={String(tour.id)}
+      >
+        <small className="sim-slot-label">#{slot}</small>
+        {card ? (
+          index === 0 ? (
+            <WingsGoHeroFeatureTile card={card} locale={locale} className={heroCount === 1 ? 'wingsgo-hero-mosaic__tile--single' : undefined} />
+          ) : index < 3 ? (
+            <WingsGoHeroSideTile card={card} locale={locale} tall={heroCount === 2} />
+          ) : (
+            <WingsGoTourCard card={card} locale={locale} layout="wide" />
+          )
+        ) : (
+          <div className="sim-invalid-slot">
+            <strong>{tour.title}</strong>
+            <p>{isEn ? 'Not shown in the public catalog' : 'Chưa hiển thị trong catalog công khai'}</p>
+          </div>
+        )}
+        {tour.warnings?.length ? (
+          <ul className="sim-slot-warnings">
+            {tour.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+          </ul>
+        ) : !card ? (
+          <p className="sim-slot-warnings">{isEn ? 'Waiting for validated preview data' : 'Đang chờ dữ liệu mô phỏng đã kiểm tra'}</p>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
-    <div className="curation-simulator-panel" data-testid="live-simulator-panel">
-      {/* Top control bar */}
+    <div className="curation-simulator-panel" data-testid="live-simulator-panel" aria-busy={loading}>
       <div className="simulator-topbar">
         <div className="simulator-badge">
           <span className="live-dot" aria-hidden="true" />
-          <span>Mô phỏng WingsGo Live (1:1)</span>
+          <span>{isEn ? 'WingsGo live preview' : 'Mô phỏng WingsGo Live'}</span>
         </div>
-        <div className="device-switch-group" role="group" aria-label="Chế độ giả lập thiết bị">
-          <button
-            type="button"
-            className={mode === 'desktop' ? 'active' : ''}
-            onClick={() => setMode('desktop')}
-            title="Xem giao diện Desktop màn hình rộng"
-          >
-            💻 Desktop
-          </button>
-          <button
-            type="button"
-            className={mode === 'tablet' ? 'active' : ''}
-            onClick={() => setMode('tablet')}
-            title="Xem giao diện Tablet (768px)"
-          >
-            📋 Tablet
-          </button>
-          <button
-            type="button"
-            className={mode === 'mobile' ? 'active' : ''}
-            onClick={() => setMode('mobile')}
-            title="Xem giao diện Mobile điện thoại (375px)"
-          >
-            📱 Mobile
-          </button>
+        <div className="device-switch-group" role="group" aria-label={isEn ? 'Preview viewport' : 'Khung nhìn mô phỏng'}>
+          {(Object.keys(viewportWidths) as SimulatorViewportMode[]).map((device) => (
+            <button
+              type="button"
+              className={mode === device ? 'active' : ''}
+              aria-pressed={mode === device}
+              key={device}
+              onClick={() => setMode(device)}
+            >
+              {device} {viewportWidths[device]}px
+            </button>
+          ))}
         </div>
       </div>
-
-      {/* Viewport container */}
-      <div className="simulator-viewport-container">
-        <div className={`simulator-device-frame mode-${mode}`}>
-          {/* Simulated Browser Bar */}
-          <div className="sim-browser-bar">
-            <div className="dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="url-input">
-              🔒 https://wingsgo.vn/tour
-            </div>
-          </div>
-
-          {/* Simulated Page Content */}
-          <div className="sim-content-wrapper">
-            {tours.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#94a3b8', fontSize: '0.85rem' }}>
-                Chưa có tour nổi bật nào được ghim.
-                <br />
-                Vui lòng chọn tour ở bảng bên trái để xem mô phỏng.
-              </div>
+      {error ? <p role="alert" className="sim-slot-warnings">{error}</p> : null}
+      {loading ? <p role="status">{isEn ? 'Loading preview…' : 'Đang tải mô phỏng…'}</p> : null}
+      <div className="simulator-viewport-container" ref={viewportContainer}>
+        <div
+          className={`simulator-device-frame mode-${mode} sim-public-viewport`}
+          data-testid="simulator-viewport"
+          data-viewport-width={viewportWidths[mode]}
+          style={{
+            ...previewTheme.style,
+            width: viewportWidths[mode],
+            zoom: availableWidth ? Math.min(1, availableWidth / viewportWidths[mode]) : 1,
+          }}
+          lang={locale}
+        >
+          <div className="sim-browser-bar">wingsgo.vn/{isEn ? 'en/' : ''}tour · {viewportWidths[mode]}px</div>
+          <div
+            className="sim-public-content"
+            onClickCapture={(event) => {
+              if ((event.target as HTMLElement).closest('a')) event.preventDefault()
+            }}
+          >
+            {!loading && !error ? tours.length === 0 ? (
+              <p>{isEn ? 'Select tours to preview.' : 'Chọn tour để xem mô phỏng.'}</p>
             ) : (
               <>
-                {/* 1. Hero Block (Slot #1 - #3) */}
-                {heroTours.length > 0 && (
-                  <div className="sim-hero-section">
-                    <div className="sim-section-label">
-                      🌟 Khối Ưu đãi Hero (Top {heroTours.length} Tour)
+                <h3>{isEn ? 'Hero: main #1 · side #2–#3' : 'Hero: chính #1 · ô phụ #2–#3'}</h3>
+                <div className="sim-public-hero" data-hero-count={heroCount}>
+                  {tours.slice(0, 3).map(renderSlot)}
+                </div>
+                {tours.length > 3 ? (
+                  <>
+                    <h3>{isEn ? 'Featured tours #4–#6' : 'Tour nổi bật #4–#6'}</h3>
+                    <div className="sim-public-featured">
+                      {tours.slice(3, 6).map((tour, index) => renderSlot(tour, index + 3))}
                     </div>
-                    <div className="sim-hero-cards">
-                      {heroTours.map((tour, idx) => (
-                        <div key={tour.id} className="sim-hero-card" data-testid={`sim-hero-card-${tour.id}`}>
-                          {tour.thumbnailUrl ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={tour.thumbnailUrl} alt={tour.title} />
-                          ) : (
-                            <div style={{ width: '100%', height: '100%', background: '#334155' }} />
-                          )}
-                          <div className="sim-card-overlay">
-                            <span className="sim-badge">
-                              {tour.promoLabel ? `🔥 ${tour.promoLabel}` : `Slot #${idx + 1}`}
-                            </span>
-                            <p className="sim-hero-title">{tour.title}</p>
-                            <div className="sim-hero-price">
-                              {formatPriceVND(tour.priceFrom, tour.currency || 'VND')}
-                              {tour.nextDepartureDate ? ` • ✈️ ${formatDateVN(tour.nextDepartureDate)}` : ''}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 2. Catalog Grid Block (Slot #4 - #6) */}
-                {catalogTours.length > 0 && (
-                  <div className="sim-catalog-section">
-                    <div className="sim-section-label">
-                      📋 Lưới Catalog tiếp nối (Slot #4 - #{3 + catalogTours.length})
-                    </div>
-                    <div className="sim-catalog-grid">
-                      {catalogTours.map((tour) => (
-                        <div key={tour.id} className="sim-mini-tour-card" data-testid={`sim-catalog-card-${tour.id}`}>
-                          <div className="sim-mini-thumb">
-                            {tour.thumbnailUrl ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img src={tour.thumbnailUrl} alt={tour.title} />
-                            ) : null}
-                          </div>
-                          <div className="sim-mini-body">
-                            <p className="sim-mini-title">{tour.title}</p>
-                            <div className="sim-mini-price">
-                              {formatPriceVND(tour.priceFrom, tour.currency || 'VND')}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  </>
+                ) : null}
               </>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import type { SupportedLocaleCode } from './sitePaths'
 import type { hasMatchingWingSideTourWrapper as matchWingSideTourWrapper } from '@/tours/wingsSideTourViewModel'
 import { isWingsGroupRoutePublic } from '@/wingsgroup/corporateRoutes'
+import { getWingsGoVietnameseFallbackPath } from './wingsGoLocalePolicy'
 
 type RenderablePageLike = {
   hero?: null | { richText?: unknown }
@@ -62,6 +63,13 @@ export const isRuntimeResolvablePage = async ({
   settings?: unknown
   siteCode?: null | string
 }): Promise<boolean> => {
+  if (
+    siteCode === 'wings-go' &&
+    locale === 'en' &&
+    getWingsGoVietnameseFallbackPath(pathname)
+  ) {
+    return false
+  }
   if (!hasRenderableLocalizedPageContent(page)) return false
   if (!isWingsGroupRoutePublic({ locale, page, settings, siteCode })) return false
 

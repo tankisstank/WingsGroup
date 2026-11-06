@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import { getCurrentSite } from '@/utilities/siteContext'
 import { getPageCanonicalPath } from '@/utilities/siteURLs'
 import { isRuntimeResolvablePage } from '@/utilities/pageRuntimeResolvable'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import {
   getCanonicalSiteOrigin,
   getSiteSitemapLocales,
@@ -57,7 +58,10 @@ export async function GET(request: Request) {
     : getSiteSitemapLocales(site)
 
   for (const locale of sitemapLocales) {
-    if (!usesExactWingsGroupInventory) {
+    if (
+      !usesExactWingsGroupInventory &&
+      !(site.code === 'wings-go' && locale === 'en' && getWingsGoVietnameseFallbackPath('/posts'))
+    ) {
       sitemap.push({
         loc: getSiteSitemapURL({
           defaultLocale: site.defaultLocale,

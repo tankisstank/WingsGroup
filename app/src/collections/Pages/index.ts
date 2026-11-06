@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import type { Site } from '@/payload-types'
 
-import { contentCreateAccess, contentDeleteAccess } from '@/access/roles'
-import { enforceSiteAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
+import { contentCreateAccess } from '@/access/roles'
+import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
@@ -38,6 +38,7 @@ import { validateWingsSideHomeCuration } from './hooks/validateWingsSideHomeCura
 import { validateWingsGoTourCatalog } from './hooks/validateWingsGoTourCatalog'
 import { validateWingsGroupV3Governance } from './hooks/validateWingsGroupV3Governance'
 import { wingsGoTourCatalogField } from '@/fields/wingsGoTourCatalog'
+import { lockTourAuthoringOperation } from '@/tours/authoringLock'
 
 import {
   MetaDescriptionField,
@@ -51,7 +52,7 @@ export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
   access: {
     create: contentCreateAccess,
-    delete: contentDeleteAccess,
+    delete: siteManagerScopedAccess(),
     read: async (args) => {
       const base = await siteScopedOrPublished()(args)
       if (args.req.user || base === false || base === true) return base
@@ -300,6 +301,7 @@ export const Pages: CollectionConfig<'pages'> = {
   },
   hooks: {
     afterChange: [revalidatePage],
+    beforeOperation: [lockTourAuthoringOperation],
     beforeChange: [
       enforceSiteAccess,
       syncPagePathname,

@@ -1,8 +1,8 @@
 import type { CollectionBeforeValidateHook, CollectionConfig, PayloadRequest } from 'payload'
 import type { Site } from '@/payload-types'
 
-import { contentCreateAccess, contentDeleteAccess } from '@/access/roles'
-import { enforceSiteAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
+import { contentCreateAccess } from '@/access/roles'
+import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
 import { sameSiteFilterOptions, siteField } from '@/fields/site'
 import { adminGroups, adminLabel } from '@/utilities/adminLabels'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -34,6 +34,7 @@ import { tourDestinationOptions, tourTravelStyleOptions } from '@/tours/taxonomy
 import { enforceTourProductPublishSite } from './Tours/hooks/enforceTourProductPublishSite'
 import { normalizeTourSlug } from '@/utilities/normalizeTourSlug'
 import { validateEditorialBadges } from '@/tours/editorialBadges'
+import { lockTourAuthoringOperation } from '@/tours/authoringLock'
 
 const productSiteField = siteField()
 productSiteField.admin = {
@@ -65,7 +66,7 @@ export const TourProducts: CollectionConfig = {
   slug: 'tour-products',
   access: {
     create: contentCreateAccess,
-    delete: contentDeleteAccess,
+    delete: siteManagerScopedAccess(),
     read: siteScopedOrPublished(),
     update: siteScopedAccess(),
   },
@@ -1211,6 +1212,7 @@ export const TourProducts: CollectionConfig = {
   hooks: {
     afterChange: [revalidateTourProduct],
     afterDelete: [revalidateTourProductDelete],
+    beforeOperation: [lockTourAuthoringOperation],
     beforeValidate: [normalizeTourProductSlug],
     beforeChange: [enforceSiteAccess, enforceTourProductPublishSite],
   },

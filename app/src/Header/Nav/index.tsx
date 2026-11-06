@@ -21,6 +21,7 @@ import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotli
 import { ChevronDownIcon, FileTextIcon, Globe2Icon, MenuIcon, PhoneIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useSitePath } from '@/utilities/useSitePath'
 import { getWingsGroupSwitcherLocales } from '@/components/WingsGroupV3/model'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 
 const WINGSGO_NAV = [
   { href: '/', label: 'Trang chủ' },
@@ -213,7 +214,11 @@ export const HeaderNav: React.FC<{
   const pathname = useSitePublicPathname()
   const searchParams = useSearchParams()
   const localeSwitchPathname = pathname || publicPathname || '/'
-  const availableLocales = getPublicLocaleMetadataForSite(supportedLocales)
+  const availableLocales = getPublicLocaleMetadataForSite(supportedLocales).filter(
+    (candidateLocale) =>
+      !(isWingsGo && candidateLocale.code === 'en' &&
+        getWingsGoVietnameseFallbackPath(getPublicRoutePathname(localeSwitchPathname))),
+  )
   const switcherLocales =
     siteCode === 'wings-group'
       ? getWingsGroupSwitcherLocales(availableLocales, englishPublicationState)

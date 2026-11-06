@@ -8,6 +8,7 @@ import {
   isGovernedWingsGroupEditorialPost,
 } from '@/utilities/wingsGroupEditorial'
 import { getPostCanonicalPath } from '@/utilities/siteURLs'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import {
   getCanonicalSiteOrigin,
   getSiteSitemapLocales,
@@ -99,6 +100,8 @@ export async function GET(request: Request) {
         .filter(
           (post) =>
             Boolean(post?.slug) &&
+            !(site.code === 'wings-go' && locale === 'en' &&
+              getWingsGoVietnameseFallbackPath(getPostCanonicalPath(post.slug))) &&
             (!isExactWingsGroupInventory || isGovernedWingsGroupEditorialPost(post, site.id)),
         )
         .map((post) => ({
