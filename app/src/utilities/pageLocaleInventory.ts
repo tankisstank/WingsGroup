@@ -42,20 +42,24 @@ export const queryPublishedPageLocalesByExactPath = async ({
   const siteID = typeof site === 'object' && site ? site.id : site
   const publishedLocales: SupportedLocaleCode[] = []
 
-  for (const candidateLocale of locales) {
-    if (site.code === 'wings-go' && /^\/tour\/[^/]+$/u.test(normalizedPathname)) {
+  if (site.code === 'wings-go' && /^\/tour\/[^/]+$/u.test(normalizedPathname)) {
+    const tourLocales = await Promise.all(locales.map(async (candidateLocale) => {
       try {
         const decision = await resolveTourLocale(
           payload,
           domainCandidates(site.primaryDomain)[0] || '',
           `${candidateLocale === site.defaultLocale ? '' : `/${candidateLocale}`}${normalizedPathname}`,
         )
-        if (decision.action === 'none') publishedLocales.push(candidateLocale)
+        return decision.action === 'none' ? candidateLocale : null
       } catch {
         console.warn('Tour locale publication lookup unavailable', normalizedPathname, candidateLocale)
+        return null
       }
-      continue
-    }
+    }))
+    return tourLocales.filter((candidateLocale): candidateLocale is SupportedLocaleCode => candidateLocale !== null)
+  }
+
+  for (const candidateLocale of locales) {
     if (
       site.code === 'wings-go' &&
       candidateLocale === 'en' &&

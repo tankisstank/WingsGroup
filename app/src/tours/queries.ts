@@ -453,19 +453,20 @@ export const getResolvedTourDetailBySlug = async ({
     return null
   }
 
-  const departures = await getTourDeparturesForProduct({
-    draft,
-    fallbackLocale,
-    locale,
-    tourProductId: tour.id,
-  })
-
-  const variants = await getDepartureVariantsForProduct({
-    draft,
-    fallbackLocale,
-    locale,
-    tourProductId: tour.id,
-  })
+  const [departures, variants] = await Promise.all([
+    getTourDeparturesForProduct({
+      draft,
+      fallbackLocale,
+      locale,
+      tourProductId: tour.id,
+    }),
+    getDepartureVariantsForProduct({
+      draft,
+      fallbackLocale,
+      locale,
+      tourProductId: tour.id,
+    }),
+  ])
 
   const featuredVariant =
     variants.find((variant) => variant.status === 'active' && variant.displayPriority === 0) ||

@@ -34,12 +34,51 @@ describe('WingsGo tour advertised locales', () => {
     expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/translated' })).toEqual(['vi', 'en'])
   })
 
+  it('checks both locales before either lookup settles and preserves locale order', async () => {
+    let completeVietnamese!: (decision: { action: 'none' }) => void
+    let completeEnglish!: (decision: { action: 'none' }) => void
+    const vietnamese = new Promise<{ action: 'none' }>((resolve) => { completeVietnamese = resolve })
+    const english = new Promise<{ action: 'none' }>((resolve) => { completeEnglish = resolve })
+    mocks.resolve.mockImplementation((_payload, headers: Headers) =>
+      headers.get('x-public-path')?.startsWith('/en/') ? english : vietnamese,
+    )
+
+    const inventory = queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/concurrent' })
+    try {
+      await vi.waitFor(() => expect(mocks.resolve).toHaveBeenCalledTimes(2), { timeout: 100 })
+      completeEnglish({ action: 'none' })
+      await Promise.resolve()
+      completeVietnamese({ action: 'none' })
+      expect(await inventory).toEqual(['vi', 'en'])
+    } finally {
+      completeVietnamese({ action: 'none' })
+      completeEnglish({ action: 'none' })
+      await inventory
+    }
+  })
+
   it('excludes an empty localized wrapper even when the tour boundary allows it', async () => {
     mocks.resolve.mockImplementation(async (_payload, headers: Headers, _deadline, checkPage) => ({
       action: checkPage && headers.get('x-public-path')?.startsWith('/en/') ? 'notFound' : 'none',
     }))
     expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/translated' })).toEqual(['vi'])
     expect(mocks.find).not.toHaveBeenCalled()
+  })
+
+  it.each(['vi', 'en'])('keeps the other locale when only %s lookup fails', async (failedLocale) => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mocks.resolve.mockImplementation(async (_payload, headers: Headers) => {
+      const locale = headers.get('x-public-path')?.startsWith('/en/') ? 'en' : 'vi'
+      if (locale === failedLocale) throw new Error('statement timeout')
+      return { action: 'none' }
+    })
+    try {
+      expect(await queryPublishedPageLocalesByExactPath({ requestedPath: '/tour/partial' }))
+        .toEqual(failedLocale === 'vi' ? ['en'] : ['vi'])
+      expect(warning).toHaveBeenCalledTimes(1)
+    } finally {
+      warning.mockRestore()
+    }
   })
 
   it('suppresses locales when their transaction-bound Page read fails', async () => {
