@@ -3,6 +3,10 @@ import {
   hasValidTrustedSiteContext,
 } from '@/utilities/siteDomains'
 import { PREVIEW_HANDOFF_COOKIE } from '@/utilities/previewHandoff'
+import {
+  classifyPublicTourFailure,
+  markPublicTourFailure,
+} from './publicTourFailure'
 import { parsePublicTourDecision } from './publicTourRoutePath'
 
 export const PUBLIC_TOUR_RESOLVER_PATH = '/api/internal-public-tour-route'
@@ -83,18 +87,33 @@ export const lookupPublicTourRoute = async (context: Headers) => {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 1000)
   try {
-    const response = await fetch(publicTourResolverURL(), {
-      cache: 'no-store',
-      headers: await createPublicTourLookupHeaders(context),
-      method: 'GET',
-      redirect: 'error',
-      signal: controller.signal,
-    })
+    const url = publicTourResolverURL()
+    const headers = await createPublicTourLookupHeaders(context)
+    let response: Response
+    try {
+      response = await fetch(url, {
+        cache: 'no-store',
+        headers,
+        method: 'GET',
+        redirect: 'error',
+        signal: controller.signal,
+      })
+    } catch (error) {
+      const reason = classifyPublicTourFailure(error)
+      throw markPublicTourFailure(
+        error,
+        controller.signal.aborted ? 'deadline-exceeded' :
+          reason === 'lookup-failed' && error instanceof TypeError ? 'connection-failed' : reason,
+      )
+    }
+    if (response.status === 403) {
+      throw markPublicTourFailure(new Error('Tour resolver authentication rejected'), 'authentication-rejected')
+    }
     if (response.status !== 200 || !/^application\/json(?:;|$)/iu.test(response.headers.get('content-type') || '')) {
-      throw new Error('Tour resolver unavailable')
+      throw markPublicTourFailure(new Error('Tour resolver returned invalid response'), 'invalid-response')
     }
     const reader = response.body?.getReader()
-    if (!reader) throw new Error('Empty tour resolver response')
+    if (!reader) throw markPublicTourFailure(new Error('Empty tour resolver response'), 'invalid-response')
     const chunks: Uint8Array[] = []
     let length = 0
     try {
@@ -102,7 +121,9 @@ export const lookupPublicTourRoute = async (context: Headers) => {
         const chunk = await reader.read()
         if (chunk.done) break
         length += chunk.value.byteLength
-        if (length > 4096) throw new Error('Oversized tour resolver response')
+        if (length > 4096) {
+          throw markPublicTourFailure(new Error('Oversized tour resolver response'), 'invalid-response')
+        }
         chunks.push(chunk.value)
       }
     } finally {
@@ -114,7 +135,16 @@ export const lookupPublicTourRoute = async (context: Headers) => {
       bytes.set(chunk, offset)
       offset += chunk.byteLength
     }
-    return parsePublicTourDecision(JSON.parse(new TextDecoder().decode(bytes)))
+    try {
+      return parsePublicTourDecision(JSON.parse(new TextDecoder().decode(bytes)))
+    } catch (error) {
+      throw markPublicTourFailure(error, 'invalid-response')
+    }
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw markPublicTourFailure(error, 'deadline-exceeded')
+    }
+    throw markPublicTourFailure(error, classifyPublicTourFailure(error))
   } finally {
     clearTimeout(timeout)
   }

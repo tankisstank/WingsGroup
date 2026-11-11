@@ -17,6 +17,7 @@ import { isAuthorizedPreviewFrameRequest } from '@/utilities/previewHandoff'
 import { hasEncodedTourPath, isValidPublicTourHost, publicTourPathIdentity, publicPagePathIdentity, isRawSingleSlugTourPath } from '@/tours/publicTourRoutePath'
 import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import { lookupPublicTourRoute, PUBLIC_TOUR_NO_STORE } from '@/tours/publicTourRouteTransport'
+import { classifyPublicTourFailure } from '@/tours/publicTourFailure'
 
 const stripLeadingSegments = (pathname: string, count: number) => {
   const segments = pathname.split('/').filter(Boolean)
@@ -380,8 +381,11 @@ export async function proxy(request: NextRequest) {
         destination.search = suffix
         return terminal(decision.action === 'redirect' ? 301 : 307, destination.toString())
       }
-    } catch {
-      console.error('Public tour route unavailable', { requestID })
+    } catch (error) {
+      console.error('Public tour route unavailable', {
+        requestID,
+        reason: classifyPublicTourFailure(error),
+      })
       return terminal(503)
     }
   }

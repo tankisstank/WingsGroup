@@ -41,12 +41,12 @@ export const lockTourAuthoringOperation: CollectionBeforeOperationHook = async (
   args,
   collection,
   operation,
+  overrideAccess,
   req,
 }) => {
   if (!['create', 'update', 'delete', 'restoreVersion'].includes(operation) || !isPostgres(req)) {
     return args
   }
-  await transactionSession(req)
   const input = args as typeof args & {
     id?: number | string
     duplicateFromID?: number | string
@@ -54,6 +54,22 @@ export const lockTourAuthoringOperation: CollectionBeforeOperationHook = async (
     where?: Where
     disableTransaction?: boolean
   }
+  const accessOperation = (operation === 'restoreVersion' ? 'update' : operation) as
+    'create' | 'update' | 'delete'
+  const access = overrideAccess === true ? true : await collection.access[accessOperation]({
+    id: operation === 'restoreVersion' ? undefined : input.id as number | undefined,
+    data: input.data,
+    req,
+  })
+  if (!access) throw new APIError('Not authorized for this tour authoring operation.', 403)
+  const allowedSites = overrideAccess === true || req.user?.role === 'super-admin'
+    ? null
+    : (req.user?.sites || []).map(relationID).filter((site): site is string => site !== null)
+  const requestedSite = relationID(input.data?.site)
+  if (allowedSites && (!allowedSites.length || (requestedSite && !allowedSites.includes(requestedSite)))) {
+    throw new APIError('Not authorized for the selected authoring site.', 403)
+  }
+  await transactionSession(req)
   if (input.disableTransaction) {
     throw new APIError('Tour authoring writes cannot disable PostgreSQL transactions.', 503)
   }
@@ -65,23 +81,33 @@ export const lockTourAuthoringOperation: CollectionBeforeOperationHook = async (
       limit: 1,
       pagination: false,
       req,
-      where: { id: { equals: input.id } },
+      where: allowedSites
+        ? { and: [{ id: { equals: input.id } }, { 'version.site': { in: allowedSites } }] }
+        : { id: { equals: input.id } },
     })
     const version = versions.docs[0]
+    if (!version && allowedSites) {
+      throw new APIError('Not authorized to restore this tour authoring version.', 403)
+    }
     documentID = relationID(version?.parent) || undefined
     const restoredSite = relationID(version?.version?.site)
     if (restoredSite) restoredSites.push(restoredSite)
   }
-  const discoverSites = async (where = input.where) => {
+  const discoverSites = async (where = input.where, requireBothStates = false) => {
     const sites = new Set(restoredSites)
-    const documentIDs = new Set<string>()
-    const requestedSite = relationID(input.data?.site)
+    let documentIDs = new Set<string>()
+    const documents: Array<{ id: number | string; site?: unknown }> = []
+    const stateIDs: Set<string>[] = []
     if (requestedSite) sites.add(requestedSite)
     if (operation === 'create' && !requestedSite && req.user?.sites?.length === 1) {
       const fallbackSite = relationID(req.user.sites[0])
       if (fallbackSite) sites.add(fallbackSite)
     }
     if (documentID || where) {
+      const predicate = documentID ? { id: { equals: documentID } } : where!
+      const constraints: Where[] = [predicate]
+      if (access !== true) constraints.push(access)
+      if (allowedSites) constraints.push({ site: { in: allowedSites } })
       for (const draft of [false, true]) {
         const result = await req.payload.find({
           collection: collection.slug,
@@ -92,27 +118,44 @@ export const lockTourAuthoringOperation: CollectionBeforeOperationHook = async (
           select: { id: true, site: true },
           overrideAccess: true,
           req,
-          where: documentID ? { id: { equals: documentID } } : where,
+          where: constraints.length === 1 ? predicate : { and: constraints },
         })
+        stateIDs.push(new Set(result.docs.map((document) => String(document.id))))
         for (const document of result.docs) {
-          const siteID = relationID('site' in document ? document.site : null)
-          if (siteID) sites.add(siteID)
+          documents.push(document)
           documentIDs.add(String(document.id))
         }
+      }
+      // A scoped-out draft must not masquerade as an unchanged published document.
+      if (allowedSites && requireBothStates) {
+        documentIDs = new Set([...documentIDs].filter((id) => stateIDs.every((ids) => ids.has(id))))
+      }
+      for (const document of documents) {
+        if (!documentIDs.has(String(document.id))) continue
+        const siteID = relationID(document.site)
+        if (siteID) sites.add(siteID)
       }
     }
     return { sites, documentIDs }
   }
-  const initial = await discoverSites()
+  const isBulk = !documentID && Boolean(input.where)
+  let initial = await discoverSites(input.where, !isBulk)
+  if (allowedSites && isBulk) {
+    // Check counterpart ownership by ID; mutable bulk predicates can differ between states.
+    initial = await discoverSites({ id: { in: [...initial.documentIDs] } }, true)
+  }
+  if (documentID && !initial.documentIDs.has(String(documentID))) {
+    throw new APIError('Not authorized for this tour authoring document.', 403)
+  }
   const lockedSites = initial.sites
   for (const siteID of [...lockedSites].sort()) {
     await lockAuthoringTransaction(req, authoringLockKey(siteID))
   }
   // Payload must read its merge snapshot only after the tenant lock is acquired.
   const pinnedWhere: Where = { id: { in: [...initial.documentIDs] } }
-  const isBulk = !documentID && Boolean(input.where)
-  const current = await discoverSites(isBulk ? pinnedWhere : input.where)
-  if ([...current.sites].some((siteID) => !lockedSites.has(siteID))) {
+  const current = await discoverSites(isBulk ? pinnedWhere : input.where, true)
+  if ([...current.sites].some((siteID) => !lockedSites.has(siteID)) ||
+      [...initial.documentIDs].some((id) => !current.documentIDs.has(id))) {
     throw new APIError('Tour authoring scope changed while waiting; reload and retry.', 409)
   }
   // Freeze bulk membership before Payload re-runs the original predicate and access checks.

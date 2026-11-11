@@ -11,6 +11,7 @@ import { isPublicLocale } from '@/utilities/locales'
 import { isStructuredTourDetailEnabledSiteCode } from '@/utilities/siteCapabilities'
 import { PREVIEW_HANDOFF_COOKIE, verifyPreviewHandoff } from '@/utilities/previewHandoff'
 import { previewCookie } from './publicTourRouteTransport'
+import { classifyPublicTourFailure } from './publicTourFailure'
 import {
   isCanonicalTourPath,
   isSafeLocalPagePath,
@@ -401,7 +402,9 @@ export const resolvePublicTourRoute = async (
   void acquisition.then(async (lateTransactionID) => {
     if (expired && lateTransactionID) await payload.db.rollbackTransaction(lateTransactionID)
   }).catch((error) => {
-    if (expired) console.error('Expired tour transaction acquisition cleanup failed', error)
+    if (expired) console.error('Expired tour transaction acquisition cleanup failed', {
+      reason: classifyPublicTourFailure(error),
+    })
   })
   let transactionID: Awaited<typeof acquisition>
   try {

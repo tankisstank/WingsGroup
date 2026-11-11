@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { authoringLockKey, lockTourAuthoringOperation } from '@/tours/authoringLock'
 
-const runHook = async (options: any): Promise<any> => lockTourAuthoringOperation(options)
+// These concurrency fixtures model trusted Local API writes; authorization has its own tests.
+const runHook = async (options: any): Promise<any> =>
+  lockTourAuthoringOperation({ overrideAccess: true, ...options })
 const request = (documents: Record<string, unknown>[] = [{ id: 42, site: 3 }]) => ({
   payload: {
     db: { packageName: '@payloadcms/db-postgres', sessions: { 7: { db: {} } }, execute: vi.fn().mockResolvedValue({}) },
@@ -34,9 +36,9 @@ describe('tour authoring concurrency beforeOperation', () => {
 
   it('rejects moved scope after waiting instead of using a stale snapshot', async () => {
     const req = request()
-    req.payload.find.mockResolvedValueOnce({ docs: [{ site: 3 }] })
-    req.payload.find.mockResolvedValueOnce({ docs: [{ site: 3 }] })
-    req.payload.find.mockResolvedValue({ docs: [{ site: 4 }] })
+    req.payload.find.mockResolvedValueOnce({ docs: [{ id: 42, site: 3 }] })
+    req.payload.find.mockResolvedValueOnce({ docs: [{ id: 42, site: 3 }] })
+    req.payload.find.mockResolvedValue({ docs: [{ id: 42, site: 4 }] })
     await expect(runHook({ collection: { slug: 'tour-departures' }, operation: 'update', args: { id: 42 }, req }))
       .rejects.toMatchObject({ status: 409 })
   })
