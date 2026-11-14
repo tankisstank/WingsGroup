@@ -83,6 +83,7 @@ import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
 import type { Form as PayloadForm } from '@/payload-types'
 import { getAuthorizedPreviewHandoff } from '@/utilities/previewHandoff'
 import { isStructuredTourWrapper } from '@/tours/publicTourRoute'
+import { getWingsGoSourcePath, WINGSGO_INTRODUCTION_PATH } from '@/utilities/wingsGoPageRoles'
 
 type CmsPathArgs = {
   requestedPath: string
@@ -99,10 +100,12 @@ export async function renderCmsPageByPath({
   const searchParams = searchParamsPromise ? await searchParamsPromise : {}
   const locale = await getCurrentLocale()
   const sitePrefix = await getCurrentSitePrefix()
+  const site = await getCurrentSite()
+  const sourcePath = getWingsGoSourcePath(site.code, requestedPath)
   const url = `${sitePrefix}${requestedPath === '/' ? '' : requestedPath}`.replace(/\/+/g, '/')
   const page = await queryPageByPath({
     locale,
-    requestedPath,
+    requestedPath: sourcePath,
   })
 
   if (!page) {
@@ -113,13 +116,12 @@ export async function renderCmsPageByPath({
   }
 
   const settings = await getCurrentSiteSettings()
-  const site = await getCurrentSite()
   const canonicalOrigin = getCanonicalSiteOrigin({ settings, site })
-  const canonicalPath = getPageCanonicalPath(page, locale, site.defaultLocale)
+  const canonicalPath = getPageCanonicalPath({ pathname: requestedPath }, locale, site.defaultLocale)
   const breadcrumbItems = buildPageBreadcrumbItems({
     defaultLocale: site.defaultLocale,
     locale,
-    page: page as BreadcrumbPage,
+    page: { ...page, pathname: requestedPath } as BreadcrumbPage,
     settings,
   })
   const relatedPages = (page as { relatedPages?: Parameters<typeof RelatedPages>[0]['pages'] })
@@ -134,7 +136,7 @@ export async function renderCmsPageByPath({
 
   // Structured tour detail: tighter vertical rhythm under fixed header.
   const isStructuredTour = Boolean(structuredPage)
-  const isWingsGoHomepage = site.code === 'wings-go' && requestedPath === '/'
+  const isWingsGoHomepage = site.code === 'wings-go' && requestedPath === WINGSGO_INTRODUCTION_PATH
   const wingsGoFeaturedTours = isWingsGoHomepage
     ? await getWingsGoFeaturedTours({
         limit: 4,
@@ -149,7 +151,7 @@ export async function renderCmsPageByPath({
   const useWingsGoTourCatalog =
     !isStructuredTour &&
     site.code === 'wings-go' &&
-    requestedPath === '/tour' &&
+    (requestedPath === '/' || requestedPath === '/tour') &&
     pageWithWingsGoCatalog.wingsGoTourCatalog?.enabled === true
   const catalogLayout = useWingsGoTourCatalog
     ? page.layout.filter((block) => {
@@ -383,7 +385,7 @@ export async function renderCmsPageByPath({
             documentID: handoff?.documentID || page.id,
             locale,
             mode: handoff?.mode || (page._status === 'draft' ? 'draft' : 'published'),
-            path: getPageCanonicalPath(page),
+            path: requestedPath,
             siteCode: site.code,
           }}
         />
@@ -558,9 +560,11 @@ export async function generateCmsPageMetadataByPath({
   searchParams?: Record<string, string | string[] | undefined>
 }): Promise<Metadata> {
   const locale = await getCurrentLocale()
+  const site = await getCurrentSite()
+  const sourcePath = getWingsGoSourcePath(site.code, requestedPath)
   const page = await queryPageByPath({
     locale,
-    requestedPath,
+    requestedPath: sourcePath,
   })
   const alternateLocales = page
     ? await queryPublishedPageLocalesByExactPath({
@@ -568,7 +572,6 @@ export async function generateCmsPageMetadataByPath({
       })
     : []
 
-  const site = await getCurrentSite()
   const settings = await getCurrentSiteSettings()
   const editorialArchiveOpenGraphMedia =
     page &&
@@ -635,7 +638,7 @@ export async function generateCmsPageMetadataByPath({
 
   if (
     site.code === 'wings-go' &&
-    requestedPath === '/tour' &&
+    (requestedPath === '/' || requestedPath === '/tour') &&
     hasWingsGoCatalogFilterParams(searchParams)
   ) {
     return {

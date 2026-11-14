@@ -311,6 +311,18 @@ export async function proxy(request: NextRequest) {
 
   const canonicalHost = effectiveHost?.replace(/^www\./u, '') || null
   const defaultLocale = canonicalHost ? defaultLocaleByPublicHost[canonicalHost] : null
+  const prefixLength = (siteAlias ? 1 : 0) + (locale ? 1 : 0)
+  const publicPath = `/${request.nextUrl.pathname.split('/').slice(prefixLength + 1).join('/')}`
+  if (
+    (siteAlias === 'wingsgo' || (!siteAlias && canonicalHost === 'wingsgo.vn')) &&
+    publicPath === '/tour' &&
+    ['GET', 'HEAD'].includes(request.method)
+  ) {
+    const url = request.nextUrl.clone()
+    const localePrefix = locale && (siteAlias || locale !== defaultLocale) ? `/${locale}` : ''
+    url.pathname = `${siteAlias ? '/wingsgo' : ''}${localePrefix}` || '/'
+    return NextResponse.redirect(url, 308)
+  }
 
   if (!siteAlias && locale && locale === defaultLocale) {
     const url = request.nextUrl.clone()

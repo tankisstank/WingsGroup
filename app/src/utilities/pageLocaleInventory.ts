@@ -11,6 +11,7 @@ import { getWingsGoVietnameseFallbackPath } from './wingsGoLocalePolicy'
 import { resolvePublicTourRoute } from '@/tours/publicTourRoute'
 import { domainCandidates } from './siteDomains'
 import { cache } from 'react'
+import { getWingsGoSourcePath } from './wingsGoPageRoles'
 
 type PayloadLike = Pick<Awaited<ReturnType<typeof getPayload>>, 'find'>
 
@@ -39,6 +40,7 @@ export const queryPublishedPageLocalesByExactPath = async ({
   const settings = site.code === 'wings-group' ? await getCurrentSiteSettings() : undefined
   const locales = getSiteSitemapLocales(site)
   const normalizedPathname = normalizePathname(requestedPath)
+  const sourcePathname = getWingsGoSourcePath(site.code, normalizedPathname)
   const siteID = typeof site === 'object' && site ? site.id : site
   const publishedLocales: SupportedLocaleCode[] = []
 
@@ -93,7 +95,7 @@ export const queryPublishedPageLocalesByExactPath = async ({
           },
           {
             pathname: {
-              equals: normalizedPathname,
+              equals: sourcePathname,
             },
           },
           {
@@ -135,7 +137,7 @@ export const queryPublishedPageLocalesByExactPath = async ({
         hasMatchingWingSideTourWrapper,
         locale: candidateLocale,
         page: result.docs?.[0],
-        pathname: normalizedPathname,
+        pathname: sourcePathname,
         settings,
         siteCode: typeof site === 'object' ? site.code : undefined,
       })

@@ -28,7 +28,7 @@ const WINGSGO_NAV = [
   { href: '/thi-truong', label: 'Thị trường' },
   { href: '/lich-khoi-hanh', label: 'Lịch khởi hành' },
   { href: '/campaign', label: 'Tour theo mùa' },
-  { href: '/tour', label: 'Tour' },
+  { href: '/ve-wingsgo', label: 'Giới thiệu' },
 ] as const
 
 const WINGSGO_NAV_EN = [
@@ -36,7 +36,7 @@ const WINGSGO_NAV_EN = [
   { href: '/thi-truong', label: 'Destinations' },
   { href: '/lich-khoi-hanh', label: 'Departure schedule' },
   { href: '/campaign', label: 'Seasonal tours' },
-  { href: '/tour', label: 'Tours' },
+  { href: '/ve-wingsgo', label: 'About' },
 ] as const
 
 export const WINGSGROUP_HOME_NAV = [

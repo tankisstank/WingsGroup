@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 
 import { getCurrentSite } from '@/utilities/siteContext'
 import { getPageCanonicalPath } from '@/utilities/siteURLs'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 import { isRuntimeResolvablePage } from '@/utilities/pageRuntimeResolvable'
 import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import {
@@ -201,7 +202,7 @@ export async function GET(request: Request) {
             defaultLocale: site.defaultLocale,
             locale,
             origin,
-            path: getPageCanonicalPath(page),
+            path: getWingsGoPublicPath(site.code, getPageCanonicalPath(page)),
           }),
           lastmod: page.updatedAt || dateFallback,
         })),

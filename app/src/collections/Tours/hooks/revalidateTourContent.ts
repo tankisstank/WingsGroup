@@ -11,7 +11,7 @@ const marketSlugByKey: Record<string, string> = {
   korea: 'han-quoc',
 }
 
-const basePaths = ['/', '/tour', '/thi-truong', '/campaign', '/lich-khoi-hanh']
+const basePaths = ['/', '/ve-wingsgo', '/tour', '/thi-truong', '/campaign', '/lich-khoi-hanh']
 export const wingsSideDiscoveryPaths = ['/', '/destinations', '/styles'] as const
 const wingsSidePublicPrefix = `/${siteCodeToAliasMap['wing-side']}`
 

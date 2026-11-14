@@ -24,8 +24,10 @@ const revalidateWingsGoTourCatalog = (page?: Page | null) => {
   if (!isTourCatalogDependencyPage(page)) return
 
   revalidatePath('/tour')
+  revalidatePath('/')
   for (const locale of publicLocaleCodes) {
     revalidatePath(`/${locale}/tour`)
+    revalidatePath(`/${locale}`)
   }
 }
 
@@ -33,9 +35,11 @@ const revalidatePagePaths = (doc?: Page | null) => {
   const path = getPageCanonicalPath(doc)
 
   revalidatePath(path)
+  if (path === '/') revalidatePath('/ve-wingsgo')
 
   for (const locale of publicLocaleCodes) {
     revalidatePath(getPageCanonicalPath(doc, locale))
+    if (path === '/') revalidatePath(`/${locale}/ve-wingsgo`)
   }
 
   return path

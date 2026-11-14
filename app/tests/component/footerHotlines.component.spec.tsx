@@ -42,6 +42,25 @@ afterEach(() => {
 })
 
 describe('Footer CMS hotlines', () => {
+  it.each([
+    ['wings-group', 'vi'], ['wings-group', 'en'],
+    ['wings-go', 'vi'], ['wings-go', 'en'],
+  ])('reads the approved CMS office without legacy floor for %s/%s', async (siteCode, locale) => {
+    context.site = { code: siteCode }
+    context.locale = locale
+    context.settings = {
+      travelOfficeAddress: 'Số 1 Phạm Huy Thông, Giảng Võ, Hà Nội',
+      wingsGroupV3: {
+        enabled: true,
+        legalIdentity: { travelOffice: 'Số 1 Phạm Huy Thông, Giảng Võ, Hà Nội' },
+      },
+    }
+    const { container } = render(await Footer())
+    expect(container.textContent).toContain('Số 1 Phạm Huy Thông, Giảng Võ, Hà Nội')
+    expect(container.textContent).not.toMatch(/12th Floor|Tầng 12|Ngoc Khanh Plaza|Ngọc Khánh Plaza/)
+    expect(container.textContent).toMatch(locale === 'en' ? /office/i : /Trụ sở chính/)
+  })
+
   it('shows one current WingsGo call and omits repeated channels and theme selector', async () => {
     const { container } = render(await Footer())
     const numbers = Array.from(container.querySelectorAll('a[href^="tel:"]'), (link) => link.getAttribute('href'))

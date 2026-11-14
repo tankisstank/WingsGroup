@@ -409,6 +409,7 @@ describe('WingsGo tour catalog endpoint', () => {
     }
 
     beforeEach(() => {
+      // Fixed November departures must not expire against the wall clock.
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
       queryWingsGoTourCatalog.mockImplementation(actualCatalog.queryWingsGoTourCatalog)

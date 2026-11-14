@@ -3,6 +3,7 @@
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
+import { getSiteAliasFromPathname } from '@/utilities/sitePaths'
 
 import {
   WINGSGO_CATALOG_MARKETS,
@@ -60,7 +61,10 @@ export const WingsGoQuickSearchForm: React.FC<{
     params.delete('offset')
 
     const queryString = params.toString()
-    const basePath = isEn ? '/en/tour' : '/tour'
+    const localAlias = typeof window !== 'undefined'
+      ? getSiteAliasFromPathname(window.location.pathname)
+      : null
+    const basePath = `${localAlias === 'wingsgo' ? '/wingsgo' : ''}${isEn ? '/en' : ''}` || '/'
     const targetUrl = queryString ? `${basePath}?${queryString}` : basePath
 
     router.push(targetUrl, { scroll: false })

@@ -315,7 +315,7 @@ export const WingsGoHomepageSections = async ({
             </div>
             <SiteLink
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-border px-5 text-sm font-semibold no-underline"
-              href="/tour"
+              href="/"
             >
               {isEn ? 'View all tours ➤' : 'Xem tất cả các Tour ➤'}
             </SiteLink>
