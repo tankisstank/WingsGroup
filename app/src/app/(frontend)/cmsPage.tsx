@@ -123,6 +123,7 @@ export async function renderCmsPageByPath({
     locale,
     page: { ...page, pathname: requestedPath } as BreadcrumbPage,
     settings,
+    siteCode: site.code,
   })
   const relatedPages = (page as { relatedPages?: Parameters<typeof RelatedPages>[0]['pages'] })
     .relatedPages
