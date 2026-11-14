@@ -8,6 +8,8 @@ import React from 'react'
 import type { Page, Post } from '@/payload-types'
 import { getPageCanonicalPath } from '@/utilities/siteURLs'
 import { useSitePath } from '@/utilities/useSitePath'
+import { useSiteCode } from '@/providers/SitePath'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 
 type CMSLinkType = {
   ariaLabel?: string
@@ -28,6 +30,7 @@ type CMSLinkType = {
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const toSitePath = useSitePath()
+  const siteCode = useSiteCode()
   const {
     ariaLabel,
     type,
@@ -45,7 +48,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const href =
     type === 'reference' && typeof reference?.value === 'object'
       ? reference?.relationTo === 'pages'
-        ? getPageCanonicalPath(reference.value as Page)
+        ? getWingsGoPublicPath(siteCode, getPageCanonicalPath(reference.value as Page))
         : reference.value.slug
           ? `/${reference?.relationTo}/${reference.value.slug}`
           : null

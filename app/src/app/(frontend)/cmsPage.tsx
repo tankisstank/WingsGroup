@@ -416,7 +416,7 @@ export async function renderCmsPageByPath({
       {structuredPage ? (
         <>
           {structuredPage}
-          <RelatedPages locale={locale} pages={relatedPages} />
+          <RelatedPages locale={locale} pages={relatedPages} siteCode={site.code} />
         </>
       ) : useHiFiBody && hiFiModel ? (
         <WingsSideHiFiPageBody
@@ -497,7 +497,7 @@ export async function renderCmsPageByPath({
           />
           {useWingsGroupV3Surface ? <WingsGroupConsultationDialog hotlines={hotlines} /> : null}
           {!useWingsGroupV3Home && !useWingsGroupV3Surface ? (
-            <RelatedPages locale={locale} pages={relatedPages} />
+            <RelatedPages locale={locale} pages={relatedPages} siteCode={site.code} />
           ) : null}
         </>
       )}
