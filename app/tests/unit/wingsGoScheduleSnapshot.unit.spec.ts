@@ -444,6 +444,74 @@ describe('US-093 Phase 1A - F3 Media Fail-Closed Scope', () => {
       alt: '',
     })
   })
+
+  it('uses only complete, verified responsive derivatives after the original media checks pass', () => {
+    const sourceFileSha = 'a'.repeat(64)
+    const derivatives = [640, 960, 1440].flatMap((width) =>
+      (['avif', 'webp'] as const).map((format) => ({
+        format,
+        width,
+        height: Math.round(width / 2),
+        url: `https://cdn.example.com/media/tour-${width}.${format}`,
+        sha256: 'b'.repeat(64),
+      })),
+    )
+    const media = {
+      site: 7,
+      url: '/media/tour-original.png',
+      alt: 'Tour',
+      governance: {
+        managedBy: 'wingsgroup-v3',
+        sourceAttachmentId: 'attachment-1',
+        sourceIdentity: `attachment-1:${sourceFileSha}`,
+        sourceArchiveSha256: 'c'.repeat(64),
+        sourceFileSha256: sourceFileSha,
+        provenanceReference: 'https://source.example.com/record/1',
+        rightsState: 'approved',
+        rightsEvidence: 'license-record-1',
+        usageScope: 'editorial-service',
+        publicationState: 'published',
+        derivativeState: 'verified',
+        responsiveDerivatives: derivatives,
+      },
+    }
+
+    const extracted = extractTourMedia(media, 7)
+    expect(extracted?.variants).toHaveLength(6)
+    expect(extracted?.variants).toContainEqual({
+      format: 'avif',
+      width: 960,
+      url: 'https://cdn.example.com/media/tour-960.avif',
+    })
+
+    const missingDerivative = {
+      ...media,
+      governance: {
+        ...media.governance,
+        responsiveDerivatives: derivatives.slice(1),
+      },
+    }
+    expect(extractTourMedia(missingDerivative, 7)).toEqual({
+      url: '/media/tour-original.png',
+      alt: 'Tour',
+    })
+
+    const malformedDerivative = {
+      ...media,
+      governance: {
+        ...media.governance,
+        responsiveDerivatives: derivatives.map((derivative, index) =>
+          index === 0 ? { ...derivative, url: 'https:// invalid url' } : derivative,
+        ),
+      },
+    }
+    expect(extractTourMedia(malformedDerivative, 7)).toEqual({
+      url: '/media/tour-original.png',
+      alt: 'Tour',
+    })
+    expect(extractTourMedia({ ...media, site: 3 }, 7)).toBeNull()
+    expect(extractTourMedia({ ...media, url: 'https:// invalid url' }, 7)).toBeNull()
+  })
 })
 
 describe('US-093 Phase 1A - F5 Locale propagation to normalizeTourProductCard', () => {

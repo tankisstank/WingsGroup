@@ -3816,8 +3816,10 @@ export const TourCampaignPage = ({
           <Media
             fill
             imgClassName="object-cover"
+            priority
             pictureClassName="absolute inset-0"
             resource={campaign.heroMedia || null}
+            size="(max-width: 1023px) 100vw, (max-width: 1375px) 45vw, 38rem"
           />
         </div>
       </div>

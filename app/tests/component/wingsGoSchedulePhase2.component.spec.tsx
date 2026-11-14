@@ -8,12 +8,22 @@ import { WingsGoScheduleMarketCards } from '@/tours/WingsGoScheduleMarketCards'
 import { buildScheduleMonths } from '@/tours/wingsGoScheduleModel'
 import type {
   WingsGoScheduleMarketCard,
+  WingsGoScheduleMediaVariant,
   WingsGoScheduleRow,
   WingsGoScheduleStats,
   WingsGoScheduleTour,
 } from '@/tours/wingsGoSchedule'
 
 afterEach(cleanup)
+
+const responsiveImageVariants: WingsGoScheduleMediaVariant[] = [
+  { format: 'avif', width: 640, url: '/media/tour-640.avif' },
+  { format: 'webp', width: 640, url: '/media/tour-640.webp' },
+  { format: 'avif', width: 960, url: '/media/tour-960.avif' },
+  { format: 'webp', width: 960, url: '/media/tour-960.webp' },
+  { format: 'avif', width: 1440, url: '/media/tour-1440.avif' },
+  { format: 'webp', width: 1440, url: '/media/tour-1440.webp' },
+]
 
 describe('US-093 Phase 2 Component Tests', () => {
   describe('WingsGoScheduleHero', () => {
@@ -589,6 +599,64 @@ describe('US-093 Phase 2 Component Tests', () => {
       expect(screen.getByText('Ảnh tour đang cập nhật')).toBeTruthy()
       expect(screen.queryByAltText('Seoul')).toBeNull()
     })
+
+    it('selects AVIF/WebP variants and retries the original before showing the placeholder', () => {
+      const originalURL = '/media/korea-original.png'
+      const tours = {
+        ...mockTours,
+        'tour-korea': {
+          ...mockTours['tour-korea'],
+          media: {
+            url: originalURL,
+            alt: 'Seoul',
+            variants: responsiveImageVariants,
+          },
+        },
+      }
+      const { container, rerender } = render(
+        <WingsGoScheduleMarketCards
+          cards={[mockCards[0]]}
+          locale="vi"
+          rows={mockRows}
+          tours={tours}
+        />,
+      )
+      const koreaCard = container.querySelector('[data-market="korea"]')
+      const img = koreaCard?.querySelector('img')
+
+      expect(koreaCard?.querySelector('source[type="image/avif"]')?.getAttribute('srcset'))
+        .toContain('/media/tour-640.avif 640w')
+      expect(koreaCard?.querySelector('source[type="image/webp"]')?.getAttribute('srcset'))
+        .toContain('/media/tour-640.webp 640w')
+      expect(img?.getAttribute('src')).toBe(originalURL)
+
+      fireEvent.error(img as HTMLImageElement)
+      expect(koreaCard?.querySelector('source')).toBeNull()
+      expect(koreaCard?.querySelector('img')?.getAttribute('src')).toBe(originalURL)
+
+      fireEvent.error(koreaCard?.querySelector('img') as HTMLImageElement)
+      expect(screen.getByText('Ảnh tour đang cập nhật')).toBeTruthy()
+
+      const replacementURL = '/media/korea-replacement.png'
+      rerender(
+        <WingsGoScheduleMarketCards
+          cards={[mockCards[0]]}
+          locale="vi"
+          rows={mockRows}
+          tours={{
+            ...tours,
+            'tour-korea': {
+              ...tours['tour-korea'],
+              media: { ...tours['tour-korea'].media, url: replacementURL },
+            },
+          }}
+        />,
+      )
+      expect(koreaCard?.querySelector('img')?.getAttribute('src')).toBe(replacementURL)
+      expect(koreaCard?.querySelector('source[type="image/avif"]')).toBeTruthy()
+      expect(koreaCard?.querySelector('source[type="image/webp"]')).toBeTruthy()
+      expect(screen.queryByText('Ảnh tour đang cập nhật')).toBeNull()
+    })
   })
 })
 
@@ -606,7 +674,33 @@ describe('Month chart matches the v2 mockup card', () => {
     )
     const backdrop = screen.getByTestId('month-chart-backdrop')
     expect(backdrop.getAttribute('aria-hidden')).toBe('true')
-    expect(backdrop.getAttribute('style')).toContain('/media/korea-coast.webp')
+    expect(backdrop.querySelector('img')?.getAttribute('src')).toBe('/media/korea-coast.webp')
+  })
+
+  it('selects responsive formats for the chart and falls back to its original image', () => {
+    const originalURL = '/media/korea-original.png'
+    render(
+      <WingsGoScheduleMonthChart
+        backdrop={{ url: originalURL, alt: '', variants: responsiveImageVariants }}
+        counts={totals}
+        months={months}
+      />,
+    )
+    const backdrop = screen.getByTestId('month-chart-backdrop')
+    const img = backdrop.querySelector('img')
+
+    expect(backdrop.querySelector('source[type="image/avif"]')?.getAttribute('srcset'))
+      .toContain('/media/tour-640.avif 640w')
+    expect(backdrop.querySelector('source[type="image/webp"]')?.getAttribute('srcset'))
+      .toContain('/media/tour-640.webp 640w')
+    expect(img?.getAttribute('src')).toBe(originalURL)
+
+    fireEvent.error(img as HTMLImageElement)
+    expect(backdrop.querySelector('source')).toBeNull()
+    expect(backdrop.querySelector('img')?.getAttribute('src')).toBe(originalURL)
+
+    fireEvent.error(backdrop.querySelector('img') as HTMLImageElement)
+    expect(screen.queryByTestId('month-chart-backdrop')).toBeNull()
   })
 
   it('renders no backdrop layer without a photo', () => {

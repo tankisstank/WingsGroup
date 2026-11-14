@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 'use client'
 
 import React, { useState } from 'react'
@@ -45,7 +44,7 @@ export const WingsGoScheduleMarketCards: React.FC<WingsGoScheduleMarketCardsProp
 }) => {
   const isEn = locale === 'en'
   const copy = getWingsGoScheduleCopy(locale)
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({})
+  const [imageStates, setImageStates] = useState<Record<string, 'original' | 'failed'>>({})
   const displayCards = cards.slice(0, 3)
 
   if (displayCards.length === 0) {
@@ -96,7 +95,30 @@ export const WingsGoScheduleMarketCards: React.FC<WingsGoScheduleMarketCardsProp
           const hasDistinctTitle = Boolean(
             tour?.title && tour.routeTitle && tour.title !== tour.routeTitle,
           )
-          const hasImgError = Boolean(imgErrors[card.market])
+          const imageKey = `${card.market}:${tour?.media?.url || ''}`
+          const imageState = imageStates[imageKey]
+          const hasImgError = imageState === 'failed'
+          const variants = tour?.media?.variants || []
+          const avifSrcSet = variants
+            .filter((variant) => variant.format === 'avif')
+            .sort((left, right) => left.width - right.width)
+            .map((variant) => `${variant.url} ${variant.width}w`)
+            .join(', ')
+          const webpSrcSet = variants
+            .filter((variant) => variant.format === 'webp')
+            .sort((left, right) => left.width - right.width)
+            .map((variant) => `${variant.url} ${variant.width}w`)
+            .join(', ')
+          const hasResponsiveMedia = Boolean(avifSrcSet || webpSrcSet)
+          const handleImageError = () => {
+            setImageStates((previous) => ({
+              ...previous,
+              [imageKey]:
+                hasResponsiveMedia && previous[imageKey] !== 'original'
+                  ? 'original'
+                  : 'failed',
+            }))
+          }
 
           return (
             <article
@@ -170,20 +192,31 @@ export const WingsGoScheduleMarketCards: React.FC<WingsGoScheduleMarketCardsProp
                 ) : null}
 
                 {tour?.media?.url && !hasImgError ? (
-                  <img
-                    alt={tour.media.alt || cardFullTitle}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    loading="lazy"
-                    onError={() =>
-                      setImgErrors((prev) => ({ ...prev, [card.market]: true }))
-                    }
-                    ref={detectFailedImage(() =>
-                      setImgErrors((prev) =>
-                        prev[card.market] ? prev : { ...prev, [card.market]: true },
-                      ),
-                    )}
-                    src={tour.media.url}
-                  />
+                  <picture className="absolute inset-0 block h-full w-full">
+                    {imageState !== 'original' && avifSrcSet ? (
+                      <source
+                        sizes="(min-width: 640px) 33vw, 82vw"
+                        srcSet={avifSrcSet}
+                        type="image/avif"
+                      />
+                    ) : null}
+                    {imageState !== 'original' && webpSrcSet ? (
+                      <source
+                        sizes="(min-width: 640px) 33vw, 82vw"
+                        srcSet={webpSrcSet}
+                        type="image/webp"
+                      />
+                    ) : null}
+                    <img
+                      alt={tour.media.alt || cardFullTitle}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      key={imageState || 'responsive'}
+                      loading="lazy"
+                      onError={handleImageError}
+                      ref={detectFailedImage(handleImageError)}
+                      src={tour.media.url}
+                    />
+                  </picture>
                 ) : (
                   <div
                     aria-label={copy.imageComingSoon(cardFullTitle)}
