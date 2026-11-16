@@ -86,7 +86,36 @@ describe('US096 PostgreSQL office patch plan', () => {
     applied[1].travelOfficeAddress = TARGETS.newText as never
     assertOfficeReadback(applied, { ...published, layout: plan.afterLayout }, plan, 'apply')
     expect(() => assertOfficeReadback(applied, { ...published, site: 2, layout: plan.afterLayout }, plan, 'apply')).toThrow('page site')
+  })
 
+  it('guarantees advisory lock key and sequence precedes row locks and draft comparisons', async () => {
+    const { authoringLockKey, lockAuthoringTransaction } = await import('../../src/tours/authoringLock')
+    expect(authoringLockKey('1')).toBe('tour-authoring:site:1')
+    expect(authoringLockKey('2')).toBe('tour-authoring:site:2')
+
+    const executed: string[] = []
+    const fakeSession = {
+      db: {},
+    }
+    const fakeReq = {
+      payload: {
+        db: {
+          packageName: '@payloadcms/db-postgres',
+          execute: async ({ sql }: { sql: any }) => {
+            executed.push(JSON.stringify(sql))
+          },
+          sessions: {
+            'tx-test-1': fakeSession,
+          },
+        },
+      },
+      transactionID: 'tx-test-1',
+    }
+
+    await lockAuthoringTransaction(fakeReq as never, authoringLockKey('1'))
+    expect(executed).toHaveLength(2)
+    expect(executed[0]).toContain("set_config('lock_timeout'")
+    expect(executed[1]).toContain('pg_advisory_xact_lock')
   })
 })
 

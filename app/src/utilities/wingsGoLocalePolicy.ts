@@ -16,6 +16,7 @@ const vietnameseFallbacks: Readonly<Record<string, string>> = {
   '/thi-truong/nhat-ban': '/thi-truong/nhat-ban',
   '/thi-truong/trung-quoc': '/thi-truong/trung-quoc',
   '/tour': '/tour',
+  '/ve-wingsgo': '/ve-wingsgo',
   '/about': '/gioi-thieu',
   '/contact': '/lien-he',
   '/departures': '/lich-khoi-hanh',

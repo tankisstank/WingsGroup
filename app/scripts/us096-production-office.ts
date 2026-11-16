@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { createLocalReq, type PayloadRequest, type User } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
+import { authoringLockKey, lockAuthoringTransaction } from '../src/tours/authoringLock'
 import {
   assertOfficeReadback,
   buildSettingsPreimages,
@@ -135,6 +136,7 @@ async function main(): Promise<void> {
     assert(transactionID, 'Failed to begin PostgreSQL transaction')
     req.transactionID = transactionID
     try {
+      await lockAuthoringTransaction(req, authoringLockKey(String(plan.page.site)))
       const session = (payload.db as any).sessions?.[transactionID]
       assert(session?.db?.execute, 'PostgreSQL lock session unavailable')
       await session.db.execute(sql`SET LOCAL lock_timeout = '5s'`)

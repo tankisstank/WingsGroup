@@ -242,9 +242,12 @@ describe('publicTourRouting Proxy HTTP responses', () => {
   it('leaves generic pages, non-GET requests and APIs outside the lookup', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    for (const [path, method] of [['/tour', 'GET'], ['/about', 'GET'], ['/tour/old', 'POST'], ['/api/internal-public-tour-route', 'GET']]) {
+    for (const [path, method] of [['/about', 'GET'], ['/tour/old', 'POST'], ['/api/internal-public-tour-route', 'GET']]) {
       expect((await proxy(new NextRequest(`https://wingsgo.vn${path}`, { method, headers: { host: 'wingsgo.vn' } }))).status).toBe(200)
     }
+    const tourRedirect = await proxy(new NextRequest('https://wingsgo.vn/tour', { method: 'GET', headers: { host: 'wingsgo.vn' } }))
+    expect(tourRedirect.status).toBe(308)
+    expect(tourRedirect.headers.get('location')).toBe('https://wingsgo.vn/')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

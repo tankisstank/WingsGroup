@@ -1,6 +1,7 @@
 import type { FlattenedField, Payload, PayloadRequest, Where } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
 import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
+import { getWingsGoSourcePath } from '@/utilities/wingsGoPageRoles'
 import {
   allSiteAliasToCodeMap,
   defaultSiteCode,
@@ -241,7 +242,7 @@ const resolveInSnapshot = async (
     const targets = await vietnameseReads.find(postsRoute ? 'posts' : 'pages', {
       and: [scope, published, ...(postsRoute
         ? postSlug ? [{ slug: { equals: postSlug } }] : []
-        : [{ pathname: { equals: vietnamesePath } }])],
+        : [{ pathname: { equals: getWingsGoSourcePath(site.code, vietnamesePath) } }])],
     }, postsRoute ? { id: true, site: true, slug: true, title: true, _status: true } : { ...pageSelect, title: true }, false, vietnamesePath === '/posts' ? 1 : 3)
     if (targets.length !== 1 || !targets[0].title?.trim()) return missing
     return { action: 'temporaryRedirect', target: vietnamesePath, locale: 'vi' }

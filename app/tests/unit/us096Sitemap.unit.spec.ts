@@ -15,27 +15,53 @@ describe('US096 sitemap projects retained CMS identities', () => {
       defaultLocale: 'vi', supportedLocales: ['vi', 'en'],
     })
     mocks.find.mockReset()
-    mocks.find.mockImplementation(async ({ collection }: { collection: string }) => ({
-      docs: collection === 'pages' ? [
-        { id: 221, pathname: '/', title: 'Original home' },
-        { id: 208, pathname: '/tour', title: 'Catalog' },
-        { id: 204, pathname: '/gioi-thieu', title: 'Existing introduction' },
-        { id: 209, pathname: '/tour/korea', title: 'Tour detail' },
-      ] : [],
-    }))
+    mocks.find.mockImplementation(async ({ collection }: { collection: string }) => {
+      if (collection === 'pages') {
+        return {
+          docs: [
+            { id: 221, pathname: '/', title: 'Original home', site: 2, _status: 'published' },
+            { id: 208, pathname: '/tour', title: 'Catalog', site: 2, _status: 'published' },
+            { id: 204, pathname: '/gioi-thieu', title: 'Existing introduction', site: 2, _status: 'published' },
+            { id: 209, pathname: '/tour/korea', title: 'Tour detail', site: 2, _status: 'published' },
+          ],
+        }
+      }
+      if (collection === 'tour-products') {
+        return {
+          docs: [
+            {
+              id: 301,
+              slug: 'korea',
+              title: 'Korea Autumn Tour',
+              site: 2,
+              wrapperPage: 209,
+              _status: 'published',
+            },
+          ],
+        }
+      }
+      return { docs: [] }
+    })
   })
 
   it('emits catalog root and preserved introduction once for each existing locale', async () => {
     const response = await GET(new Request('https://wingsgo.vn/pages-sitemap.xml'))
     const entries = await response.json() as { loc: string }[]
     const urls = entries.map(({ loc }) => loc)
-    for (const prefix of ['', '/en']) {
-      expect(urls.filter((url) => url === `https://wingsgo.vn${prefix}`)).toHaveLength(1)
-      expect(urls).toContain(`https://wingsgo.vn${prefix}/ve-wingsgo`)
-      expect(urls).toContain(`https://wingsgo.vn${prefix}/gioi-thieu`)
-      expect(urls).toContain(`https://wingsgo.vn${prefix}/tour/korea`)
-      expect(urls).not.toContain(`https://wingsgo.vn${prefix}/tour`)
-    }
+
+    // Emits projected public routes and detail route for default VI
+    expect(urls.filter((url) => url === 'https://wingsgo.vn')).toHaveLength(1)
+    expect(urls).toContain('https://wingsgo.vn/ve-wingsgo')
+    expect(urls).toContain('https://wingsgo.vn/gioi-thieu')
+    expect(urls).toContain('https://wingsgo.vn/tour/korea')
+    expect(urls).not.toContain('https://wingsgo.vn/tour')
+
+    // Tour detail route with matching published product is emitted for English
+    expect(urls).toContain('https://wingsgo.vn/en/tour/korea')
+    // Policy-suppressed Vietnamese fallbacks are not emitted for English
+    expect(urls).not.toContain('https://wingsgo.vn/en/ve-wingsgo')
+    expect(urls).not.toContain('https://wingsgo.vn/en/gioi-thieu')
+    expect(urls).not.toContain('https://wingsgo.vn/en/tour')
   })
 
   it('keeps page lookup published, locale-exact and tenant-scoped', async () => {

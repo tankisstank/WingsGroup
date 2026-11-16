@@ -379,7 +379,8 @@ export async function proxy(request: NextRequest) {
       const decision = await lookupPublicTourRoute(requestHeaders)
       if (decision.action === 'notFound') return terminal(404)
       if (decision.action === 'redirect' || decision.action === 'temporaryRedirect') {
-        if (decision.target === tourPath.path && !('locale' in decision && decision.locale === 'vi')) throw new Error('Self tour redirect')
+        const target = englishFallback || decision.target
+        if (target === tourPath.path && !('locale' in decision && decision.locale === 'vi')) throw new Error('Self tour redirect')
         const query = new URLSearchParams(request.nextUrl.search)
         for (const key of [...query.keys()]) {
           if (key === '_rsc' || key.startsWith('__next') || key.startsWith('__flight')) query.delete(key)
@@ -389,7 +390,7 @@ export async function proxy(request: NextRequest) {
           ? tourPath.alias ? `/${tourPath.alias}/vi` : ''
           : tourPath.prefix
         const destination = request.nextUrl.clone()
-        destination.pathname = `${destinationPrefix}${decision.target === '/' && destinationPrefix ? '' : decision.target}`
+        destination.pathname = `${destinationPrefix}${target === '/' && destinationPrefix ? '' : target}`
         destination.search = suffix
         return terminal(decision.action === 'redirect' ? 301 : 307, destination.toString())
       }

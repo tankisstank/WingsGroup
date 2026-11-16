@@ -15,21 +15,29 @@ describe('US096 published locale source projection on production baseline', () =
   })
 
   it.each([['/', '/tour'], ['/ve-wingsgo', '/']])(
-    'reads public %s from CMS %s without removing published locales', async (requestedPath, sourcePath) => {
+    'reads public %s from CMS %s asserting retained F0 VI-only policy', async (requestedPath, sourcePath) => {
       const payload = { find: vi.fn(async () => ({ docs: [{ title: 'Published source' }] })) }
       await expect(queryPublishedPageLocalesByExactPath({ payload: payload as never, requestedPath }))
-        .resolves.toEqual(['vi', 'en'])
-      expect(payload.find).toHaveBeenCalledTimes(2)
-      for (const [query] of payload.find.mock.calls as unknown as [Record<string, unknown>][]) {
-        expect(query).toMatchObject({ draft: false, fallbackLocale: false, overrideAccess: false })
-        expect(query.where).toEqual({ and: [
-          { site: { equals: 2 } },
-          { pathname: { equals: sourcePath } },
-          { _status: { equals: 'published' } },
-        ] })
-      }
+        .resolves.toEqual(['vi'])
+      expect(payload.find).toHaveBeenCalledTimes(1)
+      const [query] = payload.find.mock.calls[0] as unknown as [Record<string, unknown>]
+      expect(query).toMatchObject({ draft: false, fallbackLocale: false, overrideAccess: false })
+      expect(query.where).toEqual({ and: [
+        { site: { equals: 2 } },
+        { pathname: { equals: sourcePath } },
+        { _status: { equals: 'published' } },
+      ] })
     },
   )
+
+  it('resolves supported locales for another tenant independently', async () => {
+    mocks.getCurrentSite.mockResolvedValue({
+      id: 3, code: 'wing-side', defaultLocale: 'vi', supportedLocales: ['vi', 'en'],
+    })
+    const payload = { find: vi.fn(async () => ({ docs: [{ title: 'Published wing-side' }] })) }
+    await expect(queryPublishedPageLocalesByExactPath({ payload: payload as never, requestedPath: '/about' }))
+      .resolves.toEqual(['vi', 'en'])
+  })
 
   it('does not advertise an absent English translation', async () => {
     const payload = { find: vi.fn(async ({ locale }: { locale: string }) => ({
