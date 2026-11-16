@@ -118,5 +118,3 @@ describe('US096 PostgreSQL office patch plan', () => {
     expect(executed[1]).toContain('pg_advisory_xact_lock')
   })
 })
-
-

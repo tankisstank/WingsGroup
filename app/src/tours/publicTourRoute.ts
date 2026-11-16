@@ -227,7 +227,7 @@ const resolveInSnapshot = async (
         document &&
         (preview.mode === 'draft' || document._status === 'published') &&
         (collection === 'pages'
-          ? document.pathname === identity.path
+          ? document.pathname === getWingsGoSourcePath(site.code, identity.path)
           : `/${collection === 'posts' ? 'posts' : 'tour'}/${document.slug}` === identity.path)
       ) return none
     }
