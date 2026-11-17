@@ -10,6 +10,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { WingsGoMarketTiles } from '@/tours/WingsGoMarketTiles'
+import type { Media } from '@/payload-types'
 import type { WingsGoCatalogMarketSummary } from '@/tours/wingsGoCatalog'
 
 afterEach(() => {
@@ -49,6 +50,23 @@ const sampleMarkets: WingsGoCatalogMarketSummary[] = [
     market: 'thailand',
   },
 ]
+
+const resource: Media = {
+  id: 12,
+  site: 7,
+  alt: 'CMS resource alt',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-02-01T00:00:00.000Z',
+  url: '/media/japan.png',
+  width: 1600,
+  height: 1000,
+  sizes: {
+    'wingsgroup-v3-640-avif': { url: '/media/japan-640.avif', width: 503 },
+    'wingsgroup-v3-960-avif': { url: '/media/duplicate-width.avif', width: 503 },
+    'wingsgroup-v3-1440-avif': { url: '/media/missing-width.avif' },
+    'wingsgroup-v3-640-webp': { filename: 'japan-640.webp', width: 503 },
+  },
+}
 
 describe('US-092 Phase 4: WingsGoMarketTiles', () => {
   let originalScrollTo: typeof window.scrollTo
@@ -153,10 +171,87 @@ describe('US-092 Phase 4: WingsGoMarketTiles', () => {
     expect(img).toBeTruthy()
     expect(img?.getAttribute('src')).toBe('https://images.unsplash.com/japan.jpg')
     expect(img?.getAttribute('alt')).toBe('Tokyo Japan')
+    expect(img?.getAttribute('loading')).toBe('lazy')
+    expect(container.querySelector('picture')).toBeNull()
+    expect(container.querySelectorAll('img')).toHaveLength(1)
 
     // Korea and Thailand have no image -> SVG fallback icon rendered
     const svgs = container.querySelectorAll('svg')
     expect(svgs.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('renders generated derivatives through real ImageMedia with the existing lazy tile frame', () => {
+    const { container } = render(
+      <WingsGoMarketTiles markets={[{
+        ...sampleMarkets[0],
+        image: { alt: 'Tokyo Japan', url: '/media/japan.png', resource },
+      }]} />,
+    )
+    const picture = container.querySelector('picture')!
+    expect(picture.className).toBe('block absolute inset-0 h-full w-full')
+    expect(picture.querySelectorAll('source')).toHaveLength(2)
+    const avif = picture.querySelector('source[type="image/avif"]')!
+    expect(avif.getAttribute('srcset')).toMatch(/japan-640\.avif\?[^ ]+ 503w$/)
+    expect(avif.getAttribute('srcset')).not.toMatch(/640w|1440w|duplicate-width|missing-width/)
+    expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('srcset'))
+      .toMatch(/\/media\/japan-640\.webp\?[^ ]+ 503w$/)
+    // Default container widths minus padding and gap-4, divided by the 2/3/4/5-column grid.
+    const sizes = '(min-width: 1376px) 15.6rem, (min-width: 1280px) 14.4rem, (min-width: 1024px) 14.25rem, (min-width: 768px) 14rem, (min-width: 640px) 12rem, calc((100vw - 3rem) / 2)'
+    expect(avif.getAttribute('sizes')).toBe(sizes)
+    expect(picture.querySelector('source[type="image/webp"]')?.getAttribute('sizes')).toBe(sizes)
+    const image = picture.querySelector('img')!
+    expect(image.getAttribute('srcset')).toBeNull()
+    expect(image.getAttribute('data-nimg')).toBe('fill')
+    expect(image.getAttribute('alt')).toBe('Tokyo Japan')
+    expect(image.getAttribute('loading')).toBe('lazy')
+    expect(image.getAttribute('src')).toContain('/media/japan.png?')
+    expect(image.getAttribute('src')).not.toContain('/_next/image')
+    expect(image.getAttribute('fetchpriority')).not.toBe('high')
+    expect(image.className).toBe('object-cover transition-transform duration-300 group-hover:scale-105')
+    expect(image.style.backgroundImage).toBe('')
+    expect(container.querySelectorAll('img')).toHaveLength(1)
+    expect(container.querySelector('link[rel="preload"]')).toBeNull()
+    expect(document.head.querySelector('link[rel="preload"][href*="/media/japan.png"]')).toBeNull()
+    const button = image.closest('button')!
+    expect(button.className).toContain('min-h-[140px]')
+    expect(button.className).toContain('rounded-[20px]')
+    expect(screen.getByRole('group').className)
+      .toBe('grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5')
+  })
+
+  it.each([undefined, {
+    'wingsgroup-v3-640-avif': { url: '/media/no-width.avif' },
+  }])('uses only the original when generated derivatives are absent or lack dimensions', (sizes) => {
+    const { container } = render(
+      <WingsGoMarketTiles locale="en" markets={[{
+        ...sampleMarkets[0],
+        image: { alt: '', url: '/media/japan.png', resource: { ...resource, sizes } },
+      }]} />,
+    )
+    expect(container.querySelector('source')).toBeNull()
+    expect(container.querySelectorAll('img')).toHaveLength(1)
+    const image = container.querySelector('img')!
+    expect(image.getAttribute('src')).toContain('/media/japan.png?')
+    expect(image.getAttribute('alt')).toBe('Japan')
+    expect(image.getAttribute('loading')).toBe('lazy')
+    expect(container.innerHTML).not.toContain('no-width.avif')
+  })
+
+  it('keeps native keyboard focus and keyboard-origin click filtering with responsive images', () => {
+    window.history.pushState({}, '', '/tour?season=autumn&offset=12&cursor=old')
+    render(<WingsGoMarketTiles markets={[{
+      ...sampleMarkets[0],
+      image: { alt: 'Tokyo Japan', url: '/media/japan.png', resource },
+    }]} />)
+    const button = screen.getByRole('button', { name: /Nhật Bản/ }) as HTMLButtonElement
+    expect(button.type).toBe('button')
+    expect(button.tabIndex).toBe(0)
+    expect(button.className).toContain('focus-visible:ring-2')
+    button.focus()
+    expect(document.activeElement).toBe(button)
+    // jsdom cannot synthesize native Enter/Space activation; exercise its zero-detail click contract.
+    fireEvent.click(button, { detail: 0 })
+    expect(replace).toHaveBeenCalledExactlyOnceWith('/tour?season=autumn&market=japan', { scroll: false })
   })
 
   it('click builds URL: sets market, preserves other active filters, drops offset and cursor, and scrolls to #wingsgo-all-tours', () => {

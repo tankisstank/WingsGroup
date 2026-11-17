@@ -31,6 +31,52 @@ const build = (heroMedia: unknown, gallery: unknown = []) => buildWingsGoCatalog
     currency: 'VND', priceFrom: 12000000 }],
 })!
 
+const queryMarket = async (images: unknown[]) => {
+  const products = images.map((heroMedia, index) => ({
+    id: index + 1,
+    site: 7,
+    slug: `cms-photo-${index}`,
+    title: `CMS tour ${index}`,
+    _status: 'published',
+    wrapperPage: index + 9,
+    market: 'korea',
+    heroMedia,
+  }))
+  const payload = {
+    find: vi.fn(async ({ collection }: { collection: string }) => {
+      if (collection === 'pages') {
+        return {
+          docs: products.map((product) => ({
+            id: product.wrapperPage,
+            site: 7,
+            pathname: `/tour/${product.slug}`,
+            _status: 'published',
+          })),
+        }
+      }
+      if (collection === 'tour-products') return { docs: products }
+      if (collection === 'tour-departures') {
+        return {
+          docs: products.map((product) => ({
+            id: product.id + 10,
+            site: 7,
+            tourProduct: product.id,
+            _status: 'published',
+            departureDate: '2026-10-01T00:00:00.000Z',
+          })),
+        }
+      }
+      return { docs: [] }
+    }),
+  }
+  return queryWingsGoTourCatalog({
+    payload: payload as never,
+    site: { id: 7, code: 'wings-go' },
+    now: new Date('2026-01-01T00:00:00.000Z'),
+    page: { id: 99, site: 7, pathname: '/tour', wingsGoTourCatalog: { enabled: true } },
+  })
+}
+
 describe('WingsGo catalog media DTO', () => {
   it('retains actual responsive metadata without unrelated resource payload', () => {
     const source = { ...media, unrelatedPrivateMetadata: 'must not enter RSC' }
@@ -49,23 +95,51 @@ describe('WingsGo catalog media DTO', () => {
     expect(source.sizes?.thumbnail).toBeDefined()
   })
 
-  it('keeps market summary images compact while catalog cards retain their resource', async () => {
-    const payload = { find: vi.fn(async ({ collection }: { collection: string }) => {
-      if (collection === 'pages') return { docs: [{ id: 9, site: 7, pathname: '/tour/cms-photo',
-        _status: 'published', title: 'CMS tour' }] }
-      if (collection === 'tour-products') return { docs: [{ id: 1, site: 7, slug: 'cms-photo',
-        title: 'CMS tour', _status: 'published', wrapperPage: 9, market: 'korea', heroMedia: media }] }
-      if (collection === 'tour-departures') return { docs: [{ id: 11, site: 7, tourProduct: 1,
-        _status: 'published', departureDate: '2026-10-01T00:00:00.000Z', commerceVerified: true,
-        availabilityStatus: 'open', currency: 'VND', priceFrom: 12000000 }] }
-      return { docs: [] }
-    }) }
-    const result = await queryWingsGoTourCatalog({ payload: payload as never,
-      site: { id: 7, code: 'wings-go' }, now: new Date('2026-01-01T00:00:00.000Z'),
-      page: { id: 99, site: 7, pathname: '/tour', wingsGoTourCatalog: { enabled: true } } })
-    expect(result.featured[0].image?.resource?.id).toBe(media.id)
-    expect(result.markets.find((market) => market.market === 'korea')?.image)
-      .toEqual({ alt: 'Real CMS photo', url: '/media/tour.png' })
+  it.each([1, 3])('carries only the selected sanitized resource for %i market candidates', async (count) => {
+    const images = Array.from({ length: count }, (_, index) => ({
+      ...media,
+      id: media.id + index,
+      url: `/api/media/file/tour-${index}.png`,
+      unrelatedPrivateMetadata: 'must not enter market summary',
+    }))
+    const result = await queryMarket(images)
+    const image = result.markets[0].image!
+    const selected = result.featured.find((card) => card.image?.url === image.url)!
+    expect(image).toBe(selected.image)
+    expect(image.resource).toBeDefined()
+    expect(image.resource).not.toHaveProperty('unrelatedPrivateMetadata')
+    expect(image.resource?.sizes).not.toHaveProperty('thumbnail')
+    expect(image.resource?.sizes?.['wingsgroup-v3-640-avif']).toEqual({
+      url: '/api/media/file/tour-640.avif',
+      filename: undefined,
+      width: 503,
+    })
+    expect(image.resource?.sizes?.['wingsgroup-v3-640-webp']).toEqual({
+      url: undefined,
+      filename: 'tour-640.webp',
+      width: 503,
+    })
+    if (count > 1) expect(selected.id).not.toBe(result.featured[0].id)
+    expect((await queryMarket(images)).markets[0].image).toEqual(image)
+  })
+
+  it('preserves missing derivatives and legacy URL-only market images without invention', async () => {
+    const withoutDerivatives = await queryMarket([{ ...media, sizes: undefined }])
+    expect(withoutDerivatives.markets[0].image?.resource?.sizes).toEqual({})
+    const legacy = await queryMarket([{ site: 7, alt: 'Legacy', url: '/media/legacy.jpg' }])
+    expect(legacy.markets[0].image).toEqual({ alt: 'Legacy', url: '/media/legacy.jpg' })
+  })
+
+  it.each([
+    { ...media, site: 8 },
+    { ...media, governance: { managedBy: 'wingsgroup-v3', publicationState: 'pending' } },
+    { ...media, governance: { managedBy: 'wingsgroup-v3', publicationState: 'published' } },
+  ])('excludes foreign or unapproved media from market resource and URL', async (source) => {
+    const result = await queryMarket([source])
+    expect(result.markets[0].image).toBeNull()
+    const withSafeCandidate = await queryMarket([source, media])
+    expect(withSafeCandidate.markets[0].image?.resource?.id).toBe(media.id)
+    expect(withSafeCandidate.markets[0].image?.resource?.site).toBe(7)
   })
 
   it('never invents resource identity or dimension metadata for legacy URL-only cards', () => {
@@ -94,7 +168,7 @@ describe('WingsGo catalog media DTO', () => {
     expect(build({ ...media, governance }, [media]).image?.resource?.id).toBe(media.id)
   })
 
-  it('retains valid published governance without inventing approval or derivative evidence', () => {
+  it('retains valid published governance without inventing approval or derivative evidence', async () => {
     const sha256 = 'a'.repeat(64)
     const governance: NonNullable<Media['governance']> = {
       managedBy: 'wingsgroup-v3', publicationState: 'published', rightsState: 'approved',
@@ -114,6 +188,8 @@ describe('WingsGo catalog media DTO', () => {
     expect(resource.governance?.publicationState).toBe('published')
     expect(resource.governance?.rightsState).toBe('approved')
     expect(build({ ...source, site: { id: 8, code: 'wings-group' } }).image).toBeNull()
+    const result = await queryMarket([source])
+    expect(result.markets[0].image?.resource).toEqual(resource)
   })
 
   it('drops malformed derivative entries and never derives metadata from their names', () => {
