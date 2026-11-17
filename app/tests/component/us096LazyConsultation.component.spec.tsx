@@ -119,6 +119,8 @@ describe('US-096 WP3: Bounded on-demand RetailTourConsultationDialog', () => {
     // Verify dialog header elements are mounted in shell
     expect(document.getElementById('consultation-dialog-title')).toBeTruthy()
     expect(document.querySelector('[data-od-id="consultation-close-btn"]')).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toContain('Đang tải thông tin tư vấn')
+    expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeNull()
 
     // Eventually resolves to snapshot
     await waitFor(() => {

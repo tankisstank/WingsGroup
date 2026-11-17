@@ -30,7 +30,6 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
   const dialogRef = useRef<HTMLDialogElement>(null)
   const triggerElementRef = useRef<Element | null>(null)
   const [ContentComponent, setContentComponent] = useState<ContentComponentType | null>(null)
-  const [_isLoading, setIsLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
 
@@ -61,7 +60,6 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
     }
 
     let cancelled = false
-    setIsLoading(true)
     setLoadError(false)
 
     import('./RetailTourConsultationContent')
@@ -69,12 +67,10 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
         if (!cancelled) {
           const Component = module.RetailTourConsultationContent || module.default
           setContentComponent(() => Component)
-          setIsLoading(false)
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setIsLoading(false)
           setLoadError(true)
         }
       })
