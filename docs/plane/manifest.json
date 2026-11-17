@@ -650,11 +650,11 @@
       "phase": "Phase 1",
       "workstream": "Tours",
       "customerVisible": "Yes",
-      "startDate": "2026-11-02",
-      "targetDate": "2026-11-02",
-      "planeStateOverride": "Đã lên kế hoạch",
-      "proofStatusOverride": "Pending",
-      "proofStatusNote": "Soạn yêu cầu và 10 AC ngày 02/11/2026, chưa triển khai hoặc có proof ứng dụng. Ngày start/target là mốc soạn yêu cầu, không phải deadline triển khai hay nghiệm thu. Chỉ áp dụng khối Lịch khởi hành sắp tới trên homepage WingsGo VI/EN. Mốc ban đầu 7 ngày làm việc cho Malaysia/Singapore/Thái Lan, 14 cho tuyến khác; editor cấu hình thêm tuyến và mốc riêng, tuyến kết hợp dùng một mốc chung chỉ định. Chỉ đếm ngày nằm giữa hôm nay và ngày đi theo lịch Việt Nam, loại thứ Bảy/Chủ nhật, lễ VN và nghỉ bù. Đủ đúng mốc được chọn. Lọc đủ điều kiện trước, ưu tiên nổi bật rồi ngày gần nhất; không có đợt thì thông báo và Xem toàn bộ lịch. Đợt sát ngày vẫn có trong lịch đầy đủ và được liên hệ sale. Tự xét lại theo ngày và thay đổi editor. Chủ lịch nghỉ, xử lý lịch thiếu và thời gian hiệu lực cụ thể còn chốt ở bước giải pháp; chưa chọn schema/UI/API. Harness planned, unit/integration/E2E/platform đều 0. Tám ví dụ đếm ngày tự kiểm khớp, không phải test sản phẩm. Source: docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/overview.md và validation.md."
+      "startDate": "2026-11-04",
+      "targetDate": "2026-11-04",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Đối soát 17/11/2026: Harness implemented, unit/integration/E2E/platform yes. Đã deploy production 8054e258 ngày 04/11/2026 23:15 ICT; migration và policy 5 tuyến, lịch 2026–2027 đã áp dụng. Hàn/Nhật/Trung 14 ngày làm việc; Thái/Malaysia–Singapore 7; tour Malaysia–Singapore đã gán trên production. Browser VI/EN desktop/mobile, CTA/form, lịch đầy đủ và CMS đạt theo evidence lịch sử. Codex GO, không còn finding P1/P2/P3 trong phạm vi review. US và 10 AC Đã bàn giao / Full; không đồng nghĩa khách hàng nghiệm thu cuối. start/target là ngày triển khai/bàn giao thực tế; yêu cầu gốc 02/11 giữ trong tài liệu. Không deploy hoặc kiểm lại runtime hôm 17/11. Evidence: docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/production-release-20261104.md; production-final/cutover.log và production-browser-proof.json."
     },
     "US-086": {
       "projectKey": "core",
