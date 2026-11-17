@@ -258,7 +258,9 @@ describe('WingSide structured tour query perimeter', () => {
     expect(pageQuerySource).toContain('path: requestedPath')
     expect(delegatedSource).toContain('hasMatchingWingSideTourWrapper(tourData.tour, wrapperPageID)')
     expect(delegatedSource).toContain('notFound()')
-    expect(delegatedSource).toContain('<RelatedPages locale={locale} pages={relatedPages} />')
+    expect(delegatedSource).toContain(
+      '<RelatedPages locale={locale} pages={relatedPages} siteCode={site.code} />',
+    )
   })
 
   it('executes the pure wrapper boundary for match, mismatch, and missing relations', () => {
