@@ -491,6 +491,22 @@ export const getResolvedTourDetailBySlug = async ({
         fallbackLocale,
         limit: 100,
         locale,
+        // Rank the same candidates without populating unused tour/page content.
+        select: {
+          _status: true,
+          destinationTags: true,
+          durationDays: true,
+          durationNights: true,
+          editorialBadges: true,
+          heroMedia: true,
+          id: true,
+          market: true,
+          marketCard: true,
+          slug: true,
+          summary: true,
+          title: true,
+          travelStyles: true,
+        },
         where: {
           and: [{ id: { not_equals: tour.id } }, { wrapperPage: { exists: true } }],
         },
