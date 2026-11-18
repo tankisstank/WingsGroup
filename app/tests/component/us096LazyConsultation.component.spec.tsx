@@ -36,7 +36,14 @@ vi.mock('@/components/SiteLink', () => ({
   ),
 }))
 
+const RealDate = Date
+
 beforeEach(() => {
+  vi.stubGlobal('Date', new Proxy(RealDate, {
+    construct(target, args, newTarget) {
+      return Reflect.construct(target, args.length ? args : ['2026-11-19T12:00:00.000Z'], newTarget)
+    },
+  }))
   HTMLDialogElement.prototype.showModal = vi.fn(function mockShowModal(this: HTMLDialogElement) {
     this.open = true
   })
@@ -50,6 +57,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   mockMode = 'real'
   importAttempts = 0
 })
@@ -121,12 +129,22 @@ describe('US-096 WP3: Bounded on-demand RetailTourConsultationDialog', () => {
     expect(document.querySelector('[data-od-id="consultation-close-btn"]')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toContain('Đang tải thông tin tư vấn')
     expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeNull()
+    expect(document.querySelector('[data-od-id="consultation-hotline-btn"]')?.getAttribute('href')).toBe('tel:0948786775')
+    expect(document.querySelector('[data-od-id="consultation-zalo-btn"]')?.getAttribute('href')).toBe('https://zalo.me/4142059657526524531')
+    const form = document.querySelector('[data-od-id="consultation-form-cta"]')!
+    const formHref = form.getAttribute('href')
+    expect(formHref).toContain('intent=hold-seat')
+    expect(formHref).toContain('departureId=101')
+    expect(formHref).toContain('departureDate=2026-11-20')
+    expect(formHref).toContain('guests=2')
 
     // Eventually resolves to snapshot
     await waitFor(() => {
       expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy()
     })
     expect(importAttempts).toBeGreaterThanOrEqual(1)
+    expect(document.querySelector('[data-od-id="consultation-form-cta"]')).toBe(form)
+    expect(form.getAttribute('href')).toBe(formHref)
   })
 
   it('failed import does not autonomously loop; click retry explicitly recovers', async () => {
@@ -158,6 +176,15 @@ describe('US-096 WP3: Bounded on-demand RetailTourConsultationDialog', () => {
       expect(document.querySelector('[data-od-id="consultation-error-state"]')).toBeTruthy()
     })
 
+    const hotline = document.querySelector('[data-od-id="consultation-hotline-btn"]')!
+    const zalo = document.querySelector('[data-od-id="consultation-zalo-btn"]')!
+    const form = document.querySelector('[data-od-id="consultation-form-cta"]')!
+    const formHref = form.getAttribute('href')
+    expect(hotline.getAttribute('href')).toBe('tel:0948786775')
+    expect(zalo.getAttribute('href')).toBe('https://zalo.me/4142059657526524531')
+    expect(formHref).toContain('departureId=101')
+    expect(formHref).toContain('intent=hold-seat')
+
     const initialAttempts = importAttempts
     expect(initialAttempts).toBe(1)
 
@@ -165,15 +192,76 @@ describe('US-096 WP3: Bounded on-demand RetailTourConsultationDialog', () => {
     await new Promise((r) => setTimeout(r, 60))
     expect(importAttempts).toBe(1)
 
-    // Now user explicitly clicks retry with restored connection
-    mockMode = 'real'
     const retryBtn = document.querySelector<HTMLButtonElement>('[data-od-id="consultation-retry-btn"]')!
-    fireEvent.click(retryBtn)
+    retryBtn.focus()
+    fireEvent.click(retryBtn, { detail: 0 })
+    const closeBtn = document.querySelector('[data-od-id="consultation-close-btn"]')!
+    expect(document.activeElement).toBe(closeBtn)
+    expect(document.querySelector('[data-od-id="consultation-form-cta"]')).toBe(form)
+    expect(form.getAttribute('href')).toBe(formHref)
+    await waitFor(() => expect(importAttempts).toBe(2))
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-error-state"]')).toBeTruthy())
+    expect(document.activeElement).toBe(closeBtn)
+    expect(document.querySelector('[data-od-id="consultation-hotline-btn"]')).toBe(hotline)
+    expect(document.querySelector('[data-od-id="consultation-zalo-btn"]')).toBe(zalo)
 
+    mockMode = 'real'
+    const secondRetry = document.querySelector<HTMLButtonElement>('[data-od-id="consultation-retry-btn"]')!
+    secondRetry.focus()
+    fireEvent.click(secondRetry, { detail: 0 })
+    expect(document.activeElement).toBe(closeBtn)
     await waitFor(() => {
       expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy()
     })
-    expect(importAttempts).toBe(2)
+    expect(importAttempts).toBe(3)
+    expect(document.querySelector('[data-od-id="consultation-form-cta"]')).toBe(form)
+    expect(form.getAttribute('href')).toBe(formHref)
+  })
+
+  it('keeps tenant and live selection in the form link while content fails and recovers', async () => {
+    mockMode = 'fail'
+    const SelectionControls = () => {
+      const context = useTourDepartureSelection()
+      return (
+        <>
+          <button onClick={() => context.setGuestCount(4)} type="button">Change guests</button>
+          <button onClick={() => context.setIsPrivateTour(true)} type="button">Choose private</button>
+          <RetailTourConsultationDialog
+            hotlines={[{ raw: '0919000000', normalized: '0919000000', href: 'tel:0919000000' }]}
+            isOpen={true}
+            locale="en"
+            nextDeparture={sampleDeparture}
+            onClose={() => {}}
+            siteCode="wing-side"
+            tour={{ ...baseTour, discoveryContext: { discovery: { q: 'family' } } }}
+          />
+        </>
+      )
+    }
+    render(
+      <TourDepartureSelectionProvider departures={[sampleDeparture]} initialDeparture={sampleDeparture}>
+        <SelectionControls />
+      </TourDepartureSelectionProvider>,
+    )
+    const form = document.querySelector<HTMLAnchorElement>('[data-od-id="consultation-form-cta"]')!
+    expect(form.getAttribute('href')).toContain('/contact-us?')
+    expect(form.getAttribute('href')).toContain('q=family')
+    expect(form.getAttribute('href')).toContain('guests=2')
+    expect(document.querySelector('[data-od-id="consultation-hotline-btn"]')?.getAttribute('href'))
+      .toBe('tel:0919000000')
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-error-state"]')).toBeTruthy())
+    fireEvent.click(screen.getByText('Change guests'))
+    fireEvent.click(screen.getByText('Choose private'))
+    expect(form.getAttribute('href')).toContain('guests=4')
+    expect(form.getAttribute('href')).toContain('intent=request-quote')
+    expect(form.getAttribute('href')).not.toContain('departureId=')
+    const updatedHref = form.getAttribute('href')
+    mockMode = 'real'
+    fireEvent.click(document.querySelector('[data-od-id="consultation-retry-btn"]')!)
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy())
+    expect(document.querySelector('[data-od-id="consultation-form-cta"]')).toBe(form)
+    expect(form.getAttribute('href')).toBe(updatedHref)
+    expect(document.querySelector('[data-od-id="consultation-snapshot"]')?.textContent).toContain('4 khách')
   })
 
   it('Escape/close while loading: closing before import resolves must not reopen dialog', async () => {

@@ -4,6 +4,12 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
 import type { HotlineItem } from '@/utilities/siteHotlines'
+import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotlines'
+import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
+import { SiteLink } from '@/components/SiteLink'
+import type { TourEnquiryIntent } from './enquiryContext'
+import { useTourDepartureSelection } from './TourDepartureSelectionContext'
+import { getTourInquiryPath } from './utils'
 import type { RetailTourConsultationContentProps } from './RetailTourConsultationContent'
 
 export type RetailTourConsultationDialogProps = {
@@ -28,10 +34,64 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
   tour,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerElementRef = useRef<Element | null>(null)
   const [ContentComponent, setContentComponent] = useState<ContentComponentType | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
+
+  const resolvedHotlines =
+    hotlines !== undefined ? hotlines : resolveSiteHotlines(undefined, siteCode || 'wings-go')
+  const sharedZalo = getSharedZaloCTA(siteCode || 'wings-go', locale)
+
+  const context = useTourDepartureSelection()
+  const isPrivateTour = Boolean(context?.isPrivateTour)
+  const selectedDeparture = isPrivateTour
+    ? null
+    : context
+      ? context.selectedDeparture
+      : nextDepartureProp
+
+  const guestCount = context?.guestCount ?? 2
+  const activeCity = context?.selectedCity || 'all'
+
+  // Derive sellable status for Honest Commerce price display
+  const nextDepDate = selectedDeparture?.departureDate ? new Date(selectedDeparture.departureDate) : null
+  const now = new Date()
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  const hasFutureDeparture = Boolean(
+    !isPrivateTour &&
+      selectedDeparture &&
+      nextDepDate &&
+      !Number.isNaN(nextDepDate.getTime()) &&
+      new Date(Date.UTC(nextDepDate.getUTCFullYear(), nextDepDate.getUTCMonth(), nextDepDate.getUTCDate())).getTime() >= todayUtc.getTime(),
+  )
+  const isSoldOut = selectedDeparture?.availabilityStatus === 'sold-out'
+  const commerceVerified = Boolean(selectedDeparture?.commerceVerified)
+  const isSellable = !isPrivateTour && hasFutureDeparture && !isSoldOut && commerceVerified
+
+  // Preserve configured commerce intent instead of unconditionally upgrading to hold-seat
+  const configuredIntent: TourEnquiryIntent =
+    (tour?.bcfg?.ctaStyle as TourEnquiryIntent) || 'hold-seat'
+  const effectiveIntent: TourEnquiryIntent = isPrivateTour
+    ? 'request-quote'
+    : isSellable
+      ? configuredIntent
+      : 'inquiry'
+
+  // Canonical form URL
+  const canonicalInquiryHref = getTourInquiryPath({
+    departureDate: !isPrivateTour && selectedDeparture?.departureDate ? selectedDeparture.departureDate : undefined,
+    departureId: !isPrivateTour && selectedDeparture?.id ? selectedDeparture.id : undefined,
+    discoveryContext: tour.discoveryContext,
+    guests: guestCount,
+    intent: effectiveIntent,
+    siteCode,
+    source: 'retail-modal',
+    tourId: tour.id,
+    tourSlug: tour.slug,
+    tourTitle: tour.title,
+  })
 
   // Dialog open/close lifecycle and focus management
   useEffect(() => {
@@ -127,6 +187,7 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
               className="ml-3 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
               data-od-id="consultation-close-btn"
               onClick={onClose}
+              ref={closeButtonRef}
               type="button"
             >
               ✕
@@ -137,12 +198,13 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
           {ContentComponent ? (
             <ContentComponent
               dialogRef={dialogRef}
-              hotlines={hotlines}
+              activeCity={activeCity}
+              guestCount={guestCount}
               isOpen={isOpen}
+              isPrivateTour={isPrivateTour}
+              isSellable={isSellable}
               locale={locale}
-              nextDeparture={nextDepartureProp}
-              onClose={onClose}
-              siteCode={siteCode}
+              selectedDeparture={selectedDeparture}
               tour={tour}
             />
           ) : loadError ? (
@@ -157,7 +219,10 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
               <button
                 className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--site-brand)] px-5 text-sm font-semibold text-white transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
                 data-od-id="consultation-retry-btn"
-                onClick={() => setRetryCount((prev) => prev + 1)}
+                onClick={() => {
+                  closeButtonRef.current?.focus()
+                  setRetryCount((prev) => prev + 1)
+                }}
                 type="button"
               >
                 Thử lại
@@ -173,6 +238,51 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
               <span className="text-sm">Đang tải thông tin tư vấn...</span>
             </div>
           )}
+
+          {/* Contact Channels */}
+          <div className="mt-4 border-t border-border/60 pt-4" data-od-id="consultation-channels">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-2.5">
+              Kênh liên hệ trực tiếp
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {resolvedHotlines.map((item, idx) => (
+                <a
+                  key={item.normalized}
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground no-underline transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] sm:text-sm"
+                  {...(idx === 0 ? { 'data-od-id': 'consultation-hotline-btn' } : {})}
+                  href={item.href}
+                >
+                  <span aria-hidden="true">📞</span>
+                  <span>
+                    {item.label
+                      ? `${item.label}: ${formatHotlineDisplay(item.normalized)}`
+                      : formatHotlineDisplay(item.normalized)}
+                  </span>
+                </a>
+              ))}
+              <a
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground no-underline transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] sm:text-sm"
+                data-od-id="consultation-zalo-btn"
+                href={sharedZalo?.href || 'https://zalo.me/4142059657526524531'}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span aria-hidden="true">💬</span>
+                <span>{sharedZalo?.label || 'Zalo OA'}</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Canonical Form CTA */}
+          <div className="mt-4 border-t border-border/60 pt-4">
+            <SiteLink
+              className="flex w-full min-h-12 items-center justify-center rounded-xl bg-[var(--site-brand)] px-5 text-sm font-bold text-white no-underline shadow-sm transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
+              data-od-id="consultation-form-cta"
+              href={canonicalInquiryHref}
+            >
+              Tiếp tục gửi qua Form tư vấn trực tuyến →
+            </SiteLink>
+          </div>
         </>
       ) : null}
     </dialog>
