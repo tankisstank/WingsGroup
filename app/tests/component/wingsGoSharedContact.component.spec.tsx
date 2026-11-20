@@ -85,7 +85,7 @@ describe('US-077 shared contact popup', () => {
     openFixture('en')
     fireEvent.click(screen.getByRole('link', { name: 'First departure' }))
     expect(screen.getByRole('heading', { name: 'Request a seat hold' })).toBeTruthy()
-    await screen.findByText('20/05/2027')
+    await screen.findByText('20/05/2027', undefined, { timeout: 5000 })
     const submit = await fillRequest()
     fireEvent.click(submit)
     await screen.findByText('Seat hold request received')

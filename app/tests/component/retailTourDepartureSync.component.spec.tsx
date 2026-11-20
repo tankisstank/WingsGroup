@@ -115,7 +115,7 @@ describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar componen
     expect(firstCta?.getAttribute('href')).toContain('source=tour-detail-departures')
     const mobileHold = container.querySelectorAll<HTMLAnchorElement>('[data-od-id="tour-departure-mobile-hold"]')
     expect(mobileHold).toHaveLength(1)
-    expect(mobileHold[0].closest('article')).toHaveAttribute('data-od-id', 'departure-501')
+    expect(mobileHold[0].closest('article')?.getAttribute('data-od-id')).toBe('departure-501')
     expect(mobileHold[0].getAttribute('href')).toBe(firstCta.getAttribute('href'))
 
     // Second departure: Sold out with Korean Air

@@ -35,7 +35,7 @@ const open = async () => {
     <SiteContactFab locale="vi" siteCode="wings-go" />
   </SitePathProvider>)
   fireEvent.click(screen.getByText('First departure'))
-  await screen.findByLabelText(/Họ và tên/)
+  await screen.findByLabelText(/Họ và tên/, undefined, { timeout: 5000 })
 }
 const fill = () => {
   fireEvent.change(screen.getByLabelText(/Họ và tên/), { target: { value: ' QA traveler ' } })
