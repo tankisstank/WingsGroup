@@ -83,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         ) : null}
         <meta content={siteTheme.brandColor} name="theme-color" />
-        {site.code === 'wing-side' && publicRoute === '/' ? (
+        {(site.code === 'wing-side' || site.code === 'wings-go') && publicRoute === '/' ? (
           <script
             type="text/javascript"
             dangerouslySetInnerHTML={{
