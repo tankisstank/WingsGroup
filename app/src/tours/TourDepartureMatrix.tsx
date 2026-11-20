@@ -12,7 +12,7 @@ type Props = {
   locale: SupportedLocaleCode
   onSelectDeparture?: (departure: DepartureCardViewModel) => void
   selectedDepartureId?: null | number | string
-  tour: { id?: number | string; slug?: null | string }
+  tour: { id?: number | string; slug?: null | string; title?: null | string }
 }
 
 export const monthKey = (date?: null | string) => (date ? String(date).slice(0, 7) : '')
@@ -268,12 +268,14 @@ export const TourDepartureMatrix = ({
                       ? formatTourPrice(departure.originalPrice, departure.currency)
                       : null
                   const href = getTourInquiryPath({
-                    departureDate: departure.departureDate?.slice(0, 10),
+                    departureDate: departure.departureDate,
                     departureId: departure.id,
+                    guests: context.guestCount,
                     intent: isSellable ? 'hold-seat' : 'inquiry',
                     source: 'tour-detail-departures',
                     tourId: tour.id,
                     tourSlug: tour.slug,
+                    tourTitle: tour.title,
                   })
 
                 const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)

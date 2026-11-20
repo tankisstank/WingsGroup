@@ -628,6 +628,7 @@ export const RetailDecisionRail = ({
     departureId: !isPrivateTour && hasFutureDeparture ? nextDeparture?.id : undefined,
     departureDate: !isPrivateTour && hasFutureDeparture ? nextDeparture?.departureDate : undefined,
     intent: effectiveRetailIntent,
+    guests: context?.guestCount,
     source: 'tour-detail-hero',
     tourId: tour.id,
     tourSlug: tour.slug,
@@ -3954,6 +3955,7 @@ export const TourSchedulePage = ({
             <SiteLink
               className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--site-brand)] px-4 text-center text-sm font-semibold text-white no-underline"
               href={getContactPath('wings-go')}
+              data-wingsgo-contact="schedule-quick-advice"
             >
               {isEn ? 'Get tour advice' : 'Nhận tư vấn chọn đợt đi'}
             </SiteLink>
@@ -4062,6 +4064,7 @@ export const TourSchedulePage = ({
             <SiteLink
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-5 text-sm font-semibold text-white no-underline"
               href={getContactPath('wings-go')}
+              data-wingsgo-contact="schedule-assurance"
             >
               {isEn ? 'GET ADVICE & A QUOTE' : 'NHẬN TƯ VẤN & BÁO GIÁ'}
             </SiteLink>

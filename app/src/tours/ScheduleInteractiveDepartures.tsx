@@ -230,12 +230,13 @@ export const ScheduleInteractiveDepartures = ({
                         <SiteLink
                           className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-4 text-sm font-semibold text-white no-underline"
                           href={getTourInquiryPath({
-                            departureDate: departure.departureDate?.slice(0, 10),
+                            departureDate: departure.departureDate,
                             departureId: departure.id,
                             intent: !commerceVerified || isSoldOut ? 'inquiry' : 'hold-seat',
                             source: 'schedule',
                             tourId: product?.id,
                             tourSlug: product?.slug,
+                            tourTitle: product?.title,
                           })}
                         >
                           {departure.ctaLabelOverride ||

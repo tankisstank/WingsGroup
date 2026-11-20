@@ -2686,6 +2686,7 @@ export interface Redirect {
 export interface FormSubmission {
   id: number;
   site?: (number | null) | Site;
+  idempotencyKey?: string | null;
   /**
    * Metadata riêng do server ghi sau khi xác thực tenant và consent; không chỉnh sửa thủ công.
    */
@@ -5015,6 +5016,7 @@ export interface FormsSelect<T extends boolean = true> {
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
   site?: T;
+  idempotencyKey?: T;
   wingsGroupLead?:
     | T
     | {

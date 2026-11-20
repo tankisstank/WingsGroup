@@ -52,6 +52,8 @@ import * as migration_20261019_100000_site_settings_hotlines from './20261019_10
 import * as migration_20261021_120000_tour_editorial_badges from './20261021_120000_tour_editorial_badges'
 import * as migration_20261104_120000_homepage_departure_policy from './20261104_120000_homepage_departure_policy'
 
+import * as migration_20261119_130000_lead_idempotency from './20261119_130000_lead_idempotency'
+
 export const migrations = [
   {
     up: migration_20260614_142513.up,
@@ -317,5 +319,10 @@ export const migrations = [
     up: migration_20261104_120000_homepage_departure_policy.up,
     down: migration_20261104_120000_homepage_departure_policy.down,
     name: '20261104_120000_homepage_departure_policy',
+  },
+  {
+    up: migration_20261119_130000_lead_idempotency.up,
+    down: migration_20261119_130000_lead_idempotency.down,
+    name: '20261119_130000_lead_idempotency',
   },
 ]

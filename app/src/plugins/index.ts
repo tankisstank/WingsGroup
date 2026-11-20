@@ -205,6 +205,26 @@ export const plugins: Plugin[] = [
         } as Field
 
         const privateDeliveryFields: Field[] = [
+          {
+            name: 'idempotencyKey',
+            type: 'text',
+            unique: true,
+            maxLength: 64,
+            access: {
+              create: () => false,
+              read: () => false,
+              update: () => false,
+            },
+            admin: { hidden: true },
+            hooks: {
+              beforeChange: [({ operation, originalDoc, value }) => {
+                if (operation === 'update' && value !== originalDoc?.idempotencyKey) {
+                  throw new Error('A saved lead request key cannot be changed.')
+                }
+                return value
+              }],
+            },
+          },
           wingsGroupLeadGovernanceField,
           {
             name: 'enquiryContext',
