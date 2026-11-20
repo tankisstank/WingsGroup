@@ -184,17 +184,30 @@ for (const width of [1440, 390]) {
   })
 }
 
-test('tour advice opens the existing consultation dialog with the shared popup mounted', async ({ page }) => {
+test('tour advice stays available with an unresolved hold for the same departure', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/tour/us077-seoul')
   await expect(page.locator('[aria-controls="site-contact-dialog"]')).toHaveAttribute('data-client-ready', 'true')
+  const primary = page.locator('[data-od-id="tour-decision-primary-cta"]')
   const advice = page.locator('[data-od-id="tour-decision-consultation-trigger"]')
+  const primaryParams = new URL((await primary.getAttribute('href'))!, page.url()).searchParams
+  const adviceParams = new URL((await advice.getAttribute('href'))!, page.url()).searchParams
+  expect(primaryParams.get('departureId')).toBeTruthy()
+  expect(adviceParams.get('departureId')).toBe(primaryParams.get('departureId'))
+  await page.route('**/api/lead-submissions', (route) => route.abort())
+  await primary.click()
+  await fill(page)
+  await page.getByRole('button', { name: 'Gửi yêu cầu giữ chỗ' }).click()
+  await expect(page.getByRole('heading', { name: 'Đang kiểm tra yêu cầu' })).toBeVisible()
+  await page.getByRole('button', { name: 'Quay lại lịch khởi hành' }).click()
   await advice.click()
   await expect(page.locator('[data-od-id="tour-consultation-dialog"]')).toBeVisible()
   await expect(page.locator('#site-contact-dialog[open]')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(advice).toBeFocused()
   await expect(page.locator('[data-od-id="tour-consultation-dialog"]')).not.toBeVisible()
+  await primary.click()
+  await expect(page.getByRole('heading', { name: 'Đang kiểm tra yêu cầu' })).toBeVisible()
 })
 
 test('direct contact-page hold fallback renders guests and submits the original selection', async ({ page }) => {

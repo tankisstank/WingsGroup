@@ -81,6 +81,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
     <Button asChild className={className} size={size} variant={appearance}>
       <Link
         aria-label={ariaLabel}
+        data-wingsgo-contact={siteCode === 'wings-go' && appearance !== 'link' && !onClick ? 'cms-cta' : undefined}
         className={cn(className)}
         href={siteAwareHref}
         onClick={onClick}
