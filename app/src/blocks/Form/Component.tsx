@@ -324,6 +324,7 @@ export const FormBlock: React.FC<
     successMessage?: string
     formOdId?: string
     hotlines?: HotlineItem[]
+    omitWingsGoContactConsent?: boolean
     id?: string
     siteCode?: null | string
     publicPathname?: null | string
@@ -341,6 +342,7 @@ export const FormBlock: React.FC<
     form: formFromProps,
     formOdId,
     hotlines,
+    omitWingsGoContactConsent = false,
     introContent,
     presentation = 'split-contact',
     publicPathname,
@@ -376,7 +378,8 @@ export const FormBlock: React.FC<
       ),
     )
   const isWingsGoContactPage = siteCode === 'wings-go' && publicPathname === '/lien-he'
-  const contactWithoutCheckbox = siteCode === 'wings-go' && (isWingsGoContactPage || (compact && Boolean(enquiryContext)))
+  const contactWithoutCheckbox = siteCode === 'wings-go' &&
+    (omitWingsGoContactConsent || (compact && Boolean(enquiryContext)))
   const formFields = React.useMemo(
     () => (formFromProps?.fields || []).filter((field) => !contactWithoutCheckbox || !isWingsGoContactConsent(field)),
     [contactWithoutCheckbox, formFromProps?.fields],

@@ -139,12 +139,25 @@ describe('WingsGo hold handoff state machine', () => {
     cleanup()
     const contactForm = { id: 'contact', fields, confirmationType: 'message' }
     render(<SitePathProvider publicPathname="/lien-he" publicLocale="vi">
-      <FormBlock enableIntro={false} form={contactForm as never} publicPathname="/lien-he" siteCode="wings-go" />
+      <FormBlock enableIntro={false} form={contactForm as never} omitWingsGoContactConsent publicPathname="/lien-he" siteCode="wings-go" />
     </SitePathProvider>)
     expect(screen.getByLabelText(/Họ và tên/)).toHaveProperty('value', 'QA traveler')
     expect(screen.getByLabelText(/Số điện thoại/)).toHaveProperty('value', '0903000222')
     expect(screen.getByLabelText(/Số lượng khách/)).toHaveProperty('value', '2')
     expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('retains a required checkbox on another form shown on the WingsGo contact page', () => {
+    const contactForm = { id: 'secondary-contact', fields, confirmationType: 'message' }
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    })
+    render(<SitePathProvider publicPathname="/lien-he" publicLocale="vi">
+      <FormBlock enableIntro={false} form={contactForm as never} publicPathname="/lien-he" siteCode="wings-go" />
+    </SitePathProvider>)
+    expect(screen.getByRole('checkbox', { name: /CMS consent/ }).getAttribute('aria-required')).toBe('true')
   })
 
   it('allows same-key retry only after explicit fixed-input not-saved evidence', async () => {
