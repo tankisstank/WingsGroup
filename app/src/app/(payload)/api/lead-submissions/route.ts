@@ -36,7 +36,7 @@ import {
 } from '@/wingsgroup/localPreview'
 import { DepartureSoldOutError, resolveDepartureLeadContext } from '@/lead-capture/departureLeadContext'
 import { hasInvalidHoldFields, readHoldRequestStatus } from '@/lead-capture/holdRequestStatus'
-import { getWingsGoHoldForm, resolveWingsGoContactForm } from '@/lead-capture/wingsGoContactForm'
+import { getWingsGoHoldForm, isWingsGoContactConsent, resolveWingsGoContactForm } from '@/lead-capture/wingsGoContactForm'
 
 const json = (body: Record<string, unknown>, status: number): Response =>
   Response.json(body, {
@@ -332,6 +332,7 @@ export async function POST(request: Request): Promise<Response> {
   let normalizedFields
   try {
     const isWingsGoHold = site.code === 'wings-go' && input.context?.intent === 'hold-seat'
+    let validationForm = form
     if (isWingsGoHold) {
       if (hasInvalidHoldFields(input)) {
         return json({ status: 'not_saved', code: 'invalid_hold_fields' }, 422)
@@ -340,8 +341,19 @@ export async function POST(request: Request): Promise<Response> {
       if (!contactForm || String(contactForm.id) !== String(form.id)) {
         return json({ error: 'Invalid submission.' }, 400)
       }
+      validationForm = getWingsGoHoldForm(form, false)
+    } else if (site.code === 'wings-go' && form.fields?.some(isWingsGoContactConsent)) {
+      const contactForm = await resolveWingsGoContactForm({ locale: resolvedLocale, payload, siteID: site.id })
+      if (contactForm && String(contactForm.id) === String(form.id)) {
+        validationForm = {
+          ...form,
+          fields: form.fields.map((field) =>
+            isWingsGoContactConsent(field) ? { ...field, required: false } : field,
+          ),
+        }
+      }
     }
-    normalizedFields = validateFieldsForForm(isWingsGoHold ? getWingsGoHoldForm(form, false) : form, input.submissionData, {
+    normalizedFields = validateFieldsForForm(validationForm, input.submissionData, {
       phonePattern: site.code === 'wings-go' ? /^0\d{9}$/u : undefined,
     })
     if (isWingsGoHold) {

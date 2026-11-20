@@ -37,7 +37,6 @@ const fillRequest = async () => {
   const name = await screen.findByLabelText(/Họ và tên|Full name/)
   fireEvent.change(name, { target: { value: 'US077 QA' } })
   fireEvent.change(screen.getByLabelText(/Số điện thoại|Phone/), { target: { value: '0903000222' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: /QA consent/ }))
   return screen.getByRole('button', { name: /Gửi yêu cầu|Send seat hold request/ })
 }
 
@@ -146,16 +145,12 @@ describe('US-077 shared contact popup', () => {
     expect(new Set(postBodies.map((body) => body.idempotencyKey)).size).toBe(1)
   })
 
-  it('does not submit missing consent or invalid phone; changes key for an edited request', async () => {
+  it('omits legacy consent, rejects an invalid phone and changes key for an edited request', async () => {
     post = async () => new Response(JSON.stringify({ status: 'not_saved', code: 'invalid_hold_fields' }), { status: 422 })
     openFixture()
     fireEvent.click(screen.getByRole('link', { name: 'First departure' }))
     const submit = await fillRequest()
-    fireEvent.click(screen.getByRole('checkbox', { name: /QA consent/ }))
-    fireEvent.submit(submit.closest('form')!)
-    await waitFor(() => expect(screen.getByRole('checkbox', { name: /QA consent/ }).getAttribute('aria-invalid')).toBe('true'))
-    expect(postBodies).toHaveLength(0)
-    fireEvent.click(screen.getByRole('checkbox', { name: /QA consent/ }))
+    expect(screen.queryByRole('checkbox')).toBeNull()
     fireEvent.change(screen.getByLabelText(/Số điện thoại/), { target: { value: 'not-a-phone' } })
     fireEvent.submit(submit.closest('form')!)
     await act(async () => {})

@@ -31,7 +31,6 @@ const fill = async (page: Page) => {
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Họ và tên').fill('US077-redesign-isolated')
   await dialog.getByLabel('Số điện thoại').fill('0903000222')
-  await dialog.getByRole('checkbox').check()
 }
 const saved = (body: any) => ({ status: 'saved', receipt: {
   tourId: body.context.tourId, departureId: body.context.departureId,
@@ -216,7 +215,6 @@ test('direct contact-page hold fallback renders guests and submits the original 
   await expect(form.getByLabel(/Số lượng khách/)).toHaveValue('6')
   await form.getByLabel(/Họ và tên/).fill('US077-direct-fallback')
   await form.getByLabel(/Số điện thoại/).fill('0903000222')
-  await form.getByRole('checkbox').check()
   const sent = page.waitForResponse((response) => response.url().includes('/api/lead-submissions') && response.request().method() === 'POST')
   await form.locator('button[type="submit"]').click()
   const response = await sent

@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import { getCurrentLocale, getCurrentSite } from '@/utilities/siteContext'
 import { parseLeadContext } from '@/lead-capture/validation'
 import { DepartureSoldOutError, resolveDepartureLeadContext } from '@/lead-capture/departureLeadContext'
-import { getWingsGoHoldForm, resolveWingsGoContactForm } from '@/lead-capture/wingsGoContactForm'
+import { getWingsGoHoldForm, isWingsGoContactConsent, resolveWingsGoContactForm } from '@/lead-capture/wingsGoContactForm'
 import { readSafeTourEnquiryContext } from '@/tours/enquiryContext'
 
 const respond = (body: unknown, status = 200) =>
@@ -61,7 +61,7 @@ export async function GET(request: Request): Promise<Response> {
       form: {
         id: form.id,
         confirmationType: 'message',
-        fields: requestForm.fields,
+        fields: requestForm.fields?.filter((field) => !isWingsGoContactConsent(field)),
         submitButtonLabel: form.submitButtonLabel,
         title: form.title,
       },

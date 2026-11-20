@@ -29,6 +29,8 @@ import type {
 } from '@/lead-capture/types'
 import { consultationChannelKeys } from '@/lead-capture/types'
 import { getFormSiteCode, WINGSGROUP_SITE_CODE } from '@/lead-capture/wingsGroupV3'
+import { readWingsGoRememberedContact, rememberWingsGoContact } from '@/lead-capture/wingsGoRememberedContact'
+import { isWingsGoContactConsent } from '@/lead-capture/wingsGoContactForm'
 
 import './form-layout.css'
 
@@ -374,6 +376,11 @@ export const FormBlock: React.FC<
       ),
     )
   const isWingsGoContactPage = siteCode === 'wings-go' && publicPathname === '/lien-he'
+  const contactWithoutCheckbox = siteCode === 'wings-go' && (isWingsGoContactPage || (compact && Boolean(enquiryContext)))
+  const formFields = React.useMemo(
+    () => (formFromProps?.fields || []).filter((field) => !contactWithoutCheckbox || !isWingsGoContactConsent(field)),
+    [contactWithoutCheckbox, formFromProps?.fields],
+  )
   const wingsGoZalo = isWingsGoContactPage ? getSharedZaloCTA(siteCode, locale) : null
   const wingsGoPrimaryHotline = isWingsGoContactPage
     ? (hotlines ?? resolveSiteHotlines(undefined, siteCode))[0]
@@ -391,7 +398,7 @@ export const FormBlock: React.FC<
     defaultValue: fallbackHoldGuests, required: true,
   }]
   const localizedFields =
-    [...(formFromProps?.fields || []), ...fallbackGuestField].map((field) => {
+    [...formFields, ...fallbackGuestField].map((field) => {
       const fieldName = getFieldName(field)
       const localizedLabel = fieldName ? copy.fieldLabels[fieldName] : undefined
 
@@ -408,7 +415,7 @@ export const FormBlock: React.FC<
   }
 
   const defaultFormValues = Object.fromEntries(
-    (formFromProps?.fields || []).flatMap((field) => {
+    formFields.flatMap((field) => {
       const fieldName = getFieldName(field)
       return fieldName
         ? [[fieldName, 'defaultValue' in field ? field.defaultValue ?? '' : '']]
@@ -441,6 +448,11 @@ export const FormBlock: React.FC<
         return name ? [name] : []
       }),
     )
+    for (const [name, value] of Object.entries(readWingsGoRememberedContact())) {
+      if (fieldNames.has(name) && !getValues(name) && !getFieldState(name).isDirty) {
+        setValue(name, value)
+      }
+    }
     if (!compact && context.intent === 'hold-seat' && !fieldNames.has('guests')) {
       const guests = context.guests || 1
       setFallbackHoldGuests(guests)
@@ -746,6 +758,9 @@ export const FormBlock: React.FC<
             return
           }
 
+          if (siteCode === 'wings-go' && !honeypot && res.preview !== true) {
+            rememberWingsGoContact(dataToSend)
+          }
           setIsLoading(false)
           setHasSubmitted(true)
           idempotencyKeyRef.current = null

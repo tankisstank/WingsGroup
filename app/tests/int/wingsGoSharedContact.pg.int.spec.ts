@@ -59,7 +59,6 @@ const holdBody = (index = 0, overrides: Record<string, unknown> = {}) => ({
     { field: 'full-name', value: 'US077 QA isolated' },
     { field: 'phone', value: '0903000222' },
     { field: 'guests', value: 4 },
-    { field: 'consent', value: true },
   ],
   ...overrides,
 })
@@ -191,7 +190,7 @@ describe.skipIf(!enabled)('US-077 PostgreSQL + Redis + Mailpit contact request',
     expect(body.form.id).toBe(form.id)
     expect(body.form).not.toHaveProperty('emails')
     expect(body.context).toMatchObject({ departureDate: '2027-05-20', source: 'homepage-departures', tourTitle: 'US077 Seoul QA EN' })
-    expect(body.form.fields.map((field: any) => field.name)).toEqual(['full-name', 'phone', 'guests', 'consent'])
+    expect(body.form.fields.map((field: any) => field.name)).toEqual(['full-name', 'phone', 'guests'])
     const ownSite = activeSite
     activeSite = { ...activeSite, code: 'wings-group' }
     expect((await GET(new Request('http://wingsgroup.vn/api/wingsgo-contact-form'))).status).toBe(404)
@@ -217,11 +216,23 @@ describe.skipIf(!enabled)('US-077 PostgreSQL + Redis + Mailpit contact request',
     }
   })
 
-  it('rejects missing consent, invalid phone/guests/email, wrong tenant and forged dates without persistence', async () => {
+  it('stores contact without consent and accepts an old form submission with the checkbox', async () => {
+    const current = holdBody(0, { context: { intent: 'contact' } })
+    expect((await POST(request(current))).status).toBe(202)
+    expect((await savedFor(current))[0]?.submissionData?.map(({ field }) => field)).not.toContain('consent')
+    const base = holdBody()
+    const legacy = {
+      ...base,
+      submissionData: [...base.submissionData, { field: 'consent', value: true }],
+    }
+    expect((await POST(request(legacy))).status).toBe(202)
+    expect(await savedFor(legacy)).toHaveLength(1)
+  })
+
+  it('rejects invalid phone/guests/email, wrong tenant and forged dates without persistence', async () => {
     const before = await countLeads()
     const base = holdBody()
     const cases = [
-      { submissionData: base.submissionData.filter(({ field }) => field !== 'consent') },
       { submissionData: base.submissionData.map((field) => field.field === 'phone' ? { ...field, value: 'invalid' } : field) },
       { submissionData: base.submissionData.map((field) => field.field === 'guests' ? { ...field, value: 100 } : field) },
       { formId: otherForm.id },
@@ -231,8 +242,8 @@ describe.skipIf(!enabled)('US-077 PostgreSQL + Redis + Mailpit contact request',
     ]
     for (const [index, invalid] of cases.entries()) {
       const response = await POST(request({ ...base, ...invalid, idempotencyKey: randomUUID() }))
-      expect(response.status).toBe(index === 1 || index === 2 ? 422 : 400)
-      if (index === 1 || index === 2) expect(await response.json()).toEqual({ status: 'not_saved', code: 'invalid_hold_fields' })
+      expect(response.status).toBe(index < 2 ? 422 : 400)
+      if (index < 2) expect(await response.json()).toEqual({ status: 'not_saved', code: 'invalid_hold_fields' })
     }
     expect(await countLeads()).toBe(before)
   })

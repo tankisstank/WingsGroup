@@ -1,6 +1,9 @@
 import type { Form } from '@/payload-types'
 import type { getPayload } from 'payload'
 
+export const isWingsGoContactConsent = (field: { blockType: string; name?: string }) =>
+  field.blockType === 'checkbox' && field.name === 'consent'
+
 export const getWingsGoHoldForm = (form: Form, compact = true): Form => {
   const names = new Set(form.fields?.flatMap((field) => ('name' in field ? [field.name] : [])))
   if (!names.has('phone') || (!names.has('full-name') && !names.has('name'))) {
@@ -13,14 +16,14 @@ export const getWingsGoHoldForm = (form: Form, compact = true): Form => {
         .filter(
           (field) =>
             !compact ||
-            field.blockType === 'checkbox' ||
+            (field.blockType === 'checkbox' && !isWingsGoContactConsent(field)) ||
             field.blockType === 'message' ||
             ('name' in field && ['full-name', 'name', 'phone', 'guests'].includes(field.name)),
         )
         .map((field) =>
           'name' in field && ['full-name', 'name', 'phone', 'guests'].includes(field.name)
             ? { ...field, required: true }
-            : 'required' in field && field.blockType !== 'checkbox'
+            : 'required' in field && (field.blockType !== 'checkbox' || isWingsGoContactConsent(field))
               ? { ...field, required: false }
               : field,
         ),

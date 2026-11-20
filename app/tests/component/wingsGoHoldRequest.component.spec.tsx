@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SiteContactFab } from '@/components/SiteContactFab'
 import { SitePathProvider } from '@/providers/SitePath'
 import { HOLD_REQUEST_TIMEOUT } from '@/components/WingsGoHoldRequest/useHoldRequest'
+import { FormBlock } from '@/blocks/Form/Component'
 import Link from 'next/link'
 
 const refresh = vi.hoisted(() => vi.fn())
@@ -31,7 +32,7 @@ const saved = (body: Body) => response({ status: 'saved', receipt: {
 const open = async () => {
   render(<SitePathProvider publicPathname="/" publicLocale="vi">
     <Link href="/lien-he?intent=hold-seat&tourId=105&departureId=201&departureDate=2027-05-21&guests=4&source=schedule">First departure</Link>
-    <Link href="/lien-he?intent=hold-seat&tourId=105&departureId=202&departureDate=2027-05-22&guests=6&source=homepage">Other departure</Link>
+    <Link href="/lien-he?intent=hold-seat&tourId=106&departureId=202&departureDate=2027-05-22&guests=6&source=homepage">Other departure</Link>
     <SiteContactFab locale="vi" siteCode="wings-go" />
   </SitePathProvider>)
   fireEvent.click(screen.getByText('First departure'))
@@ -40,11 +41,11 @@ const open = async () => {
 const fill = () => {
   fireEvent.change(screen.getByLabelText(/Họ và tên/), { target: { value: ' QA traveler ' } })
   fireEvent.change(screen.getByLabelText(/Số điện thoại/), { target: { value: '0903000222' } })
-  fireEvent.click(screen.getByRole('checkbox', { name: /CMS consent/ }))
 }
 const submit = () => fireEvent.submit(screen.getByRole('button', { name: 'Gửi yêu cầu giữ chỗ' }).closest('form')!)
 
 beforeEach(() => {
+  window.sessionStorage.removeItem('wingsgo-contact:v1')
   submitted.length = 0
   lookedUp.length = 0
   refresh.mockReset()
@@ -59,7 +60,7 @@ beforeEach(() => {
     }
     const params = new URL(url, window.location.origin).searchParams
     return response({ form: { id: 7, fields }, context: {
-      intent: 'hold-seat', tourId: '105', tourTitle: 'Seoul QA',
+      intent: 'hold-seat', tourId: params.get('tourId') || '105', tourTitle: 'Seoul QA',
       departureId: params.get('departureId'), departureDate: params.get('departureDate'),
       guests: Number(params.get('guests')), source: params.get('source'),
     } })
@@ -68,10 +69,10 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('WingsGo hold handoff state machine', () => {
-  it('inherits guests instead of CMS defaults and never prechecks CMS consent', async () => {
+  it('inherits guests instead of CMS defaults and omits the legacy consent checkbox', async () => {
     await open()
     expect(screen.getByLabelText(/Số lượng khách/)).toHaveProperty('value', '4')
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false)
+    expect(screen.queryByRole('checkbox')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Tăng số khách' }))
     expect(screen.getByLabelText(/Số lượng khách/)).toHaveProperty('value', '5')
     expect(screen.getByText('21/05/2027')).toBeTruthy()
@@ -88,7 +89,7 @@ describe('WingsGo hold handoff state machine', () => {
     expect(submitted).toHaveLength(0)
   })
 
-  it('focuses the first invalid field and links its message; rejects whitespace and invalid phone/consent', async () => {
+  it('focuses the first invalid field and links its message when the name is whitespace', async () => {
     await open()
     fireEvent.change(screen.getByLabelText(/Họ và tên/), { target: { value: '   ' } })
     submit()
@@ -108,16 +109,15 @@ describe('WingsGo hold handoff state machine', () => {
     expect(screen.getByLabelText(/Họ và tên/)).toHaveProperty('value', ' QA traveler ')
     fireEvent.click(screen.getByRole('button', { name: 'Đóng popup' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Tiếp tục nhập' }))
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', true)
+    expect(screen.getByLabelText(/Số điện thoại/)).toHaveProperty('value', '0903000222')
     fireEvent.click(screen.getByRole('button', { name: 'Đóng popup' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xóa thông tin và đóng' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getByText('First departure'))
     expect(await screen.findByLabelText(/Họ và tên/)).toHaveProperty('value', '')
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false)
   })
 
-  it('uses the actual stored receipt, masks phone, focuses heading and clears completed draft on reopen', async () => {
+  it('uses the stored receipt to prefill another tour and the contact page in the same tab', async () => {
     await open()
     fill()
     submit()
@@ -127,9 +127,24 @@ describe('WingsGo hold handoff state machine', () => {
     expect(screen.queryByText('0903000222')).toBeNull()
     expect(lookedUp[0]).toEqual(submitted[0])
     fireEvent.click(screen.getByRole('button', { name: 'Quay lại lịch khởi hành' }))
-    fireEvent.click(screen.getByText('First departure'))
-    expect(await screen.findByLabelText(/Họ và tên/)).toHaveProperty('value', '')
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false)
+    fireEvent.click(screen.getByText('Other departure'))
+    expect(await screen.findByLabelText(/Họ và tên/)).toHaveProperty('value', 'QA traveler')
+    expect(screen.getByLabelText(/Số điện thoại/)).toHaveProperty('value', '0903000222')
+    expect(screen.getByLabelText(/Số lượng khách/)).toHaveProperty('value', '6')
+    expect(screen.getByText('22/05/2027')).toBeTruthy()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(submitted).toHaveLength(1)
+    expect(submitted[0].submissionData).not.toContainEqual(expect.objectContaining({ field: 'consent' }))
+
+    cleanup()
+    const contactForm = { id: 'contact', fields, confirmationType: 'message' }
+    render(<SitePathProvider publicPathname="/lien-he" publicLocale="vi">
+      <FormBlock enableIntro={false} form={contactForm as never} publicPathname="/lien-he" siteCode="wings-go" />
+    </SitePathProvider>)
+    expect(screen.getByLabelText(/Họ và tên/)).toHaveProperty('value', 'QA traveler')
+    expect(screen.getByLabelText(/Số điện thoại/)).toHaveProperty('value', '0903000222')
+    expect(screen.getByLabelText(/Số lượng khách/)).toHaveProperty('value', '2')
+    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 
   it('allows same-key retry only after explicit fixed-input not-saved evidence', async () => {
@@ -155,6 +170,8 @@ describe('WingsGo hold handoff state machine', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Quay lại lịch khởi hành' }))
     fireEvent.click(screen.getByText('Other departure'))
     await screen.findByText('22/05/2027')
+    expect(screen.getByLabelText(/Họ và tên/)).toHaveProperty('value', '')
+    expect(screen.getByLabelText(/Số điện thoại/)).toHaveProperty('value', '')
     fireEvent.keyDown(document, { key: 'Escape' })
     fireEvent.click(screen.getByText('First departure'))
     await screen.findByRole('heading', { name: 'Đang kiểm tra yêu cầu' })

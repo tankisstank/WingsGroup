@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form'
 import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
 import type { TourEnquiryContext } from '@/tours/enquiryContext'
 import type { LeadSubmissionRequest } from '@/lead-capture/types'
+import { readWingsGoRememberedContact, rememberWingsGoContact } from '@/lead-capture/wingsGoRememberedContact'
+import { isWingsGoContactConsent } from '@/lead-capture/wingsGoContactForm'
 import { useSiteAPIPath } from '@/utilities/useSitePath'
 import { holdIdentity, isHoldReceipt, type HoldAttempt, type HoldReceipt, type HoldState, type PendingHolds } from './model'
 
@@ -23,12 +25,17 @@ export function useHoldRequest({ context, form, pending, active, locale }: {
   const guestField = form?.fields?.find((field) => 'name' in field && field.name === 'guests')
   const cmsGuests = Number(guestField && 'defaultValue' in guestField ? guestField.defaultValue : 1)
   const initialGuests = context.guests || (Number.isInteger(cmsGuests) && cmsGuests >= 1 && cmsGuests <= 99 ? cmsGuests : 1)
-  const defaults: HoldValues = restored
-    ? Object.fromEntries(restored.body.submissionData.map(({ field, value }) => [field, value]))
-    : Object.fromEntries((form?.fields || []).flatMap((field) => 'name' in field ? [[field.name,
-      field.name === 'guests' ? initialGuests : field.blockType === 'checkbox' ? false : '',
+  const getDefaults = (): HoldValues => {
+    if (restored) {
+      return Object.fromEntries(restored.body.submissionData.map(({ field, value }) => [field, value]))
+    }
+    const contact: Partial<Record<string, string>> = readWingsGoRememberedContact()
+    return Object.fromEntries((form?.fields || []).flatMap((field) => 'name' in field && !isWingsGoContactConsent(field) ? [[field.name,
+      field.name === 'guests' ? initialGuests : field.blockType === 'checkbox' ? false : contact[field.name] ?? '',
     ]] : []))
-  const methods = useForm<HoldValues>({ defaultValues: defaults, shouldFocusError: true })
+  }
+  const [initialDefaults] = useState(getDefaults)
+  const methods = useForm<HoldValues>({ defaultValues: initialDefaults, shouldFocusError: true })
   const [state, setState] = useState<HoldState>(restored ? 'uncertain' : 'initial')
   const [receipt, setReceipt] = useState<HoldReceipt | null>(null)
   const [checking, setChecking] = useState(false)
@@ -56,7 +63,7 @@ export function useHoldRequest({ context, form, pending, active, locale }: {
   useEffect(() => {
     if (active || state === 'uncertain') return
     if (state === 'success') {
-      methods.reset(defaults)
+      methods.reset(getDefaults())
       attempt.current = null
       fingerprint.current = ''
       setReceipt(null)
@@ -148,6 +155,7 @@ export function useHoldRequest({ context, form, pending, active, locale }: {
         body.receipt.departureId === String(snapshot.context.departureId) &&
         body.receipt.tourId === String(snapshot.context.tourId)) {
         pending.current.delete(identity)
+        rememberWingsGoContact(snapshot.body.submissionData)
         setReceipt(body.receipt)
         setState('success')
       } else if (response.ok && body.status === 'not_saved' && body.code === 'invalid_hold_fields') {
@@ -196,7 +204,7 @@ export function useHoldRequest({ context, form, pending, active, locale }: {
     check: () => { if (attempt.current) void perform(attempt.current, true) },
     continueDraft: () => setState(previousState.current),
     discard: () => {
-      methods.reset(defaults)
+      methods.reset(getDefaults())
       attempt.current = null
       fingerprint.current = ''
       pending.current.delete(identity)

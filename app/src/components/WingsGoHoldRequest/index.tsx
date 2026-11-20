@@ -14,6 +14,7 @@ import type { HotlineItem } from '@/utilities/siteHotlines'
 import { formatHotlineDisplay } from '@/utilities/siteHotlines'
 import { formatHoldDate, holdCopy, type PendingHolds } from './model'
 import { useHoldRequest } from './useHoldRequest'
+import { isWingsGoContactConsent } from '@/lead-capture/wingsGoContactForm'
 import './style.css'
 
 export function WingsGoHoldRequest({ context, form, locale, active, pending, onClose, onDismiss, hotlines, soldOut = false }: {
@@ -36,7 +37,9 @@ export function WingsGoHoldRequest({ context, form, locale, active, pending, onC
   const controls = form?.fields || []
   const nameField = controls.find((field) => 'name' in field && ['full-name', 'name'].includes(field.name))
   const name = nameField && 'name' in nameField ? nameField.name : 'full-name'
-  const checkboxes = controls.filter((field) => field.blockType === 'checkbox')
+  const checkboxes = controls
+    .filter((field) => field.blockType === 'checkbox')
+    .filter((field) => !isWingsGoContactConsent(field))
   const errors = methods.formState.errors
   const isForm = ['initial', 'invalid', 'sending', 'error'].includes(state)
   const busy = state === 'sending' || checking

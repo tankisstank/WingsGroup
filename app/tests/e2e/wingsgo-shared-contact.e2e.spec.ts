@@ -22,7 +22,7 @@ const fill = async (page: Page, marker: string, guests = '4') => {
   await dialog.getByLabel(/Họ và tên|Full name/).fill(marker)
   await dialog.getByLabel(/Số điện thoại|Phone number/).fill('0903000222')
   await dialog.getByLabel(/Số lượng khách|Number of travelers/).fill(guests)
-  await dialog.getByRole('checkbox').check()
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
 }
 const storedLead = (marker: string) => {
   if (!/^US077-[a-z0-9-]+$/i.test(marker)) throw new Error('Invalid QA marker')

@@ -57,21 +57,20 @@ describe('US-077 WingsGo request form and context boundary', () => {
     expect(await resolveWingsGoContactForm({ locale: 'en', payload: payload as never, siteID: 2 })).toBeNull()
   })
 
-  it('requires only contact details, guests and unchanged CMS consent for a seat request', () => {
+  it('requires name, phone and guests and still accepts a legacy checkbox response', () => {
     const compact = getWingsGoHoldForm(form)
-    expect(compact.fields?.flatMap((field) => 'name' in field ? [field.name] : [])).toEqual(['full-name', 'phone', 'consent', 'guests'])
+    expect(compact.fields?.flatMap((field) => 'name' in field ? [field.name] : [])).toEqual(['full-name', 'phone', 'guests'])
     const fields = [
       { field: 'full-name', value: 'QA' },
       { field: 'phone', value: '0903000222' },
       { field: 'guests', value: 4 },
-      { field: 'consent', value: true },
     ]
-    expect(validateFieldsForForm(compact, fields)).toHaveLength(4)
-    expect(() => validateFieldsForForm(compact, fields.filter(({ field }) => field !== 'consent'))).toThrow()
+    expect(validateFieldsForForm(compact, fields)).toHaveLength(3)
     expect(() => validateFieldsForForm(form, fields)).toThrow()
     expect(form.fields?.find((field) => 'name' in field && field.name === 'email')).toMatchObject({ required: true })
     const fullPage = getWingsGoHoldForm(form, false)
-    expect(validateFieldsForForm(fullPage, [...fields, { field: 'email', value: 'qa@example.invalid' }])).toHaveLength(5)
+    expect(validateFieldsForForm(fullPage, fields)).toHaveLength(3)
+    expect(validateFieldsForForm(fullPage, [...fields, { field: 'consent', value: true }])).toHaveLength(4)
   })
 
   it('resolves the Vietnam day and preserves guests/source from the selected row', async () => {
