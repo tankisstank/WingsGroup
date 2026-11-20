@@ -95,7 +95,7 @@ describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar componen
 
   it('renders departure table with accurate dates, prices, status badges and CTA links', () => {
     const { container } = render(
-      <TourDetailPage data={sampleTourData} locale="vi" siteCode="wingsgo" />,
+      <TourDetailPage data={sampleTourData} locale="vi" siteCode="wings-go" />,
     )
 
     const departureRows = container.querySelectorAll('[data-od-id="tour-departure-row"]')
@@ -113,6 +113,10 @@ describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar componen
     expect(firstCta?.getAttribute('href')).toContain('departureId=501')
     expect(firstCta?.getAttribute('href')).toContain('intent=hold-seat')
     expect(firstCta?.getAttribute('href')).toContain('source=tour-detail-departures')
+    const mobileHold = container.querySelectorAll<HTMLAnchorElement>('[data-od-id="tour-departure-mobile-hold"]')
+    expect(mobileHold).toHaveLength(1)
+    expect(mobileHold[0].closest('article')).toHaveAttribute('data-od-id', 'departure-501')
+    expect(mobileHold[0].getAttribute('href')).toBe(firstCta.getAttribute('href'))
 
     // Second departure: Sold out with Korean Air
     const secondRow = departureRows[1]

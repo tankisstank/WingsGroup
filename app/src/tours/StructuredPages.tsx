@@ -2702,12 +2702,14 @@ const DepartureMatrix = ({
   locale,
   onSelectDeparture,
   selectedDepartureId,
+  showMobileHold,
   tour,
 }: {
   departures: DepartureCardViewModel[]
   locale: SupportedLocaleCode
   onSelectDeparture?: (departure: DepartureCardViewModel) => void
   selectedDepartureId?: null | number | string
+  showMobileHold?: boolean
   tour: Record<string, any>
 }) => {
   const isEn = locale === 'en'
@@ -2735,6 +2737,7 @@ const DepartureMatrix = ({
       locale={locale}
       onSelectDeparture={onSelectDeparture}
       selectedDepartureId={selectedDepartureId}
+      showMobileHold={showMobileHold}
       tour={tour}
     />
   )
@@ -2745,12 +2748,14 @@ const TourDepartureSection = ({
   locale,
   onSelectDeparture,
   selectedDepartureId,
+  showMobileHold,
   tour,
 }: {
   departures: DepartureCardViewModel[]
   locale: SupportedLocaleCode
   onSelectDeparture?: (departure: DepartureCardViewModel) => void
   selectedDepartureId?: null | number | string
+  showMobileHold?: boolean
   tour: Record<string, any>
 }) => (
   <Panel id="departures">
@@ -2764,6 +2769,7 @@ const TourDepartureSection = ({
       locale={locale}
       onSelectDeparture={onSelectDeparture}
       selectedDepartureId={selectedDepartureId}
+      showMobileHold={showMobileHold}
       tour={tour}
     />
   </Panel>
@@ -3365,6 +3371,7 @@ export const TourDetailPage = ({
             <TourDepartureSection
               departures={data.departures}
               locale={locale}
+              showMobileHold={siteCode === 'wings-go'}
               tour={tour}
             />
           ),

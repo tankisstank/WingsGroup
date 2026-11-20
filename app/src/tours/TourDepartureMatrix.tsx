@@ -12,6 +12,7 @@ type Props = {
   locale: SupportedLocaleCode
   onSelectDeparture?: (departure: DepartureCardViewModel) => void
   selectedDepartureId?: null | number | string
+  showMobileHold?: boolean
   tour: { id?: number | string; slug?: null | string; title?: null | string }
 }
 
@@ -22,6 +23,7 @@ export const TourDepartureMatrix = ({
   locale,
   onSelectDeparture,
   selectedDepartureId,
+  showMobileHold,
   tour,
 }: Props) => {
   const context = useTourDepartureSelection()
@@ -101,6 +103,17 @@ export const TourDepartureMatrix = ({
     .sort()
   const allTabs = ['all', ...months]
   const isEn = locale === 'en'
+  const actionHref = (departure: DepartureCardViewModel, isSellable: boolean) =>
+    getTourInquiryPath({
+      departureDate: departure.departureDate,
+      departureId: departure.id,
+      guests: context.guestCount,
+      intent: isSellable ? 'hold-seat' : 'inquiry',
+      source: 'tour-detail-departures',
+      tourId: tour.id,
+      tourSlug: tour.slug,
+      tourTitle: tour.title,
+    })
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     let nextIndex = -1
@@ -266,17 +279,6 @@ export const TourDepartureMatrix = ({
                     departure.originalPrice > departure.priceFrom
                       ? formatTourPrice(departure.originalPrice, departure.currency)
                       : null
-                  const href = getTourInquiryPath({
-                    departureDate: departure.departureDate,
-                    departureId: departure.id,
-                    guests: context.guestCount,
-                    intent: isSellable ? 'hold-seat' : 'inquiry',
-                    source: 'tour-detail-departures',
-                    tourId: tour.id,
-                    tourSlug: tour.slug,
-                    tourTitle: tour.title,
-                  })
-
                 const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)
 
                 return (
@@ -350,7 +352,7 @@ export const TourDepartureMatrix = ({
                       <a
                         className="inline-flex h-9 sm:h-10 items-center justify-center whitespace-nowrap rounded-full bg-[var(--site-brand)] px-3.5 sm:px-4 text-xs sm:text-sm font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
                         data-od-id="tour-departure-cta"
-                        href={href}
+                        href={actionHref(departure, isSellable)}
                       >
                         {!isSellable
                           ? isEn
@@ -430,6 +432,15 @@ export const TourDepartureMatrix = ({
                         : isEn ? 'View status' : 'Xem tình trạng'}
                   </button>
                 </div>
+                {showMobileHold && isSellable ? (
+                  <a
+                    className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-3.5 text-sm font-semibold text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
+                    data-od-id="tour-departure-mobile-hold"
+                    href={actionHref(departure, true)}
+                  >
+                    {isEn ? 'Hold a seat' : 'Giữ chỗ ngay'}
+                  </a>
+                ) : null}
               </article>
             )
           })}
