@@ -10,6 +10,7 @@ import {
   formatTourDate,
   formatTourPrice,
   getAvailabilityLabel,
+  canHoldSeat,
   getTourInquiryPath,
   getTourPath,
   groupDeparturesByMonth,
@@ -161,7 +162,7 @@ export const ScheduleInteractiveDepartures = ({
                 const product = asDoc<Record<string, any>>(departure.tourProduct)
                 const variant = asDoc<Record<string, any>>(departure.variantRef)
                 const commerceVerified = departure.commerceVerified ?? Boolean(departure.availabilityStatus)
-                const isSoldOut = commerceVerified && departure.availabilityStatus === 'sold-out'
+                const isSellable = canHoldSeat(departure)
 
                 return (
                   <div
@@ -232,7 +233,7 @@ export const ScheduleInteractiveDepartures = ({
                           href={getTourInquiryPath({
                             departureDate: departure.departureDate,
                             departureId: departure.id,
-                            intent: !commerceVerified || isSoldOut ? 'inquiry' : 'hold-seat',
+                            intent: !isSellable ? 'inquiry' : 'hold-seat',
                             source: 'schedule',
                             tourId: product?.id,
                             tourSlug: product?.slug,
@@ -240,7 +241,7 @@ export const ScheduleInteractiveDepartures = ({
                           })}
                         >
                           {departure.ctaLabelOverride ||
-                            (!commerceVerified || isSoldOut
+                            (!isSellable
                               ? isEn ? 'Send request' : 'Gửi yêu cầu'
                               : isEn ? 'Hold a seat' : 'Giữ chỗ ngay')}
                         </SiteLink>

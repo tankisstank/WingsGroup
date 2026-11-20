@@ -6,6 +6,8 @@ import React, { useEffect, useState } from 'react'
 import { FormBlock } from '@/blocks/Form/Component'
 import { appendTourEnquiryContextParams, type TourEnquiryContext } from '@/tours/enquiryContext'
 import { useSiteAPIPath } from '@/utilities/useSitePath'
+import { getTourInquiryPath } from '@/tours/utils'
+import { SiteLink } from '@/components/SiteLink'
 import { WingsGoHoldRequest } from './WingsGoHoldRequest'
 import { holdCopy, holdIdentity, type PendingHolds } from './WingsGoHoldRequest/model'
 import type { HotlineItem } from '@/utilities/siteHotlines'
@@ -84,7 +86,12 @@ export const WingsGoContactRequest = ({
       </div>
       <p className="hold-lead" id="site-contact-description">{copy.initial[1]}</p>
       <p role={failed ? 'alert' : 'status'}>{failed ? copy.loadError : copy.loading}</p>
-      {failed ? <button className="hold-primary" onClick={() => setAttempt((value) => value + 1)} type="button">{copy.reload}</button> : null}
+      {failed ? <>
+        <button className="hold-primary" onClick={() => setAttempt((value) => value + 1)} type="button">{copy.reload}</button>
+        <SiteLink className="block text-center underline" href={getTourInquiryPath({ ...context, intent: 'inquiry' })}>
+          {isEnglish ? 'Ask about this departure' : 'Hỏi về đợt khởi hành này'}
+        </SiteLink>
+      </> : null}
     </div>
   }
 

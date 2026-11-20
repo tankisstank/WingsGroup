@@ -24,7 +24,7 @@ describe.skipIf(!enabled)('durable lead request storage', () => {
     const url = process.env.DATABASE_URL || ''
     if (postgres) {
       const target = new URL(url)
-      if (target.host !== '127.0.0.1:57014' || target.pathname !== '/us077_contact') throw new Error('Local owned PostgreSQL only')
+      if (target.hostname !== '127.0.0.1' || target.pathname !== '/us077_contact') throw new Error('Local owned PostgreSQL only')
     } else if (!url.replaceAll('\\', '/').includes('/us077-shared-contact-20261119/durable-idempotency/bootstrap.sqlite')) {
       throw new Error('Run-owned SQLite bootstrap only')
     }

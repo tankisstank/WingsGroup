@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TourDetailPage } from '@/tours/StructuredPages'
+import { SiteContactFab } from '@/components/SiteContactFab'
 import type { TourResolvedData } from '@/tours/types'
 
 vi.mock('@/components/Media', () => ({
@@ -23,6 +24,14 @@ vi.mock('@/components/SiteLink', () => ({
   ),
 }))
 
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.open = true
+  })
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.open = false
+  })
+})
 afterEach(cleanup)
 
 describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar component tests', () => {
@@ -113,6 +122,23 @@ describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar componen
     expect(secondCta?.textContent).toContain('Gửi yêu cầu')
     expect(secondCta?.getAttribute('href')).toContain('departureId=502')
     expect(secondCta?.getAttribute('href')).toContain('intent=inquiry')
+  })
+
+  it('retains the consultation dialog and downgrades a zero-price departure when the shared popup is mounted', async () => {
+    const noPrice = { ...sampleTourData.departures[0], priceFrom: 0 }
+    const { container } = render(<>
+      <TourDetailPage data={{ ...sampleTourData, departures: [noPrice], nextDeparture: { ...sampleTourData.nextDeparture!, priceFrom: 0 } }} locale="vi" siteCode="wings-go" />
+      <SiteContactFab locale="vi" siteCode="wings-go" />
+    </>)
+    const rowCta = container.querySelector<HTMLAnchorElement>('[data-od-id="tour-departure-cta"]')!
+    expect(rowCta.getAttribute('href')).toContain('intent=inquiry')
+    expect(rowCta.textContent).toContain('Gửi yêu cầu')
+    const sticky = container.querySelector<HTMLAnchorElement>('[data-od-id="tour-sticky-primary-cta"]')!
+    expect(sticky.getAttribute('href')).toContain('intent=inquiry')
+    const advice = container.querySelector<HTMLAnchorElement>('[data-od-id="tour-decision-consultation-trigger"]')!
+    fireEvent.click(advice)
+    await waitFor(() => expect(container.querySelector('[data-od-id="tour-consultation-dialog"]')).not.toBeNull())
+    expect(container.querySelector('#site-contact-dialog')?.hasAttribute('open')).toBeFalsy()
   })
 
   it('syncs sticky booking CTA with nextDeparture metadata and enforces minimum touch targets (>= 44px)', () => {

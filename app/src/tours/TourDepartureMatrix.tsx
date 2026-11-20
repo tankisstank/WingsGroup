@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
-import { getAvailabilityLabel, getTourInquiryPath, formatTourDate, formatTourPrice } from './utils'
+import { canHoldSeat, getAvailabilityLabel, getTourInquiryPath, formatTourDate, formatTourPrice } from './utils'
 import type { DepartureCardViewModel } from './types'
 import { useTourDepartureSelection } from './TourDepartureSelectionContext'
 
@@ -257,9 +257,8 @@ export const TourDepartureMatrix = ({
                     departure.variantRef && typeof departure.variantRef === 'object'
                       ? departure.variantRef
                       : null
-                  const isSoldOut = departure.availabilityStatus === 'sold-out'
                   const commerceVerified = Boolean(departure.commerceVerified)
-                  const isSellable = commerceVerified && !isSoldOut
+                  const isSellable = canHoldSeat(departure)
                   const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
                   const originalPrice =
                     departure.originalPrice &&
@@ -353,7 +352,7 @@ export const TourDepartureMatrix = ({
                         data-od-id="tour-departure-cta"
                         href={href}
                       >
-                        {!commerceVerified || isSoldOut
+                        {!isSellable
                           ? isEn
                             ? 'Send request'
                             : 'Gửi yêu cầu'
@@ -372,9 +371,8 @@ export const TourDepartureMatrix = ({
         {/* Mobile Cards View (< 680px) to prevent horizontal scrolling */}
         <div className="grid gap-3 sm:hidden" data-od-id="departureList">
           {visible.map((departure) => {
-            const isSoldOut = departure.availabilityStatus === 'sold-out'
             const commerceVerified = Boolean(departure.commerceVerified)
-            const isSellable = commerceVerified && !isSoldOut
+            const isSellable = canHoldSeat(departure)
             const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
             const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)
             const dateStr = formatTourDate(departure.departureDate, locale) || '—'

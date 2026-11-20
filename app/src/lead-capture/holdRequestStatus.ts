@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 import type { LeadSubmissionRequest } from './types'
-import { createLeadRedisStore, getLeadIdempotencyKey } from './redis'
+import { getLeadIdempotencyKey } from './redis'
 
 export const hasInvalidHoldFields = (input: LeadSubmissionRequest): boolean => {
   const value = (name: string) => input.submissionData.find((field) => field.field === name)?.value
@@ -11,23 +11,20 @@ export const hasInvalidHoldFields = (input: LeadSubmissionRequest): boolean => {
   return !name || !/^0\d{9}$/.test(phone) || !Number.isInteger(guests) || guests < 1 || guests > 99
 }
 
-export const readHoldRequestStatus = async ({ payload, input, siteID, ip, locale }: {
+export const readHoldRequestStatus = async ({ payload, input, siteID, formID, locale }: {
   payload: Payload
   input: LeadSubmissionRequest
   siteID: number | string
-  ip: string
+  formID: number | string
   locale: 'vi' | 'en'
 }) => {
-  // Existing public-lead quota, isolated from submission counters; never enqueue.
-  const rate = await createLeadRedisStore().checkIPRateLimit({ ip: `hold-status:${ip}` })
-  if (!rate.allowed) return Response.json({ status: 'unknown' }, { status: 429, headers: { 'Cache-Control': 'no-store' } })
-  const key = createHash('sha256').update(getLeadIdempotencyKey(input, siteID, input.formId)).digest('hex')
+  const key = createHash('sha256').update(getLeadIdempotencyKey(input, siteID, formID)).digest('hex')
   const result = await payload.find({
     collection: 'form-submissions', depth: 0, limit: 1, overrideAccess: true,
     pagination: false,
     select: { enquiryContext: true, submissionData: true },
     where: { and: [
-      { idempotencyKey: { equals: key } }, { site: { equals: siteID } }, { form: { equals: input.formId } },
+      { idempotencyKey: { equals: key } }, { site: { equals: siteID } }, { form: { equals: formID } },
     ] },
   })
   const saved = result.docs[0]

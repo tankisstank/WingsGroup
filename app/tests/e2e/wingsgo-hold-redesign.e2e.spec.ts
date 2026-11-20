@@ -4,6 +4,7 @@ import path from 'node:path'
 
 test.skip(process.env.US077_CONTACT_E2E !== 'true', 'Owned local PostgreSQL/Redis/Mailpit fixture only')
 const directory = process.env.US077_EVIDENCE_DIR || ''
+const evidenceFolder = /us077-(hold-redesign|production)-\d{8}$/.test(path.basename(directory))
 const fixture = directory ? JSON.parse(fs.readFileSync(path.join(directory, 'fixture.json'), 'utf8')) : {}
 const title = 'Đã nhận yêu cầu giữ chỗ'
 let pageErrors: string[] = []
@@ -15,12 +16,12 @@ test.beforeEach(({ page }) => {
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
 })
 test.afterEach(({ page }, info) => {
-  if (directory.includes('us077-hold-redesign')) fs.appendFileSync(path.join(directory, 'browser-errors.jsonl'), `${JSON.stringify({ checkedAt: new Date().toISOString(), title: info.title, url: page.url(), pageErrors, consoleErrors })}\n`)
+  if (evidenceFolder) fs.appendFileSync(path.join(directory, 'browser-errors.jsonl'), `${JSON.stringify({ checkedAt: new Date().toISOString(), title: info.title, url: page.url(), pageErrors, consoleErrors })}\n`)
   expect(pageErrors).toEqual([])
 })
 const open = async (page: Page) => {
   const origin = new URL(process.env.PLAYWRIGHT_BASE_URL || '')
-  if (origin.host !== '127.0.0.1:3327' || !directory.includes('us077-hold-redesign')) throw new Error('Unsafe E2E target')
+  if (!['127.0.0.1:3327', '127.0.0.1:3337'].includes(origin.host) || !evidenceFolder) throw new Error('Unsafe E2E target')
   await page.goto('/lich-khoi-hanh?qa=hold-redesign')
   await expect(page.locator('[aria-controls="site-contact-dialog"]')).toHaveAttribute('data-client-ready', 'true')
   await page.locator(`a[href*="departureId=${fixture.departures[1]}"][href*="intent=hold-seat"]`).first().click()
@@ -182,6 +183,19 @@ for (const width of [1440, 390]) {
     await expect(cta).toBeFocused()
   })
 }
+
+test('tour advice opens the existing consultation dialog with the shared popup mounted', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/tour/us077-seoul')
+  await expect(page.locator('[aria-controls="site-contact-dialog"]')).toHaveAttribute('data-client-ready', 'true')
+  const advice = page.locator('[data-od-id="tour-decision-consultation-trigger"]')
+  await advice.click()
+  await expect(page.locator('[data-od-id="tour-consultation-dialog"]')).toBeVisible()
+  await expect(page.locator('#site-contact-dialog[open]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(advice).toBeFocused()
+  await expect(page.locator('[data-od-id="tour-consultation-dialog"]')).not.toBeVisible()
+})
 
 test('direct contact-page hold fallback renders guests and submits the original selection', async ({ page }) => {
   await page.goto(`/lien-he?intent=hold-seat&tourId=${fixture.tourID}&departureId=${fixture.departures[1]}&departureDate=2027-05-21&guests=6&source=schedule`)

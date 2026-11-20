@@ -575,7 +575,9 @@ export const RetailDecisionRail = ({
   const isPrivateTour = Boolean(context?.isPrivateTour)
   const isSoldOut = nextDeparture?.availabilityStatus === 'sold-out'
   const commerceVerified = Boolean(nextDeparture?.commerceVerified)
-  const isSellable = !isPrivateTour && hasFutureDeparture && !isSoldOut && commerceVerified
+  const isSellable = !isPrivateTour && (siteCode === 'wings-go'
+    ? canHoldSeatDeparture(nextDeparture)
+    : hasFutureDeparture && !isSoldOut && commerceVerified)
   const effectiveRetailIntent: TourInquiryIntent = isPrivateTour
     ? 'request-quote'
     : isSellable
@@ -1020,6 +1022,7 @@ export const RetailDecisionRail = ({
               <SiteLink
                 className="flex min-h-10 items-center justify-center rounded-lg border border-border px-3 text-center text-xs font-semibold no-underline hover:bg-muted/30"
                 data-od-id="tour-decision-consultation-trigger"
+                data-tour-consultation-trigger={context?.setIsConsultationOpen ? '' : undefined}
                 href={getTourInquiryPath({
                   departureDate: !isPrivateTour && hasFutureDeparture ? nextDeparture?.departureDate : undefined,
                   departureId: !isPrivateTour && hasFutureDeparture ? nextDeparture?.id : undefined,
@@ -1033,9 +1036,9 @@ export const RetailDecisionRail = ({
                   tourTitle: tour.title,
                 })}
                 onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                  if (context?.setIsConsultationOpen && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                     e.preventDefault()
-                    context?.setIsConsultationOpen?.(true)
+                    context.setIsConsultationOpen(true)
                   }
                 }}
               >
@@ -2997,7 +3000,9 @@ const StickyBookingCTASection = ({
   )
   const isSoldOut = nextDeparture?.availabilityStatus === 'sold-out'
   const commerceVerified = Boolean(nextDeparture?.commerceVerified)
-  const isSellable = !isPrivateTour && hasFutureDeparture && !isSoldOut && commerceVerified
+  const isSellable = !isPrivateTour && (resolveTourSiteCode(siteCodeProp, presentation) === 'wings-go'
+    ? canHoldSeatDeparture(nextDeparture)
+    : hasFutureDeparture && !isSoldOut && commerceVerified)
   const stickySubtitle = isPrivateTour
     ? 'Lịch riêng theo đoàn • Nhận báo giá'
     : isSellable
@@ -3027,8 +3032,6 @@ const StickyBookingCTASection = ({
           <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-3">
             {(() => {
               const isSoldOut = nextDeparture?.availabilityStatus === 'sold-out'
-              const commerceVerified = Boolean(nextDeparture?.commerceVerified)
-              const isSellable = !isPrivateTour && hasFutureDeparture && !isSoldOut && commerceVerified
 
               const stickyIntent: TourInquiryIntent = isPrivateTour
                 ? 'request-quote'
@@ -3052,6 +3055,11 @@ const StickyBookingCTASection = ({
                 <SiteLink
                   className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--site-brand)]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] sm:px-4"
                   data-od-id="tour-sticky-primary-cta"
+                  data-tour-consultation-trigger={
+                    context?.setIsConsultationOpen && (stickyIntent === 'inquiry' || stickyIntent === 'request-quote')
+                      ? ''
+                      : undefined
+                  }
                   href={getTourInquiryPath({
                     departureDate: !isPrivateTour && hasFutureDeparture ? (nextDeparture?.departureDate || nextDeparture?.date) : undefined,
                     departureId: !isPrivateTour && hasFutureDeparture ? nextDeparture?.id : undefined,
@@ -3065,10 +3073,10 @@ const StickyBookingCTASection = ({
                     tourTitle: tour.title,
                   })}
                   onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                    if (stickyIntent === 'inquiry' || stickyIntent === 'request-quote') {
+                    if (context?.setIsConsultationOpen && (stickyIntent === 'inquiry' || stickyIntent === 'request-quote')) {
                       if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                         e.preventDefault()
-                        context?.setIsConsultationOpen?.(true)
+                        context.setIsConsultationOpen(true)
                       }
                     }
                   }}

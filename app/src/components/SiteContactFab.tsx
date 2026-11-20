@@ -61,11 +61,12 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
       if (url.origin !== window.location.origin || !/\/lien-he\/?$/.test(url.pathname)) return
       if (link.closest('nav') && !url.searchParams.has('intent')) return
       if (!url.searchParams.has('intent') && !link.hasAttribute('data-wingsgo-contact')) return
+      const context = readSafeTourEnquiryContext(url.searchParams)
+      const pending = pendingHolds.current.get(holdIdentity(context))
+      if (link.hasAttribute('data-tour-consultation-trigger') && !pending) return
       event.preventDefault()
       event.stopPropagation()
       openerRef.current = link
-      const context = readSafeTourEnquiryContext(url.searchParams)
-      const pending = pendingHolds.current.get(holdIdentity(context))
       setRequestContext({
         ...(pending?.context || context),
         intent: pending ? 'hold-seat' : context.intent || 'contact',

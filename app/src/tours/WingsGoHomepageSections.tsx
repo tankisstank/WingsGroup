@@ -18,6 +18,7 @@ import {
   formatTourPrice,
   getAvailabilityLabel,
   getTourInquiryPath,
+  canHoldSeat,
 } from './utils'
 
 const marketCards = [
@@ -163,6 +164,7 @@ export const WingsGoHomepageSections = async ({
 
             const verified = departure?.commerceVerified === true
             const soldOut = verified && departure?.availabilityStatus === 'sold-out'
+            const isSellable = canHoldSeat(departure, now)
             const civilDepartureDay = departure
               ? toBusinessCalendarDay(departure.departureDate)
               : null
@@ -171,7 +173,7 @@ export const WingsGoHomepageSections = async ({
               ? getTourInquiryPath({
                   departureDate: civilDepartureDay ?? undefined,
                   departureId: departure.id,
-                  intent: !verified || soldOut ? 'inquiry' : 'hold-seat',
+                  intent: !isSellable ? 'inquiry' : 'hold-seat',
                   siteCode: 'wings-go',
                   source: 'homepage-departures',
                   tourId: product?.id,
@@ -254,7 +256,7 @@ export const WingsGoHomepageSections = async ({
                         className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-4 text-sm font-semibold text-white no-underline"
                         href={inquiryHref}
                       >
-                        {!verified || soldOut
+                        {!isSellable
                           ? isEn
                             ? 'Send request'
                             : 'Gửi yêu cầu'

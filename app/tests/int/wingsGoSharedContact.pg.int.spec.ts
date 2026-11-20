@@ -243,7 +243,7 @@ describe.skipIf(!enabled)('US-077 PostgreSQL + Redis + Mailpit contact request',
     expect((await POST(request(body))).status).toBe(202)
     const before = await countLeads()
     const jobsBefore = (await payload.count({ collection: 'payload-jobs' })).totalDocs
-    const result = await POST(request({ ...body, turnstileToken: 'refreshed' }, undefined, true))
+    const result = await POST(request({ ...body, formId: `0${body.formId}`, turnstileToken: 'refreshed' }, undefined, true))
     expect(result.status).toBe(200)
     expect(await result.json()).toEqual({ status: 'saved', receipt: {
       tourId: String(tour.id), departureId: String(departures[0].id), departureDate: '2027-05-20',

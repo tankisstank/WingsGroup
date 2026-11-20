@@ -12,7 +12,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || ''
 const received = 'Đã nhận yêu cầu. WingsGo sẽ liên hệ xác nhận chỗ'
 
 const ready = async (page: Page, pathname: string) => {
-  if (new URL(baseURL).hostname !== '127.0.0.1' || new URL(baseURL).port !== '3327') throw new Error('Local US077 server only.')
+  if (new URL(baseURL).hostname !== '127.0.0.1' || !['3327', '3337'].includes(new URL(baseURL).port)) throw new Error('Local US077 server only.')
   await page.goto(pathname)
   await expect(page.locator('button[aria-controls="site-contact-dialog"]')).toHaveAttribute('data-client-ready', 'true')
 }
@@ -34,7 +34,7 @@ const storedLead = (marker: string) => {
     from form_submissions f join form_submissions_submission_data name on name._parent_id=f.id
     where name.field='full-name' and name.value='${marker}') lead;`
   const container = process.env.US077_POSTGRES_CONTAINER || 'us077-contact-pg-20261119'
-  if (!['us077-contact-pg-20261119', 'us077-durable-pg-20261119', 'us077-redesign-pg-20261120'].includes(container)) throw new Error('Run-owned PostgreSQL container only')
+  if (!['us077-contact-pg-20261119', 'us077-durable-pg-20261119', 'us077-redesign-pg-20261120', 'us077-releaseqa-pg'].includes(container)) throw new Error('Run-owned PostgreSQL container only')
   return JSON.parse(execFileSync('docker', ['exec', container, 'psql', '-U', 'us077', '-d', 'us077_contact', '-Atc', query], { encoding: 'utf8' }))
 }
 

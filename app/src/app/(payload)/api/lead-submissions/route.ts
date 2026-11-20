@@ -214,10 +214,29 @@ export async function POST(request: Request): Promise<Response> {
   // A release may intentionally defer email-provider configuration. The only
   // local exception is the authenticated, explicit preview sink above.
   const ip = getClientIP(request.headers)
+  const isStatusLookup = new URL(request.url).searchParams.get('mode') === 'status'
+  if (isStatusLookup && (site.code !== 'wings-go' || input.context?.intent !== 'hold-seat' || previewLeadPath)) {
+    return json({ error: 'Not found.' }, 404)
+  }
   let store: ReturnType<typeof createLeadRedisStore> | undefined
   let rate: { allowed: boolean; requiresChallenge: boolean } = {
     allowed: true,
     requiresChallenge: false,
+  }
+  if (!previewLeadPath) {
+    try {
+      store = createLeadRedisStore()
+      rate = await store.checkIPRateLimit({ ip: isStatusLookup ? `hold-status:${ip}` : ip })
+    } catch {
+      if (isStatusLookup) return json({ status: 'unknown' }, 503)
+      // Only a persisted match may proceed when Redis admission is unavailable.
+      store = undefined
+    }
+    if (!rate.allowed) {
+      return isStatusLookup
+        ? json({ status: 'unknown' }, 429)
+        : json({ error: 'Please try again later.' }, 429)
+    }
   }
   const forms = await payload.find({
     collection: 'forms',
@@ -234,13 +253,10 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'Invalid submission.' }, 400)
   }
 
-  if (new URL(request.url).searchParams.get('mode') === 'status') {
-    if (site.code !== 'wings-go' || input.context?.intent !== 'hold-seat' || previewLeadPath) {
-      return json({ error: 'Not found.' }, 404)
-    }
+  if (isStatusLookup) {
     if (input.honeypot) return json({ status: 'unknown' }, 200)
     try {
-      return await readHoldRequestStatus({ payload, input, siteID: site.id, ip, locale: resolvedLocale })
+      return await readHoldRequestStatus({ payload, input, siteID: site.id, formID: form.id, locale: resolvedLocale })
     } catch {
       return json({ status: 'unknown' }, 503)
     }
@@ -274,20 +290,17 @@ export async function POST(request: Request): Promise<Response> {
   if (!previewLeadPath) {
     try {
       if (await findSavedSubmission()) return accepted()
-      store = createLeadRedisStore()
+      if (!store) return json({ error: 'Service temporarily unavailable.' }, 503)
       if (await store.preserveLegacyIdempotency(scopedKey, input.idempotencyKey)) {
         return json({ error: 'Submission requires reconciliation. Please contact WingsTravel.' }, 409)
       }
       if (process.env.LEAD_DELIVERY_REQUIRED === 'false') {
         return json({ error: 'Lead delivery is temporarily unavailable.' }, 503)
       }
-      rate = await store.checkIPRateLimit({ ip })
     } catch {
       return json({ error: 'Service temporarily unavailable.' }, 503)
     }
   }
-  if (!rate.allowed) return json({ error: 'Please try again later.' }, 429)
-
   if (rate.requiresChallenge) {
     if (!process.env.TURNSTILE_SECRET_KEY || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
       return json({ error: 'Service temporarily unavailable.' }, 503)
