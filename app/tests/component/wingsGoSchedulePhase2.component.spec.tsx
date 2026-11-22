@@ -689,6 +689,7 @@ describe('Month chart matches the v2 mockup card', () => {
     const backdrop = screen.getByTestId('month-chart-backdrop')
     const img = backdrop.querySelector('img')
 
+    expect(img?.getAttribute('fetchpriority')).toBe('high')
     expect(backdrop.querySelector('source[type="image/avif"]')?.getAttribute('srcset'))
       .toContain('/media/tour-640.avif 640w')
     expect(backdrop.querySelector('source[type="image/webp"]')?.getAttribute('srcset'))

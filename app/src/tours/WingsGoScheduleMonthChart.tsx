@@ -130,6 +130,7 @@ export const WingsGoScheduleMonthChart: React.FC<WingsGoScheduleMonthChartProps>
             <img
               alt=""
               className="h-full w-full object-cover object-center"
+              fetchPriority="high"
               key={backdropState || 'responsive'}
               onError={handleBackdropError}
               ref={detectFailedImage(handleBackdropError)}
