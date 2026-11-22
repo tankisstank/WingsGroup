@@ -240,7 +240,9 @@ describe('WingsGoCommerceHero', () => {
     const seasonSelect = screen.getByLabelText('Mùa') as HTMLSelectElement
 
     fireEvent.change(marketSelect, { target: { value: 'korea' } })
-    fireEvent.change(monthSelect, { target: { value: '2026-11' } })
+    const departureMonth = Array.from(monthSelect.options).find((option) => option.value)?.value
+    expect(departureMonth).toMatch(/^\d{4}-\d{2}$/)
+    fireEvent.change(monthSelect, { target: { value: departureMonth } })
     fireEvent.change(seasonSelect, { target: { value: 'autumn' } })
 
     fireEvent.submit(form)
@@ -253,7 +255,7 @@ describe('WingsGoCommerceHero', () => {
     const parsed = new URL(targetUrl, 'http://localhost')
     expect(parsed.pathname).toBe('/')
     expect(parsed.searchParams.get('market')).toBe('korea')
-    expect(parsed.searchParams.get('departureMonth')).toBe('2026-11')
+    expect(parsed.searchParams.get('departureMonth')).toBe(departureMonth)
     expect(parsed.searchParams.get('season')).toBe('autumn')
     expect(parsed.searchParams.get('cursor')).toBeNull()
     expect(parsed.searchParams.get('offset')).toBeNull()
