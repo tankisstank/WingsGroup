@@ -1057,6 +1057,25 @@ export const RetailDecisionRail = ({
   )
 }
 
+// 1200px container, responsive gutters, then a 340px rail and gap from lg.
+// The picture is inside a 1px border on each side of the hero.
+const retailHeroWidths = [
+  ['(min-width: 80rem) ', 'min(100vw, 1200px) - 6.5rem - 342px'],
+  ['(min-width: 64rem) ', 'min(100vw, 1200px) - 6rem - 342px'],
+  ['(min-width: 48rem) ', '100vw - 4rem - 2px'],
+  ['', '100vw - 2rem - 2px'],
+] as const
+
+const retailHeroSizes = (span: 1 | 2 | 3) => retailHeroWidths.map(([condition, width]) => {
+  // Three equal columns with two 0.375rem gaps. The cover spans two columns.
+  const slot = span === 3 ? width : `((${width}) + 0.375rem) * ${span} / 3 - 0.375rem`
+  return `${condition}calc(${slot})`
+}).join(', ')
+
+const retailSingleCoverSizes = retailHeroSizes(3)
+const retailCollageCoverSizes = retailHeroSizes(2)
+const retailCollageSideSizes = retailHeroSizes(1)
+
 const TourDecisionHeader = ({
   locale,
   nextDeparture: nextDepartureProp,
@@ -1369,7 +1388,7 @@ const TourDecisionHeader = ({
                   preloadResponsive
                   priority
                   resource={heroImage}
-                  size="(max-width: 768px) 67vw, (max-width: 1280px) 55vw, 850px"
+                  size={retailCollageCoverSizes}
                 />
               </div>
               <div className="grid grid-rows-2 gap-1.5 h-full">
@@ -1379,7 +1398,7 @@ const TourDecisionHeader = ({
                     imgClassName="object-cover"
                     pictureClassName="absolute inset-0"
                     resource={galleryImages[1] as any}
-                    size="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 420px"
+                    size={retailCollageSideSizes}
                   />
                 </div>
                 <div className="relative h-full bg-muted">
@@ -1388,7 +1407,7 @@ const TourDecisionHeader = ({
                     imgClassName="object-cover"
                     pictureClassName="absolute inset-0"
                     resource={galleryImages[2] as any}
-                    size="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 420px"
+                    size={retailCollageSideSizes}
                   />
                 </div>
               </div>
@@ -1402,7 +1421,7 @@ const TourDecisionHeader = ({
                 preloadResponsive
                 priority
                 resource={heroImage}
-                size="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1200px"
+                size={retailSingleCoverSizes}
               />
             </div>
           )}
