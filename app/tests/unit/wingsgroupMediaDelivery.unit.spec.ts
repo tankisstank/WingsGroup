@@ -237,7 +237,7 @@ describe('WingsGroup governed derivative delivery', () => {
         },
         req: request,
       } as never),
-    ).rejects.toThrow(/sáu|six|derivative/)
+    ).rejects.toMatchObject({ status: 403, message: expect.stringMatching(/sáu|six|derivative/) })
 
     await expect(
       enforceAnonymousGovernedMediaRead({

@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { APIError } from 'payload'
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -102,7 +103,8 @@ vi.mock('@payload-config', () => ({
   default: {},
 }))
 
-vi.mock('payload', () => ({
+vi.mock('payload', async (importOriginal) => ({
+  ...await importOriginal<typeof import('payload')>(),
   getPayload: vi.fn(async () => mockPayloadInstance),
 }))
 
@@ -156,6 +158,18 @@ describe('public media route handler GET & HEAD (RFC 9110 & Authorization)', () 
     expect(response.status).toBe(403)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(response.headers.get('Content-Range')).toBeNull()
+  })
+
+  it('returns an uncached denial when a collection read hook rejects the request', async () => {
+    mockPayloadInstance.find
+      .mockResolvedValueOnce({ docs: [mockGroupSite] })
+      .mockRejectedValueOnce(new APIError('Revoked fixture', 403, null, false))
+    const response = await GET(new Request('https://wingsgroup.vn/media/revoked.webp'), {
+      params: Promise.resolve({ filename: 'revoked.webp' }),
+    })
+    expect(response.status).toBe(403)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(await response.text()).not.toContain('Revoked fixture')
   })
 
   it('serves full video with 200 OK and Accept-Ranges when no Range header is supplied', async () => {
