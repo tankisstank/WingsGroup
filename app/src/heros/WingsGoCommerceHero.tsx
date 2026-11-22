@@ -385,7 +385,7 @@ export const WingsGoCommerceHero: React.FC<WingsGoCommerceHeroProps> = ({
           />
 
           {openMarkets.length > 0 ? (
-            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-muted-foreground">
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-muted-foreground min-[1366px]:flex-nowrap">
               <span>
                 <b className="block text-[15px] font-semibold text-foreground">
                   {copy.heroProofMarkets(openMarkets.length)}

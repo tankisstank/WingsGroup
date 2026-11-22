@@ -238,7 +238,7 @@ describe('WingsGoCommerceHero', () => {
     expect(scrollIntoViewMock).not.toHaveBeenCalled()
 
     const parsed = new URL(targetUrl, 'http://localhost')
-    expect(parsed.pathname).toBe('/tour')
+    expect(parsed.pathname).toBe('/')
     expect(parsed.searchParams.get('market')).toBe('korea')
     expect(parsed.searchParams.get('departureMonth')).toBe('2026-11')
     expect(parsed.searchParams.get('season')).toBe('autumn')
