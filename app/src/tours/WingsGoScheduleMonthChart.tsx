@@ -26,6 +26,16 @@ export type WingsGoScheduleMonthChartProps = {
   verifiedDay?: string | null
 }
 
+// The retail container has 1rem/2rem gutters. From lg the chart takes 7/12 of the grid after its 3.5rem gap.
+const backdropSizes = [
+  '(min-width: 86rem) 25.5rem',
+  '(min-width: 80rem) 24rem',
+  '(min-width: 64rem) 20.5rem',
+  '(min-width: 48rem) 27.25rem',
+  '(min-width: 40rem) 23.5rem',
+  'calc(100vw - 2rem - 2px)',
+].join(', ')
+
 const formatDayMonthYear = (day?: string | null): string | null => {
   const match = day?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
   return match ? `${match[3]}/${match[2]}/${match[1]}` : null
@@ -115,14 +125,14 @@ export const WingsGoScheduleMonthChart: React.FC<WingsGoScheduleMonthChartProps>
           <picture className="block h-full w-full">
             {backdropState !== 'original' && avifSrcSet ? (
               <source
-                sizes="(min-width: 640px) 62vw, 100vw"
+                sizes={backdropSizes}
                 srcSet={avifSrcSet}
                 type="image/avif"
               />
             ) : null}
             {backdropState !== 'original' && webpSrcSet ? (
               <source
-                sizes="(min-width: 640px) 62vw, 100vw"
+                sizes={backdropSizes}
                 srcSet={webpSrcSet}
                 type="image/webp"
               />
