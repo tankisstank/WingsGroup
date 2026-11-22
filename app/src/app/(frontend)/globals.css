@@ -5421,7 +5421,7 @@ body h2.wingsgo-display {
   pointer-events: none;
 }
 
-@media (max-width: 639px) {
+@media (width < 40rem) {
   .wingsgo-schedule-months-backdrop {
     width: 100%;
     opacity: 0.07;
