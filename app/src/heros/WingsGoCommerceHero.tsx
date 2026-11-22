@@ -357,6 +357,11 @@ export const WingsGoCommerceHero: React.FC<WingsGoCommerceHeroProps> = ({
       aria-labelledby="wingsgo-commerce-hero-title"
       className="site-hero site-hero--commerce relative pb-12 pt-4 md:pb-16 md:pt-7"
     >
+      <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-latin.woff2" />
+      <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-italic-latin.woff2" />
+      {copyLocale === 'vi' && (
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-italic-vietnamese.woff2" />
+      )}
       <div
         className={cn(
           'container grid items-center gap-9 lg:gap-14',
