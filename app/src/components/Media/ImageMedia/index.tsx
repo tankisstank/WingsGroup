@@ -5,6 +5,7 @@ import type { StaticImageData } from 'next/image'
 import { cn } from '@/utilities/ui'
 import NextImage from 'next/image'
 import React from 'react'
+import { preload } from 'react-dom'
 
 import type { Props as MediaProps } from '../types'
 
@@ -146,12 +147,12 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         })
       : []
 
-  const hasResponsiveSources = responsiveSources.some(({ srcSet }) => Boolean(srcSet))
+  const preferredSource = responsiveSources.find(({ srcSet }) => Boolean(srcSet))
 
   // When responsive picture sources exist, do NOT let NextImage priority inject a preload
   // tag for the fallback original JPEG/PNG (prevents double fetch).
   // Hero still receives eager loading & high fetch priority.
-  const nextImagePriority = hasResponsiveSources ? false : Boolean(priority)
+  const nextImagePriority = !preferredSource && Boolean(priority)
   const loading = priority ? 'eager' : loadingFromProps || 'lazy'
   const fetchPriority = priority ? 'high' : undefined
 
@@ -159,6 +160,16 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   const sizes =
     sizeFromProps ||
     `(max-width: ${breakpoints.md}px) 100vw, (max-width: ${breakpoints.xl}px) 50vw, 33vw`
+
+  if (priority && props.preloadResponsive && preferredSource) {
+    preload(typeof src === 'string' ? src : src.src, {
+      as: 'image',
+      fetchPriority: 'high',
+      imageSizes: sizes,
+      imageSrcSet: preferredSource.srcSet,
+      type: `image/${preferredSource.format}`,
+    })
+  }
 
   return (
     <picture className={cn(fill && 'relative block', pictureClassName)}>

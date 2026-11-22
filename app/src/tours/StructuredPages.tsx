@@ -1366,6 +1366,7 @@ const TourDecisionHeader = ({
                   fill
                   imgClassName="object-cover"
                   pictureClassName="absolute inset-0"
+                  preloadResponsive
                   priority
                   resource={heroImage}
                   size="(max-width: 768px) 67vw, (max-width: 1280px) 55vw, 850px"
@@ -1398,6 +1399,7 @@ const TourDecisionHeader = ({
                 fill
                 imgClassName="object-cover"
                 pictureClassName="absolute inset-0"
+                preloadResponsive
                 priority
                 resource={heroImage}
                 size="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1200px"
