@@ -15,7 +15,10 @@ vi.mock('@/components/SiteLink', () => ({
 vi.mock('@/blocks/Form/Component', () => ({ FormBlock: () => null }))
 vi.mock('@/components/Media', () => ({ Media: () => null }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 const makeCatalogCard = (overrides?: Partial<WingsGoCatalogCard>): WingsGoCatalogCard => ({
   duration: { days: 5, nights: 4 },
@@ -203,6 +206,8 @@ describe('US-084 WingsGoTourCard Editorial Badges Component Tests', () => {
 
 describe('US-084 TourMarketPage Editorial Badges Component Tests', () => {
   it('renders hot rainbow border and top-left stickers on market routes from shared DTO', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
     const tour = makeMarketTour({
       editorialBadges: [
         { kind: 'hot', label: 'Tour hot' },

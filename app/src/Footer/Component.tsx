@@ -118,19 +118,12 @@ export async function Footer() {
                 hiFiCopy?.home.closeLede ||
                 'Private Vietnam journeys planned with a local desk.'}
             </p>
-            {settings?.supportEmail || settings?.supportPhone ? (
-              <div className="site-footer__contacts ws-hifi-footer__contacts">
-                {settings?.supportEmail ? (
-                  <ProtectedEmailLink email={settings.supportEmail} />
-                ) : null}
-                {settings.supportPhone ? (
-                  <a href={`tel:${settings.supportPhone.replace(/[^\d+]/g, '')}`}>
-                    <PhoneIcon aria-hidden="true" className="h-4 w-4" />
-                    {settings.supportPhone}
-                  </a>
-                ) : null}
-              </div>
-            ) : null}
+            <div className="site-footer__contacts ws-hifi-footer__contacts">
+              {settings?.supportEmail && <ProtectedEmailLink email={settings.supportEmail} />}
+              {hiFiCopy?.contact.channels.filter((channel) => channel.href && !channel.href.startsWith('mailto:')).map((channel) => (
+                <a key={channel.href} href={channel.href}>{channel.label} {channel.value}</a>
+              ))}
+            </div>
           </div>
           <nav aria-label={chromeCopy.footerNavigation} className="ws-hifi-footer-columns">
             <section>
@@ -161,11 +154,7 @@ export async function Footer() {
               {settings?.supportEmail ? (
                 <ProtectedEmailLink email={settings.supportEmail} />
               ) : null}
-              {settings?.supportPhone ? (
-                <a href={`tel:${settings.supportPhone.replace(/[^\d+]/g, '')}`}>
-                  {settings.supportPhone}
-                </a>
-              ) : null}
+
             </section>
           </nav>
         </div>

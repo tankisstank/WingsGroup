@@ -81,6 +81,15 @@ beforeEach(() => {
 })
 
 describe('WingSideJourneysClient', () => {
+  it('updates the Vietnamese featured label when the published selection changes', () => {
+    const selected = context()
+    selected.result.items = selected.result.items.map((item) => ({ ...item, featured: true }))
+    const { rerender } = render(<WingSideJourneysClient context={selected} locale="vi" />)
+    expect(screen.getByText('Hành trình nổi bật')).toBeTruthy()
+    rerender(<WingSideJourneysClient context={context()} locale="vi" />)
+    expect(screen.queryByText('Hành trình nổi bật')).toBeNull()
+  })
+
   it('renders typed cards with safe detail, plan and contact context links', () => {
     render(<WingSideJourneysClient context={context()} locale="en" />)
 
@@ -184,7 +193,7 @@ describe('WingSideJourneysClient', () => {
                   availability: 'Guaranteed departure',
                   canBook: false,
                   departureDate: '2026-12-23',
-                  price: { currency: 'USD', kind: 'from', value: 741 },
+                  price: { currency: 'USD', kind: 'from', value: 741, originalPrice: 890, promoLabel: 'Winter journey' },
                 },
                 title: 'Hybrid Northern Vietnam',
                 tourType: 'hybrid',
@@ -200,6 +209,8 @@ describe('WingSideJourneysClient', () => {
     expect(within(card).getByText('Small group / Private')).toBeTruthy()
     expect(within(card).getByText('View departures')).toBeTruthy()
     expect(card.textContent).toMatch(/741/)
+    expect(card.querySelector('del')?.textContent).toMatch(/890/)
+    expect(within(card).getByText('Winter journey')).toBeTruthy()
     expect(card.textContent).toContain('Tailor-made quote')
     expect(card.textContent).not.toMatch(/\bbook\b|instant booking|available seats/i)
   })

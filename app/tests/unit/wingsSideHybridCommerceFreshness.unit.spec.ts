@@ -64,6 +64,20 @@ describe('WingSide hybrid commerce freshness contract', () => {
     })
   })
 
+  it('separates the earliest verified date from the lowest price in that currency', () => {
+    const first = {
+      currency: 'USD', priceFrom: 1500, departureDate: isoFromNow(5 * 86400000),
+      priceBasis: 'per-person', availabilityStatus: 'open', site: 3,
+      verifiedAt: isoFromNow(-86400000), expiresAt: isoFromNow(86400000),
+    }
+    const tour = hybridTour(first)
+    const later = { ...first, departureDate: isoFromNow(15 * 86400000), priceFrom: 1250, originalPrice: 1400, promoLabel: 'Autumn group' }
+    tour.activeDepartures.push(later, { ...later, currency: 'EUR', priceFrom: 900 })
+    expect(projectDiscoveryTour({ tour, site: 3 })?.commerce).toMatchObject({
+      departureDate: first.departureDate, price: { value: 1250, currency: 'USD', originalPrice: 1400, promoLabel: 'Autumn group' },
+    })
+  })
+
   it('publishes current verified hybrid inventory but never marks it bookable', () => {
     const card = projectDiscoveryTour({
       locale: 'en',

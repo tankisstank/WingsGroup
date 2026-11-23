@@ -471,7 +471,7 @@ export const WingsSideHiFiSectionInventory = ({
       }))
       .filter((card) => !selectedDestination || card.asset === selectedDestination)
     const destinationTours =
-      model?.homeCuration?.state === 'ready'
+      model?.homeCuration?.destinationTours.length
         ? model.homeCuration.destinationTours.filter(
             (tour) => !selectedDestination || tour.key === selectedDestination,
           )
@@ -519,7 +519,7 @@ export const WingsSideHiFiSectionInventory = ({
               Showing the selected destination: {destinationItems[0]?.title}.
             </p>
           ) : null}
-          {model?.homeCuration?.state === 'ready' ? (
+          {model?.homeCuration?.destinationTours.length ? (
             <TourDiscoveryGrid
               items={destinationTours}
               locale={locale}
@@ -561,7 +561,7 @@ export const WingsSideHiFiSectionInventory = ({
       .map((card, index) => ({ card, index }))
       .filter(({ card }) => !selectedStyle || card.href.endsWith(`style=${selectedStyle}`))
     const styleTours =
-      model?.homeCuration?.state === 'ready'
+      model?.homeCuration?.styleTours.length
         ? model.homeCuration.styleTours.filter((tour) => !selectedStyle || tour.key === selectedStyle)
         : []
     return (
@@ -580,7 +580,7 @@ export const WingsSideHiFiSectionInventory = ({
               Showing the selected travel style: {styles[styleItems[0]!.index]?.title}.
             </p>
           ) : null}
-          {model?.homeCuration?.state === 'ready' ? (
+          {model?.homeCuration?.styleTours.length ? (
             <TourDiscoveryGrid
               items={styleTours}
               locale={locale}

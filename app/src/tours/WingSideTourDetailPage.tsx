@@ -11,11 +11,12 @@ import {
 import React from 'react'
 
 import { Media } from '@/components/Media'
+import RichText, { getSerializedText } from '@/components/RichText'
 import { SiteLink } from '@/components/SiteLink'
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
 
 import type { TourResolvedData } from './types'
-import { buildWingSideTourViewModel, type WingSideTourViewModel } from './wingsSideTourViewModel'
+import { buildWingSideTourViewModel, sanitizeWingSidePublicText, type WingSideTourViewModel } from './wingsSideTourViewModel'
 
 const localeTag: Record<string, string> = {
   en: 'en-GB',
@@ -23,6 +24,14 @@ const localeTag: Record<string, string> = {
   it: 'it-IT',
   pt: 'pt-PT',
   vi: 'vi-VN',
+}
+
+const hasPublicItineraryText = (content: unknown): content is React.ComponentProps<typeof RichText>['data'] => {
+  if (!content || typeof content !== 'object' || !('root' in content)) return false
+  const root = content.root
+  if (!root || typeof root !== 'object' || !('children' in root) || !Array.isArray(root.children)) return false
+  const text = getSerializedText(root).replace(/\s+/g, ' ').trim()
+  return Boolean(text) && sanitizeWingSidePublicText(text) === text
 }
 
 const formatDate = (value: string, locale: string) => {
@@ -209,7 +218,11 @@ export const WingSideTourDetailPage = ({
                       <MapPinIcon aria-hidden="true" className="h-4 w-4" /> {day.route}
                     </p>
                   ) : null}
-                  {day.summary ? <p className="mt-4 leading-7 text-muted-foreground">{day.summary}</p> : null}
+                  {hasPublicItineraryText(day.content) ? (
+                    <RichText className="mt-4" data={day.content} enableGutter={false} />
+                  ) : day.summary ? (
+                    <p className="mt-4 whitespace-pre-line leading-7 text-muted-foreground">{day.summary}</p>
+                  ) : null}
                   {day.meals || day.accommodation ? (
                     <dl className="mt-5 flex flex-wrap gap-3 text-sm">
                       {day.meals ? (

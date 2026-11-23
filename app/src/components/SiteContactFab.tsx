@@ -3,6 +3,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 
 import { ProtectedEmailLink } from './ProtectedEmailLink'
+import { wingSideInternationalContacts } from '@/utilities/wingSideInternationalContacts'
 import type { HotlineItem } from '@/utilities/siteHotlines'
 import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotlines'
 import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
@@ -339,14 +340,15 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
                   </a>
                 ))
               ) : (
-                <a
-                  aria-label={isVi ? 'Gọi hotline 0912 910 101' : 'Call hotline 0912 910 101'}
-                  className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 font-medium hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
-                  href="tel:0912910101"
-                >
-                  <span aria-hidden="true">📞</span>
-                  <span>0912 910 101</span>
-                </a>
+                wingSideInternationalContacts(isVi ? 'Gọi' : 'Phone').map((channel) => (
+                  <a
+                    key={channel.href}
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 font-medium"
+                    href={channel.href}
+                  >
+                    {channel.label} {channel.value}
+                  </a>
+                ))
               )}
               {sharedZalo ? (
                 <a

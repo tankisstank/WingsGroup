@@ -1,4 +1,5 @@
 import React from 'react'
+import { featuredJourneyLabel } from '@/tours/journeysCopy'
 
 import type { Page } from '@/payload-types'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -7,8 +8,6 @@ import { SiteLink } from '@/components/SiteLink'
 import {
   getWingsSideHiFiAlt,
   getWingsSideHiFiPublicUrl,
-  WINGSSIDE_HIFI_HOME_JOURNEY_COUNT,
-  wingsSideHiFiCardBindings,
 } from '@/utilities/wingsSideHiFiMedia'
 import type { WingsSideHiFiPageModel } from '@/utilities/wingsSideHiFiPageModel'
 import type { WingsSideHomeTourCard } from '@/tours/homeCuration'
@@ -49,11 +48,26 @@ const formatTourPrice = (card: WingsSideHomeTourCard, locale?: null | string): s
   }
 }
 
-const CurationEmptyState = ({ surface }: { surface: 'destinations' | 'journeys' | 'styles' }) => (
-  <p className="ws-hifi-curation-empty" data-testid={`home-${surface}-curation-empty`}>
-    Curated journeys are not currently available.
-  </p>
-)
+const emptyCurationCopy: Record<string, [string, string]> = {
+  en: ['Curated journeys are not currently available.', 'View all journeys'],
+  vi: ['Hiện chưa có hành trình được tuyển chọn.', 'Xem tất cả hành trình'],
+  es: ['Por el momento no hay viajes seleccionados.', 'Ver todos los viajes'],
+  it: ['Al momento non ci sono itinerari selezionati.', 'Vedi tutti gli itinerari'],
+  pt: ['De momento não há viagens selecionadas.', 'Ver todas as viagens'],
+}
+
+const CurationEmptyState = ({ locale, surface }: {
+  locale?: string | null
+  surface: 'destinations' | 'journeys' | 'styles'
+}) => {
+  const [message, linkLabel] = emptyCurationCopy[locale || 'en'] || emptyCurationCopy.en
+  return (
+    <p className="ws-hifi-curation-empty" data-testid={`home-${surface}-curation-empty`}>
+      <span>{message}</span>{' '}
+      <SiteLink href="/journeys">{linkLabel}</SiteLink>
+    </p>
+  )
+}
 
 export const HomeHiFiPage = ({
   heroPresentation,
@@ -94,15 +108,6 @@ export const HomeHiFiPage = ({
   const otherReusableBlocks = reusableBlocks?.filter(
     (block) => block.blockType !== 'credentialsCarousel',
   )
-
-  const journeySource = copy.packages.cards.slice(0, WINGSSIDE_HIFI_HOME_JOURNEY_COUNT)
-  const journeyBindings = wingsSideHiFiCardBindings.packages.slice(
-    0,
-    WINGSSIDE_HIFI_HOME_JOURNEY_COUNT,
-  )
-  const homeCurationState = model.homeCuration?.state || 'invalid'
-  const hasReadyCuration = homeCurationState === 'ready'
-  const hasInvalidCuration = homeCurationState !== 'ready'
 
   const plannerByLocale: Record<
     string,
@@ -408,8 +413,7 @@ export const HomeHiFiPage = ({
           <h2 className="h2">{asText(home.destTitle, copy.home.destTitle)}</h2>
           <p className="lede">{asText(home.destLede, copy.home.destLede)}</p>
           <div className="ws-hifi-grid" data-testid="home-dest-grid">
-            {hasInvalidCuration ? <CurationEmptyState surface="destinations" /> : null}
-            {hasReadyCuration
+            {model.homeCuration?.destinationTours.length
               ? model.homeCuration!.destinationTours.map((card) => (
                   <SiteLink
                     className="ws-hifi-card ws-hifi-card--media"
@@ -436,34 +440,7 @@ export const HomeHiFiPage = ({
                     </span>
                   </SiteLink>
                 ))
-              : !hasInvalidCuration
-                ? wingsSideHiFiCardBindings.destinations.map((card) => (
-                    <SiteLink
-                      className="ws-hifi-card ws-hifi-card--media"
-                      data-od-id={`dest-${card.asset}`}
-                      href={card.href}
-                      key={`dest-${card.asset}-${card.href}`}
-                    >
-                      <span className="ws-hifi-card__media">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          alt={getWingsSideHiFiAlt(card.asset)}
-                          className="ws-hifi-card__img"
-                          decoding="async"
-                          height={220}
-                          loading="lazy"
-                          src={getWingsSideHiFiPublicUrl(card.asset)}
-                          width={320}
-                        />
-                      </span>
-                      <span className="ws-hifi-card__body">
-                        <strong>{card.title}</strong>
-                        <span>{card.body}</span>
-                        <span className="ws-hifi-card__action">{copy.home.destExplore}</span>
-                      </span>
-                    </SiteLink>
-                  ))
-                : null}
+              : <CurationEmptyState locale={locale} surface="destinations" />}
           </div>
         </section>
 
@@ -475,8 +452,7 @@ export const HomeHiFiPage = ({
           <p className="kicker">{asText(home.stylesKicker, copy.home.stylesKicker)}</p>
           <h2 className="h2">{asText(home.stylesTitle, copy.home.stylesTitle)}</h2>
           <div className="ws-hifi-grid" data-testid="home-styles-grid">
-            {hasInvalidCuration ? <CurationEmptyState surface="styles" /> : null}
-            {hasReadyCuration
+            {model.homeCuration?.styleTours.length
               ? model.homeCuration!.styleTours.map((card, index) => (
                   <SiteLink
                     className="ws-hifi-card ws-hifi-card--media"
@@ -505,35 +481,7 @@ export const HomeHiFiPage = ({
                     </span>
                   </SiteLink>
                 ))
-              : !hasInvalidCuration
-                ? wingsSideHiFiCardBindings.styles.map((card, index) => (
-                    <SiteLink
-                      className="ws-hifi-card ws-hifi-card--media"
-                      href={card.href}
-                      key={`style-${card.asset}-${index}`}
-                    >
-                      <span className="ws-hifi-card__media">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          alt={getWingsSideHiFiAlt(card.asset)}
-                          className="ws-hifi-card__img"
-                          decoding="async"
-                          height={220}
-                          loading="lazy"
-                          src={getWingsSideHiFiPublicUrl(card.asset)}
-                          width={320}
-                        />
-                      </span>
-                      <span className="ws-hifi-card__body">
-                        <span className="ws-hifi-card__region">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <strong>{card.title}</strong>
-                        <span className="ws-hifi-card__action">{copy.home.stylesMatch}</span>
-                      </span>
-                    </SiteLink>
-                  ))
-                : null}
+              : <CurationEmptyState locale={locale} surface="styles" />}
           </div>
 
           <div className="ws-hifi-sample-journeys" data-od-id="home-sample-journeys">
@@ -541,9 +489,8 @@ export const HomeHiFiPage = ({
             <h2 className="h2">{asText(home.journeysTitle, copy.home.journeysTitle)}</h2>
             <p className="lede">{asText(home.journeysLede, copy.home.journeysLede)}</p>
             <div className="ws-hifi-journey-grid">
-              {hasInvalidCuration ? <CurationEmptyState surface="journeys" /> : null}
-              {hasReadyCuration
-                ? model.homeCuration!.featuredJourneys.map((card, index) => (
+              {model.homeCuration?.featuredJourneys.length
+              ? model.homeCuration!.featuredJourneys.map((card, index) => (
                     <SiteLink
                       className="ws-hifi-journey"
                       data-od-id={HOME_SAMPLE_OD_IDS[index]}
@@ -563,6 +510,7 @@ export const HomeHiFiPage = ({
                         />
                       </span>
                       <span className="ws-hifi-journey__body">
+                        <span className="ws-hifi-journey__micro">{featuredJourneyLabel(locale)}</span>
                         <span className="ws-hifi-journey__micro">
                           {card.duration.days} days
                           {card.duration.nights == null ? '' : ` · ${card.duration.nights} nights`}
@@ -577,48 +525,7 @@ export const HomeHiFiPage = ({
                       </span>
                     </SiteLink>
                   ))
-                : !hasInvalidCuration
-                  ? journeySource.map((card, index) => {
-                      const binding = journeyBindings[index]
-                      const asset = binding?.asset || 'heroHalong'
-                      return (
-                        <SiteLink
-                          className="ws-hifi-journey"
-                          data-od-id={HOME_SAMPLE_OD_IDS[index]}
-                          href={card.href}
-                          key={`journey-${card.href}-${index}-${asset}`}
-                        >
-                          <span className="ws-hifi-card__media">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              alt={getWingsSideHiFiAlt(asset)}
-                              className="ws-hifi-card__img"
-                              decoding="async"
-                              height={220}
-                              loading="lazy"
-                              src={getWingsSideHiFiPublicUrl(asset)}
-                              width={320}
-                            />
-                          </span>
-                          <span className="ws-hifi-journey__body">
-                            <span className="ws-hifi-journey__top">
-                              {card.badge ? (
-                                <span className="ws-hifi-card__badge">{card.badge}</span>
-                              ) : null}
-                              <span className="ws-hifi-journey__micro">{card.micro}</span>
-                            </span>
-                            <strong>{card.title}</strong>
-                            <span className="ws-hifi-journey__copy">{card.body}</span>
-                            <span className="ws-hifi-journey__price">
-                              <span className="ws-hifi-journey__price-from">{card.priceFrom}</span>
-                              <span className="ws-hifi-journey__price-unit">{card.priceUnit}</span>
-                            </span>
-                            <span className="ws-hifi-journey__note">{card.note}</span>
-                          </span>
-                        </SiteLink>
-                      )
-                    })
-                  : null}
+                : <CurationEmptyState locale={locale} surface="journeys" />}
             </div>
           </div>
         </section>

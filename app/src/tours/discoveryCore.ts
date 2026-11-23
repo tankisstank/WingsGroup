@@ -34,6 +34,7 @@ export type DiscoverySEO = {
 }
 
 export type DiscoveryTourCard = {
+  featured?: boolean
   commerce?: { availability: string; canBook: boolean; departureDate: string; price: DiscoveryTourPriceState }
   currency: string | null
   destinationTags: TourDestinationKey[]
@@ -54,7 +55,7 @@ export type DiscoveryTourCard = {
 }
 
 export type DiscoveryTourPriceState =
-  | { currency: SupportedTourCurrencyCode; kind: 'from'; value: number }
+  | { currency: SupportedTourCurrencyCode; kind: 'from'; value: number; originalPrice?: number; promoLabel?: string }
   | { kind: 'on-request' }
 
 export type DiscoveryResult = {
@@ -127,6 +128,8 @@ export type DiscoveryDepartureDoc = {
   departureDate?: null | string
   expiresAt?: null | string
   priceBasis?: null | string
+  originalPrice?: null | number
+  promoLabel?: null | string
   priceFrom?: null | number
   site?: Relation
   tourProduct?: Relation
@@ -159,24 +162,36 @@ const projectGroupCommerce = (tour: DiscoveryTourDoc): DiscoveryTourCard['commer
     return undefined
   }
   const now = Date.now()
-  const candidate = tour.activeDepartures
+  const eligible = tour.activeDepartures
     .filter((departure) => {
       const date = Date.parse(departure.departureDate || '')
-      return date > now && isDepartureVerificationCurrent(departure, now) &&
+      return typeof departure.priceFrom === 'number' && Number.isFinite(departure.priceFrom) &&
+        departure.priceFrom > 0 && normalizeSupportedTourCurrency(departure.currency) &&
+        date > now && isDepartureVerificationCurrent(departure, now) &&
         departure.priceBasis === 'per-person' &&
         (departure.availabilityStatus === 'open' || departure.availabilityStatus === 'limited') &&
         sameRelation(departure.site, tour.site)
     })
-    .sort((a, b) => Date.parse(a.departureDate || '') - Date.parse(b.departureDate || ''))[0]
+    .sort((a, b) => Date.parse(a.departureDate || '') - Date.parse(b.departureDate || ''))
+  const candidate = eligible[0]
   if (!candidate) return undefined
   const currency = normalizeSupportedTourCurrency(candidate.currency)
   if (!currency || typeof candidate.priceFrom !== 'number' || !Number.isFinite(candidate.priceFrom) || candidate.priceFrom <= 0) return undefined
+  const cheapest = eligible.reduce((lowest, departure) =>
+    normalizeSupportedTourCurrency(departure.currency) === currency && departure.priceFrom! < lowest.priceFrom!
+      ? departure : lowest, candidate)
+  const value = cheapest.priceFrom!
+  const original = cheapest.originalPrice
   const canBook = tour.tourType === 'group' && tour.primaryCTA?.mode === 'hold-seat'
   return {
     availability: candidate.availabilityBadge?.trim() || candidate.availabilityStatus || 'Open',
     canBook,
     departureDate: candidate.departureDate!,
-    price: { currency, kind: 'from', value: candidate.priceFrom },
+    price: {
+      currency, kind: 'from', value,
+      originalPrice: typeof original === 'number' && Number.isFinite(original) && original > value ? original : undefined,
+      promoLabel: cheapest.promoLabel?.trim() || undefined,
+    },
   }
 }
 

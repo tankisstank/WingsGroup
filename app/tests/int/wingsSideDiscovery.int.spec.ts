@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   find: vi.fn(),
   loggerInfo: vi.fn(),
+  home: vi.fn(),
   site: { code: 'wing-side' as string, id: 3 },
 }))
 
+vi.mock('@/utilities/cmsPageQuery', () => ({ queryPageByPath: mocks.home }))
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({
   getPayload: vi.fn(async () => ({ find: mocks.find, logger: { info: mocks.loggerInfo } })),
@@ -169,6 +171,8 @@ const collectionCalls = (collection: string) =>
     .map(([args]) => args as FindArgs)
     .filter((args) => args.collection === collection)
 
+const wrapperCalls = () => collectionCalls('pages').filter((args) => rootClauseValue(args, 'id'))
+
 const discoveryLogs = () =>
   mocks.loggerInfo.mock.calls.map(([fields, message]) => ({
     fields: fields as Record<string, unknown>,
@@ -179,6 +183,7 @@ describe('WingSide discovery server query contract', () => {
   beforeEach(() => {
     mocks.site = { code: 'wing-side', id: 3 }
     mocks.find.mockReset()
+    mocks.home.mockReset()
     mocks.loggerInfo.mockReset()
   })
 
@@ -249,8 +254,9 @@ describe('WingSide discovery server query contract', () => {
     expect(clauses(tourArgs)).toContainEqual({ durationDays: { greater_than_equal: 1 } })
     expect(clauses(tourArgs)).toContainEqual({ durationDays: { less_than_equal: 7 } })
 
-    expect(collectionCalls('pages')).toHaveLength(1)
-    expect(collectionCalls('pages')[0]).toMatchObject({
+    expect(mocks.home).toHaveBeenCalledWith({ requestedPath: '/', locale: 'en', depth: 0, publishedOnly: true })
+    expect(wrapperCalls()).toHaveLength(1)
+    expect(wrapperCalls()[0]).toMatchObject({
       collection: 'pages',
       depth: 0,
       draft: false,
@@ -267,6 +273,46 @@ describe('WingSide discovery server query contract', () => {
           { _status: { equals: 'published' } },
         ],
       },
+    })
+  })
+
+  it('reads featured tours from the published tenant Home and drops a removed selection', async () => {
+    let selected = true
+    mocks.home.mockImplementation(() => ({ wingsSideHiFi: {
+      enabled: true, routeVariant: 'home', home: { featuredJourneySelections: selected ? [{ tour: 10 }] : [] },
+    } }))
+    mocks.find.mockImplementation(async (args: FindArgs) => {
+      if (args.collection === 'tour-products') {
+        return { docs: [product({ heroMedia: { ...media(), id: 44 } as ReturnType<typeof media>, wrapperPage: 101 })] }
+      }
+      if (args.collection === 'media') return { docs: [{ ...media(), id: 44 }] }
+      if (args.collection === 'pages') return { docs: [page()] }
+      return { docs: [] }
+    })
+    expect((await getWingSideDiscoveryContext({ locale: 'en' })).result.items[0]?.featured).toBe(true)
+    selected = false
+    expect((await getWingSideDiscoveryContext({ locale: 'en' })).result.items[0]?.featured).toBe(false)
+  })
+
+  it('uses the lower price from the next departure page while keeping the first date', async () => {
+    const offset = (days: number) => new Date(Date.now() + days * 86400000).toISOString()
+    const first = {
+      tourProduct: 10, site: 3, availabilityStatus: 'open', priceBasis: 'per-person',
+      priceFrom: 1500, currency: 'USD', departureDate: offset(10), verifiedAt: offset(-1), expiresAt: offset(2),
+    }
+    const later = { ...first, departureDate: offset(20), priceFrom: 1250 }
+    mocks.find.mockImplementation(async (args: FindArgs & { page?: number }) => {
+      if (args.collection === 'tour-products') return { docs: [{ ...product(), tourType: 'group' }] }
+      if (args.collection === 'pages') return { docs: [page()] }
+      if (args.collection === 'tour-departures') {
+        return args.page === 1 ? { docs: [first], hasNextPage: true } : { docs: [later], hasNextPage: false }
+      }
+      return { docs: [] }
+    })
+    const result = await getWingSideDiscoveryContext({ locale: 'en' })
+    expect(collectionCalls('tour-departures')).toHaveLength(2)
+    expect(result.result.items[0]?.commerce).toMatchObject({
+      departureDate: first.departureDate, price: { value: 1250, currency: 'USD' },
     })
   })
 
@@ -341,8 +387,8 @@ describe('WingSide discovery server query contract', () => {
     expect(context.result.items).toEqual([])
     expect(context.result.total).toBe(0)
     expect(collectionCalls('tour-products')).toHaveLength(1)
-    expect(collectionCalls('pages')).toHaveLength(1)
-    expect(collectionCalls('pages')[0].where?.and).toContainEqual({ id: { in: [999] } })
+    expect(wrapperCalls()).toHaveLength(1)
+    expect(wrapperCalls()[0].where?.and).toContainEqual({ id: { in: [999] } })
   })
 
   it('uses strict AND semantics and never broadens an exact zero result', async () => {
@@ -376,7 +422,7 @@ describe('WingSide discovery server query contract', () => {
       tenant_outcome: 'accepted',
     })
     expect(collectionCalls('tour-products')).toHaveLength(1)
-    expect(collectionCalls('pages')).toHaveLength(0)
+    expect(wrapperCalls()).toHaveLength(0)
     expect(clauses(collectionCalls('tour-products')[0])).toContainEqual({
       durationDays: { greater_than_equal: 8 },
     })
@@ -398,7 +444,7 @@ describe('WingSide discovery server query contract', () => {
     expect(exactContext.result.items).toEqual([])
     expect(exactContext.result.relaxed).toBeNull()
     expect(collectionCalls('tour-products')).toHaveLength(1)
-    expect(collectionCalls('pages')).toHaveLength(0)
+    expect(wrapperCalls()).toHaveLength(0)
 
     const userRelaxedContext = await getWingSideDiscoveryContext({
       input: { destination: 'hanoi', duration: '8-14' },
@@ -412,7 +458,7 @@ describe('WingSide discovery server query contract', () => {
     })
     expect(userRelaxedContext.result.relaxed).toBeNull()
     expect(collectionCalls('tour-products')).toHaveLength(2)
-    expect(collectionCalls('pages')).toHaveLength(1)
+    expect(wrapperCalls()).toHaveLength(1)
 
     const exactClauses = clauses(collectionCalls('tour-products')[0])
     expect(exactClauses).toContainEqual({ destinationTags: { in: ['hanoi'] } })
@@ -449,7 +495,7 @@ describe('WingSide discovery server query contract', () => {
     expect(discoveryLogs()[0].fields).not.toHaveProperty('duration_code')
     expect(discoveryLogs()[0].fields).not.toHaveProperty('style_code')
     expect(collectionCalls('tour-products')).toHaveLength(1)
-    expect(collectionCalls('pages')).toHaveLength(1)
+    expect(wrapperCalls()).toHaveLength(1)
   })
 
   it('keeps invalid-only discovery URLs canonical and noindex without copying unrelated keys', async () => {
@@ -487,7 +533,7 @@ describe('WingSide discovery server query contract', () => {
     expect(discoveryLogs()[0].fields).not.toHaveProperty('duration_code')
     expect(discoveryLogs()[0].fields).not.toHaveProperty('style_code')
     expect(collectionCalls('tour-products')).toHaveLength(1)
-    expect(collectionCalls('pages')).toHaveLength(0)
+    expect(wrapperCalls()).toHaveLength(0)
     expect(clauses(collectionCalls('tour-products')[0])).toEqual([
       { _status: { equals: 'published' } },
       { wrapperPage: { exists: true } },

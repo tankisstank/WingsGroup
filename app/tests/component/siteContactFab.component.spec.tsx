@@ -44,8 +44,10 @@ describe('SiteContactFab hotlines', () => {
     const { rerender } = render(<SiteContactFab locale="en" siteCode="wing-side" />)
     fireEvent.click(screen.getByRole('button', { name: 'Contact us' }))
     const dialog = screen.getByRole('dialog')
-    expect(dialog.querySelectorAll('a[href^="tel:"]')).toHaveLength(1)
-    expect(dialog.querySelector('a[href^="tel:"]')?.getAttribute('href')).toBe('tel:0912910101')
+    for (const digits of ['84915250101', '84915260101']) {
+      expect(dialog.querySelector(`a[href="tel:+${digits}"]`)).toBeTruthy()
+      expect(dialog.querySelector(`a[href="https://wa.me/${digits}"]`)).toBeTruthy()
+    }
     expect(within(dialog).getByRole('link', { name: 'Open contact page' }).getAttribute('href'))
       .toBe('/contact-us')
     expect(dialog.querySelector('a[href^="https://zalo.me/"]')).toBeNull()

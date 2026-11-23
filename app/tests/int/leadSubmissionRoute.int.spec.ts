@@ -891,6 +891,29 @@ describe('lead submission endpoint integration', () => {
     expect(mocks.jobsQueue).not.toHaveBeenCalled()
   })
 
+  it.each(['/plan-your-trip', '/contact-us'])('queues one WingSide notification on replay from %s', async (path) => {
+    mocks.getCurrentSite.mockResolvedValue({ code: 'wing-side', id: 3, primaryDomain: 'wingside.vn' })
+    mocks.getCurrentPublicPathname.mockResolvedValue(path)
+    mocks.getCurrentLocale.mockResolvedValue('en')
+    mocks.find.mockImplementation(async ({ collection }: { collection: string }) => ({
+      docs: collection === 'tour-products'
+        ? [{ id: 69, site: 3, slug: 'north-to-south', _status: 'published' }]
+        : [{ id: 7, site: 3, fields: [{ blockType: 'text', name: 'message', required: true }] }],
+    }))
+    const context = {
+      tourId: '69', tourSlug: 'north-to-south', intent: 'request-quote', source: 'journeys',
+      discovery: { destination: 'hanoi', type: 'private' },
+    }
+    const submissionData = [{ field: 'message', value: 'Please suggest a route.' }]
+    const args = { host: 'wingside.vn', referer: `https://wingside.vn${path}`, bodyOverrides: { context, submissionData } }
+    expect((await POST(request(args))).status).toBe(202)
+    mocks.findSaved.mockResolvedValueOnce({ docs: [{ id: 99 }] })
+    expect((await POST(request(args))).status).toBe(202)
+    expect(mocks.create).toHaveBeenCalledTimes(1)
+    expect(mocks.create.mock.calls[0][0].data).toMatchObject({ site: 3, form: 7, enquiryContext: context, submissionData })
+    expect(mocks.jobsQueue).toHaveBeenCalledTimes(1)
+  })
+
   it('does not report success while the first request is still saving', async () => {
     mocks.preserveLegacyIdempotency.mockResolvedValue(true)
     const response = await POST(request())

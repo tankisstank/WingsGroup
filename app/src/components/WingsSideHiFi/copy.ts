@@ -1,5 +1,7 @@
 import { getCopyLocale, type SupportedLocaleCode } from '@/utilities/locales'
 
+import { wingSideInternationalContacts as internationalChannels } from '@/utilities/wingSideInternationalContacts'
+
 type CredsCopy = {
   appointmentType: string
   ariaLabel: string
@@ -519,8 +521,7 @@ const en: SectionCopy = {
     ],
     channels: [
       { label: 'Email', value: 'info@wingsgroup.vn', href: 'mailto:info@wingsgroup.vn' },
-      { label: 'Phone', value: '0912910101', href: 'tel:0912910101' },
-      { label: 'WhatsApp', value: '0912910101', href: 'https://wa.me/84912910101' },
+      ...internationalChannels('Phone'),
     ],
   },
   creds: {
@@ -928,8 +929,7 @@ const vi: SectionCopy = {
     ],
     channels: [
       { label: 'Email', value: 'info@wingsgroup.vn', href: 'mailto:info@wingsgroup.vn' },
-      { label: 'Điện thoại', value: '0912910101', href: 'tel:0912910101' },
-      { label: 'WhatsApp', value: '0912910101', href: 'https://wa.me/84912910101' },
+      ...internationalChannels('Điện thoại'),
     ],
   },
   creds: {
@@ -1337,8 +1337,7 @@ const it: SectionCopy = {
     ],
     channels: [
       { label: 'Email', value: 'info@wingsgroup.vn', href: 'mailto:info@wingsgroup.vn' },
-      { label: 'Telefono', value: '0912910101', href: 'tel:0912910101' },
-      { label: 'WhatsApp', value: '0912910101', href: 'https://wa.me/84912910101' },
+      ...internationalChannels('Telefono'),
     ],
   },
   creds: {
@@ -1754,8 +1753,7 @@ const es: SectionCopy = {
     ],
     channels: [
       { label: 'Email', value: 'info@wingsgroup.vn', href: 'mailto:info@wingsgroup.vn' },
-      { label: 'Teléfono', value: '0912910101', href: 'tel:0912910101' },
-      { label: 'WhatsApp', value: '0912910101', href: 'https://wa.me/84912910101' },
+      ...internationalChannels('Teléfono'),
     ],
   },
   creds: {
@@ -2164,8 +2162,7 @@ const pt: SectionCopy = {
     ],
     channels: [
       { label: 'Email', value: 'info@wingsgroup.vn', href: 'mailto:info@wingsgroup.vn' },
-      { label: 'Telefone', value: '0912910101', href: 'tel:0912910101' },
-      { label: 'WhatsApp', value: '0912910101', href: 'https://wa.me/84912910101' },
+      ...internationalChannels('Telefone'),
     ],
   },
   creds: {
