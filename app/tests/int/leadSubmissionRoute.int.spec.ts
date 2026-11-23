@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createHash } from 'node:crypto'
 import { loadMultisiteAuditInventory } from '../helpers/multisiteAuditInventory'
 
 const mocks = vi.hoisted(() => ({
   checkIPRateLimit: vi.fn(),
   checkValidatedRateLimits: vi.fn(),
-  completeIdempotency: vi.fn(),
+  preserveLegacyIdempotency: vi.fn(),
+  findSaved: vi.fn(),
   create: vi.fn(),
   find: vi.fn(),
+  findByID: vi.fn(),
   getCurrentLocale: vi.fn(),
   getCurrentPublicPathname: vi.fn(),
   getCurrentSite: vi.fn(),
   getPayload: vi.fn(),
   jobsQueue: vi.fn(),
-  releaseIdempotency: vi.fn(),
-  reserveIdempotency: vi.fn(),
   update: vi.fn(),
   verifyTurnstile: vi.fn(),
 }))
@@ -27,17 +28,20 @@ vi.mock('@/utilities/siteContext', () => ({
 }))
 vi.mock('@/lead-capture/turnstile', () => ({ verifyTurnstile: mocks.verifyTurnstile }))
 vi.mock('@/lead-capture/redis', () => ({
+  getLeadIdempotencyKey: (input: unknown, siteID: number, formID: number) => `${siteID}:${formID}:${createHash('sha256').update(JSON.stringify(input)).digest('hex')}`,
   createLeadRedisStore: () => ({
     checkIPRateLimit: mocks.checkIPRateLimit,
     checkValidatedRateLimits: mocks.checkValidatedRateLimits,
-    completeIdempotency: mocks.completeIdempotency,
-    releaseIdempotency: mocks.releaseIdempotency,
-    reserveIdempotency: mocks.reserveIdempotency,
+    preserveLegacyIdempotency: mocks.preserveLegacyIdempotency,
   }),
   getClientIP: () => '198.51.100.10',
 }))
 
 import { GET, POST } from '@/app/(payload)/api/lead-submissions/route'
+
+const find = (args: { collection: string }) => args.collection === 'form-submissions'
+  ? mocks.findSaved(args)
+  : mocks.find(args)
 
 const inventory = loadMultisiteAuditInventory()
 const sitesWithForms = inventory.sites.filter((site) => site.formRouteSample)
@@ -46,12 +50,14 @@ const request = ({
   bodyOverrides = {},
   host = 'www.wingsgo.vn',
   referer = `https://${host}/lien-he`,
+  mode,
 }: {
   bodyOverrides?: Record<string, unknown>
   host?: string
   referer?: null | string
+  mode?: string
 } = {}) =>
-  new Request(`https://${host}/api/lead-submissions`, {
+  new Request(`https://${host}/api/lead-submissions${mode ? `?mode=${mode}` : ''}`, {
     body: JSON.stringify({
       formId: 7,
       idempotencyKey: '4cb68f3f-6dc9-4b3f-918b-74153f271abc',
@@ -137,7 +143,8 @@ describe('lead submission endpoint integration', () => {
     mocks.getCurrentPublicPathname.mockResolvedValue('/lien-he')
     mocks.getPayload.mockResolvedValue({
       create: mocks.create,
-      find: mocks.find,
+      find,
+      findByID: mocks.findByID,
       jobs: { queue: mocks.jobsQueue },
       logger: { error: vi.fn() },
       update: mocks.update,
@@ -158,10 +165,55 @@ describe('lead submission endpoint integration', () => {
         },
       ],
     })
-    mocks.reserveIdempotency.mockResolvedValue(true)
+    mocks.findSaved.mockReset().mockResolvedValue({ docs: [] })
+    mocks.preserveLegacyIdempotency.mockReset().mockResolvedValue(false)
     mocks.update.mockResolvedValue({ id: 99 })
     mocks.create.mockResolvedValue({ id: 99 })
     mocks.jobsQueue.mockResolvedValue({ id: 100 })
+    mocks.findByID.mockResolvedValue({ id: 42, title: 'QA tour', site: 1, _status: 'published' })
+  })
+
+  it('checks saved hold status with a masked receipt and no creation/delivery or submission quota', async () => {
+    mocks.getCurrentSite.mockResolvedValue({ code: 'wings-go', id: 1 })
+    mocks.findSaved.mockResolvedValue({ docs: [{
+      id: 99, enquiryContext: { intent: 'hold-seat', tourId: '42', departureId: '10', departureDate: '2027-05-21' },
+      submissionData: [{ field: 'phone', value: '0903000222' }, { field: 'guests', value: '4' }],
+    }] })
+    const result = await POST(request({ mode: 'status', bodyOverrides: { context: { intent: 'hold-seat', tourId: '42', departureId: '10' }, submissionData: [
+      { field: 'name', value: 'Alice' }, { field: 'phone', value: '0903000222' }, { field: 'guests', value: 4 },
+    ] } }))
+    expect(result.status).toBe(200)
+    expect(result.headers.get('cache-control')).toBe('no-store')
+    const body = await result.json()
+    expect(body).toEqual({ status: 'saved', receipt: {
+      tourId: '42', tourTitle: 'QA tour', departureId: '10', departureDate: '2027-05-21', guests: 4, phoneMasked: '090 ••• 222',
+    } })
+    expect(JSON.stringify(body)).not.toContain('0903000222')
+    expect(mocks.checkIPRateLimit).toHaveBeenCalledWith({ ip: 'hold-status:198.51.100.10' })
+    expect(mocks.checkValidatedRateLimits).not.toHaveBeenCalled()
+    expect(mocks.create).not.toHaveBeenCalled()
+    expect(mocks.jobsQueue).not.toHaveBeenCalled()
+  })
+
+  it.each(['missing', 'failed', 'limited'])('keeps lookup %s unknown and never falls through to create', async (mode) => {
+    mocks.getCurrentSite.mockResolvedValue({ code: 'wings-go', id: 1 })
+    if (mode === 'failed') mocks.findSaved.mockRejectedValueOnce(new Error('DB unavailable'))
+    if (mode === 'limited') mocks.checkIPRateLimit.mockResolvedValue({ allowed: false })
+    const result = await POST(request({ mode: 'status', bodyOverrides: { context: { intent: 'hold-seat', tourId: '42', departureId: '10' }, submissionData: [
+      { field: 'name', value: 'Alice' }, { field: 'phone', value: '0903000222' }, { field: 'guests', value: 4 },
+    ] } }))
+    expect((await result.json()).status).toBe('unknown')
+    if (mode === 'limited') expect(mocks.findSaved).not.toHaveBeenCalled()
+    expect(mocks.create).not.toHaveBeenCalled()
+    expect(mocks.jobsQueue).not.toHaveBeenCalled()
+    expect(mocks.preserveLegacyIdempotency).not.toHaveBeenCalled()
+  })
+
+  it('rejects non-WingsGo status lookup and other intents', async () => {
+    expect((await POST(request({ mode: 'status' }))).status).toBe(404)
+    mocks.getCurrentSite.mockResolvedValue({ code: 'wings-go', id: 1 })
+    expect((await POST(request({ mode: 'status', bodyOverrides: { context: { intent: 'contact' } } }))).status).toBe(404)
+    expect(mocks.create).not.toHaveBeenCalled()
   })
 
   it('accepts an email-only WingsGroup lead and persists the trusted contract', async () => {
@@ -300,6 +352,14 @@ describe('lead submission endpoint integration', () => {
     expect(mocks.getPayload).not.toHaveBeenCalled()
   })
 
+  it('rejects a rate-limited write before the durable lookup', async () => {
+    mocks.checkIPRateLimit.mockResolvedValue({ allowed: false })
+    const response = await POST(request())
+    expect(response.status).toBe(429)
+    expect(mocks.findSaved).not.toHaveBeenCalled()
+    expect(mocks.create).not.toHaveBeenCalled()
+  })
+
   it('fails closed when Redis is unavailable', async () => {
     mocks.checkIPRateLimit.mockRejectedValue(new Error('offline'))
 
@@ -316,7 +376,7 @@ describe('lead submission endpoint integration', () => {
     const response = await POST(request())
 
     expect(response.status).toBe(400)
-    expect(mocks.reserveIdempotency).not.toHaveBeenCalled()
+    expect(mocks.preserveLegacyIdempotency).not.toHaveBeenCalled()
     expect(mocks.checkValidatedRateLimits).not.toHaveBeenCalled()
     expect(mocks.create).not.toHaveBeenCalled()
   })
@@ -350,7 +410,7 @@ describe('lead submission endpoint integration', () => {
         overrideAccess: true,
       }),
     )
-    expect(mocks.completeIdempotency).toHaveBeenCalledWith(expect.any(String), 99)
+    expect(mocks.create.mock.calls[0][0].data.idempotencyKey).toMatch(/^[a-f0-9]{64}$/)
     expect(mocks.jobsQueue).toHaveBeenCalledWith(
       expect.objectContaining({
         queue: 'lead-notifications',
@@ -366,6 +426,11 @@ describe('lead submission endpoint integration', () => {
   })
 
   it('accepts normalized enquiry context without mixing it into customer submission fields', async () => {
+    mocks.find.mockResolvedValueOnce({
+      docs: [{ fields: [{ blockType: 'text', name: 'name', required: true }], id: 7, site: 1, title: 'Contact' }],
+    }).mockResolvedValueOnce({
+      docs: [{ id: 42, site: 1, slug: 'sapa-trek-and-market', _status: 'published' }],
+    })
     const response = await POST(
       request({
         bodyOverrides: {
@@ -816,13 +881,57 @@ describe('lead submission endpoint integration', () => {
   })
 
   it('returns the generic accepted response for a duplicate idempotency key without creating twice', async () => {
-    mocks.reserveIdempotency.mockResolvedValue(false)
+    mocks.findSaved.mockResolvedValue({ docs: [{ id: 99 }] })
 
     const response = await POST(request())
 
     expect(response.status).toBe(202)
     expect(await response.json()).toEqual({ status: 'accepted' })
     expect(mocks.create).not.toHaveBeenCalled()
+    expect(mocks.jobsQueue).not.toHaveBeenCalled()
+  })
+
+  it('does not report success while the first request is still saving', async () => {
+    mocks.preserveLegacyIdempotency.mockResolvedValue(true)
+    const response = await POST(request())
+    expect(response.status).toBe(409)
+    expect(mocks.create).not.toHaveBeenCalled()
+    expect(mocks.jobsQueue).not.toHaveBeenCalled()
+  })
+
+  it('recognizes a completed replay during a Redis outage and before context checks', async () => {
+    mocks.findSaved.mockResolvedValue({ docs: [{ id: 99 }] })
+    mocks.preserveLegacyIdempotency.mockRejectedValue(new Error('Redis offline'))
+    mocks.checkIPRateLimit.mockRejectedValue(new Error('Redis offline'))
+    const response = await POST(request({ bodyOverrides: {
+      context: { tourId: '42', departureId: '10', intent: 'hold-seat' },
+    } }))
+    expect(response.status).toBe(202)
+    expect(mocks.checkIPRateLimit).toHaveBeenCalledOnce()
+    expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  it('acknowledges a lost commit response only after fresh scoped DB evidence', async () => {
+    mocks.create.mockRejectedValueOnce(new Error('Commit response lost'))
+    mocks.findSaved.mockResolvedValueOnce({ docs: [] }).mockResolvedValueOnce({ docs: [{ id: 99 }] })
+    const response = await POST(request())
+    expect(response.status).toBe(202)
+    expect(mocks.create).toHaveBeenCalledTimes(1)
+    expect(mocks.jobsQueue).not.toHaveBeenCalled()
+    expect(mocks.findSaved).toHaveBeenCalledTimes(2)
+    expect(mocks.findSaved.mock.calls[1][0]).not.toHaveProperty('req')
+  })
+
+  it('fails closed when the legacy lookup is indeterminate', async () => {
+    mocks.preserveLegacyIdempotency.mockRejectedValueOnce(new Error('Redis unavailable'))
+    expect((await POST(request())).status).toBe(503)
+    expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  it.each([false, true])('does not acknowledge a failed create without DB evidence (read fails: %s)', async (readFails) => {
+    mocks.create.mockRejectedValueOnce(new Error('Create failed'))
+    if (readFails) mocks.findSaved.mockResolvedValueOnce({ docs: [] }).mockRejectedValueOnce(new Error('DB unavailable'))
+    expect((await POST(request())).status).toBe(503)
     expect(mocks.jobsQueue).not.toHaveBeenCalled()
   })
 
@@ -861,7 +970,7 @@ describe('lead submission endpoint integration', () => {
       mocks.getCurrentSite.mockResolvedValue(currentSite)
       mocks.getPayload.mockResolvedValue({
         create: mocks.create,
-        find: mocks.find,
+        find,
         jobs: { queue: mocks.jobsQueue },
         logger: { error: vi.fn() },
         update: mocks.update,
@@ -919,7 +1028,7 @@ describe('lead submission endpoint integration', () => {
             }
           : formResult,
       )
-      mocks.reserveIdempotency.mockResolvedValue(true)
+      mocks.preserveLegacyIdempotency.mockResolvedValue(false)
       mocks.update.mockResolvedValue({ id: 99 })
       mocks.create.mockResolvedValue({ id: 99 })
       mocks.jobsQueue.mockResolvedValue({ id: 100 })
@@ -990,7 +1099,7 @@ describe('lead submission endpoint integration', () => {
       mocks.getCurrentSite.mockResolvedValue(currentSite)
       mocks.getPayload.mockResolvedValue({
         create: mocks.create,
-        find: mocks.find,
+        find,
         jobs: { queue: mocks.jobsQueue },
         logger: { error: vi.fn() },
         update: mocks.update,
@@ -1011,7 +1120,7 @@ describe('lead submission endpoint integration', () => {
           },
         ],
       })
-      mocks.reserveIdempotency.mockResolvedValue(true)
+      mocks.preserveLegacyIdempotency.mockResolvedValue(false)
       mocks.update.mockResolvedValue({ id: 99 })
       mocks.create.mockResolvedValue({ id: 99 })
       mocks.jobsQueue.mockResolvedValue({ id: 100 })

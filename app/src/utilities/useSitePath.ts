@@ -15,3 +15,14 @@ export const useSitePath = () => {
     [locale, siteAlias],
   )
 }
+
+export const useSiteAPIPath = () => {
+  const pathname = useSitePublicPathname()
+  const siteAlias = getSiteAliasFromPathname(pathname)
+  const locale = getLocaleFromPathname(pathname)
+  const apiPrefix = siteAlias ? `/${siteAlias}${locale ? `/${locale}` : ''}` : ''
+  return useCallback(
+    (apiPath: string) => `${apiPrefix}${apiPath}`,
+    [apiPrefix],
+  )
+}

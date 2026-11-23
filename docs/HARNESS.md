@@ -336,3 +336,11 @@ test:release
 ```
 
 Agents must not claim these commands pass until they exist and have been run.
+
+## US-094 implementation checkpoint — 2026-11-04
+
+Candidate branch work/us094-implementation-20261104 starts at e4e74614; main dirty changes preserved. Harness intake182, existing AGY wP:p1 implemented, root independently tested. Status in_progress / customer Đang rà soát / Partial; AC10 awaits real annual calendar/source confirmation by editor/admin. Root171 unit/98 component, scoped lint, build including TypeScript/postbuild, isolated PostgreSQL up/down/up, HTTP roles/tenant and anonymous VI/EN browser preview pass. First independent Codex release2P2 resolved with regressions; final re-review interrupted by usage limit, no GO claimed. No push/deploy/production CMS writes. Source docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/; run evidence E:/repo/WingsTravel/us094-implementation-20261104/. This checkpoint does not change historical delivered stories.
+
+### US-094 resumed review — 2026-11-04
+
+Codex final review resumed after quota recovery: GO for candidate/local technical readiness at4146f8cc, no remaining P1/P2/P3 in remediation scope; reviewer109unit/4component and UTC/Bangkok assertions exit0. This resolves the quota-related pending-review checkpoint above. App unchanged; root171unit/98component/build/postbuild/browser evidence retained. Story in_progress / Plane Đang rà soát / Partial, AC10 pending actual annual calendar/source confirmation by editor/admin. No production changes or Full-delivery claim. Transcript us094-implementation-20261104/release-review-resumed.log.

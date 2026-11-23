@@ -54,7 +54,17 @@ export async function Footer() {
   const wingSideNav = isWingSide ? getWingsSideHiFiNavItems(locale) : null
   const wingSideFooterCopy = isWingSide ? getWingSideFooterCopy(locale) : null
 
-  const navItems = (settings?.footerNavItems || []).filter(({ link }) => {
+  const navItems = (settings?.footerNavItems || []).map((item) => {
+    if (!isWingsGo) return item
+    const label = item.link?.label?.trim().toLowerCase()
+    if (label === 'giới thiệu' || label === 'about') {
+      return { ...item, link: { ...item.link, type: 'custom' as const, url: '/ve-wingsgo' } }
+    }
+    if (item.link?.url === '/tour') {
+      return { ...item, link: { ...item.link, url: '/' } }
+    }
+    return item
+  }).filter(({ link }) => {
     if (!isWingsGo) return true
     const label = String(link?.label || '').trim().toLowerCase()
     const url = String(link?.url || '').replace(/\/+$/, '') || '/'
@@ -228,7 +238,7 @@ export async function Footer() {
                   <MapPinIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span>
                     {locale === 'en'
-                      ? 'Travel Office: 12th Floor, Ngoc Khanh Plaza, 1 Pham Huy Thong, Giang Vo, Hanoi, Vietnam'
+                      ? `Travel Office: ${wingsGroupIdentity.travelOffice}`
                       : `Văn phòng du lịch: ${wingsGroupIdentity.travelOffice}`}
                   </span>
                 </div>

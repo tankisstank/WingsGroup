@@ -85,6 +85,23 @@ describe('preview handoff initializer', () => {
     expect(submitCalls[0]).toBe(form)
   })
 
+  it.each([
+    ['/', '/ve-wingsgo'],
+    ['/tour', '/'],
+  ])('previews original WingsGo CMS record %s at public role %s', async (source, destination) => {
+    mocks.findByID.mockResolvedValue({
+      id: 308,
+      pathname: source,
+      _status: 'published',
+      site: { code: 'wings-go', primaryDomain: 'wingsgo.vn', defaultLocale: 'vi' },
+    })
+    const response = await GET(new NextRequest('https://wingsgroup.vn/next/preview?collection=pages&id=308&path=%2Fforged'))
+    expect(response.status).toBe(200)
+    const token = (await response.text()).match(/name="handoff" value="([^"]+)"/u)?.[1]
+    await expect(verifyPreviewHandoff(token)).resolves.toMatchObject({
+      collection: 'pages', documentID: '308', path: destination,
+    })
+  })
   it('keeps TourProduct preview in draft mode when the parent tour is published', async () => {
     mocks.findByID.mockResolvedValue({
       _status: 'published',

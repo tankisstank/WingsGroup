@@ -348,7 +348,7 @@ export default function TourAuthoringReadiness({ departureRevision = 0 }: { depa
   const statusLabel = statusTone === 'ready' ? copy.statusReady : statusTone === 'waiting' ? copy.statusWaiting : copy.statusBlocked
   const statusDescription = formModified ? copy.actionBlocked : statusTone === 'ready' ? copy.publishReady : statusTone === 'waiting' ? copy.publishWaiting : copy.publishBlocked
   const previewHref = readiness.wrapper
-    ? `/next/preview?${new URLSearchParams({ collection: 'pages', id: String(readiness.wrapper.id), locale: locale || 'vi', path: readiness.wrapper.path || readiness.product.expectedPath || '/' }).toString()}`
+    ? `/next/preview?${new URLSearchParams({ collection: 'tour-products', id: String(id), locale: locale || 'vi', path: readiness.wrapper.path || readiness.product.expectedPath || '/' }).toString()}`
     : null
   const publishDisabledReason = formModified
     ? copy.actionBlocked

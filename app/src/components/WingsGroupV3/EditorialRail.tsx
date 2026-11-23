@@ -17,7 +17,10 @@ import {
   isWingsGroupPublishedMedia,
   resolveGovernedEditorialSelection,
 } from './model'
-import { getWingsGroupEditorialPostPath } from '@/utilities/wingsGroupEditorial'
+import {
+  getWingsGroupEditorialPostPath,
+  isGovernedWingsGroupEditorialPost,
+} from '@/utilities/wingsGroupEditorial'
 import styles from './WingsGroupV3.module.css'
 
 const FALLBACK_EDITORIAL = {
@@ -47,6 +50,7 @@ const FALLBACK_EDITORIAL = {
   vi: [
     {
       key: 'trust',
+      slug: 'giay-phep-lu-hanh-va-cac-tin-hieu-trust-khi-chon-cong-ty-du-lich',
       sourceFilename: 'wingsgroup-journey-guide.png',
       tag: 'Pháp lý & niềm tin',
       title: 'Những điều cần kiểm tra trước khi chọn dịch vụ du lịch',
@@ -54,6 +58,7 @@ const FALLBACK_EDITORIAL = {
     },
     {
       key: 'selection',
+      slug: 'cach-chon-dung-line-outbound-cho-han-nhat-trung',
       sourceFilename: 'wingsgroup-selection-guide.png',
       tag: 'Cẩm nang lựa chọn',
       title: 'Cách chọn đúng line outbound cho Hàn, Nhật, Trung',
@@ -61,6 +66,7 @@ const FALLBACK_EDITORIAL = {
     },
     {
       key: 'trends',
+      slug: 'xu-huong-du-lich-cao-cap-va-private-journey-2026',
       sourceFilename: 'wingsgroup-travel-trends.png',
       tag: 'Xu hướng du lịch',
       title: 'Xu hướng du lịch cao cấp và private journey 2026',
@@ -69,7 +75,11 @@ const FALLBACK_EDITORIAL = {
   ],
 } as const
 
-const getCandidates = async (block: ArchiveBlock, locale?: null | string): Promise<unknown[]> => {
+const getCandidates = async (
+  block: ArchiveBlock,
+  locale?: null | string,
+  fallbackSlugs?: string[],
+): Promise<unknown[]> => {
   const site = await getCurrentSite()
   const selectedIDs =
     block.populateBy === 'selection'
@@ -86,6 +96,7 @@ const getCandidates = async (block: ArchiveBlock, locale?: null | string): Promi
   const where = await appendSiteWhere({
     and: [
       { _status: { equals: 'published' } },
+      ...(fallbackSlugs ? [{ slug: { in: fallbackSlugs } }] : []),
       ...(selectedIDs.length > 0 ? [{ id: { in: selectedIDs } }] : []),
       ...(categoryIDs.length > 0 ? [{ categories: { in: categoryIDs } }] : []),
     ],
@@ -93,13 +104,17 @@ const getCandidates = async (block: ArchiveBlock, locale?: null | string): Promi
   const payload = await getPayload({ config: configPromise })
   const result = await payload.find({
     collection: 'posts',
-    depth: 3,
+    draft: false,
+    depth: fallbackSlugs ? 0 : 3,
     fallbackLocale: false,
     limit: 3,
     locale: locale as SupportedLocaleCode | undefined,
     overrideAccess: true,
     pagination: false,
     sort: '-publishedAt',
+    ...(fallbackSlugs ? {
+      select: { _status: true, content: true, site: true, slug: true, title: true },
+    } : {}),
     where,
   })
 
@@ -180,6 +195,21 @@ export const WingsGroupEditorialRail = async (
   const { allowWingsGroupDevelopmentMedia = false, locale, introContent } = props
   const candidates = await getCandidates(props, locale)
   const posts = resolveGovernedEditorialSelection(props, candidates)
+  const fallbackLinks = new Set<string>()
+  if (locale !== 'en' && posts.length !== 3) {
+    const site = await getCurrentSite()
+    const fallbackCandidates = await getCandidates(
+      { ...props, populateBy: 'collection', limit: 3, categories: [] },
+      locale,
+      FALLBACK_EDITORIAL.vi.map((item) => item.slug),
+    )
+    for (const candidate of fallbackCandidates) {
+      const post = candidate as Post
+      if (isGovernedWingsGroupEditorialPost(post, site.id) && typeof post.slug === 'string') {
+        fallbackLinks.add(post.slug)
+      }
+    }
+  }
   const copy =
     locale === 'en'
       ? {
@@ -239,7 +269,13 @@ export const WingsGroupEditorialRail = async (
                       </div>
                       <h3>{item.title}</h3>
                       <p className={styles.editorialAuthor}>{item.summary}</p>
-                      <SiteLink href="/tin-tuc">{copy.read}</SiteLink>
+                      {'slug' in item ? (
+                        fallbackLinks.has(item.slug) ? (
+                          <SiteLink href={getWingsGroupEditorialPostPath(item.slug)}>
+                            {copy.read}
+                          </SiteLink>
+                        ) : <span>Đang cập nhật</span>
+                      ) : <SiteLink href="/tin-tuc">{copy.read}</SiteLink>}
                     </div>
                   </article>
                 )

@@ -1,19 +1,24 @@
 /* eslint-disable @next/next/no-img-element */
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
-
 import { SiteLink } from '@/components/SiteLink'
 import { WingsGoTourCard } from './WingsGoTourCard'
-import { PromotionBadge, PromotionPrice } from './PromotionPrice'
 import type { WingsGoCatalogCard } from './wingsGoCatalog'
-import { getResolvedScheduleData } from './queries'
+import { PromotionBadge, PromotionPrice } from './PromotionPrice'
+import { toBusinessCalendarDay } from './businessCalendar'
+import {
+  defaultHomepageDeparturePolicy,
+  parseHomepageDeparturePolicy,
+  selectHomepageDepartures,
+  type HomepageDeparturePolicy,
+  type HomepageDepartureSelectionResult,
+} from './homepageDeparturePolicy'
+import { getHomepageDepartureCandidates } from './queries'
 import {
   formatTourDate,
   formatTourPrice,
-  getFutureDepartures,
-  getPriorityMarketDeparture,
   getAvailabilityLabel,
   getTourInquiryPath,
-  isDeparturePublishable,
+  canHoldSeat,
 } from './utils'
 
 const marketCards = [
@@ -69,20 +74,35 @@ const sectionHeadingClass = 'text-2xl font-semibold tracking-tight text-foregrou
 export const WingsGoHomepageSections = async ({
   featuredTours = [],
   locale,
+  policy,
 }: {
   featuredTours?: WingsGoCatalogCard[]
   locale: SupportedLocaleCode
+  policy?: unknown
 }) => {
   const isEn = locale === 'en'
-  const schedule = await getResolvedScheduleData({ draft: false, locale })
-  const nearestByMarket = marketCards.map((market) => ({
-    ...market,
-    departure: getPriorityMarketDeparture(schedule.departures, market.key),
-    hasUnpublishedDeparture: getFutureDepartures(schedule.departures).some((departure) => {
-      const product = asDoc<{ market?: string }>(departure.tourProduct)
-      return product?.market === market.key && !isDeparturePublishable(departure)
-    }),
-  }))
+  const now = new Date()
+
+  let effectivePolicy: HomepageDeparturePolicy | null = null
+  if (policy === null || policy === undefined) {
+    effectivePolicy = defaultHomepageDeparturePolicy
+  } else {
+    effectivePolicy = parseHomepageDeparturePolicy(policy)
+  }
+
+  let routeResults: HomepageDepartureSelectionResult[] = []
+  if (effectivePolicy) {
+    const candidates = await getHomepageDepartureCandidates({
+      locale,
+      now,
+      policy: effectivePolicy,
+    })
+    routeResults = selectHomepageDepartures({
+      departures: candidates,
+      now,
+      policy: effectivePolicy,
+    })
+  }
 
   return (
     <div className="space-y-8 md:space-y-12" data-wingsgo-homepage-sections="true">
@@ -100,8 +120,8 @@ export const WingsGoHomepageSections = async ({
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-7 text-muted-foreground">
               {isEn
-                ? 'Dates marked by WingsGo or with limited seats appear first; all schedule and price details come from the same departure record.'
-                : 'Ưu tiên đợt được WingsGo đánh dấu nổi bật hoặc sắp hết chỗ; ngày, hãng bay, giá và tình trạng lấy từ cùng một lịch khởi hành.'}
+                ? 'Departures with enough preparation time, with featured dates first, then the nearest departure.'
+                : 'Các đợt còn đủ thời gian chuẩn bị, ưu tiên lịch nổi bật rồi ngày khởi hành gần nhất.'}
             </p>
           </div>
           <SiteLink
@@ -130,7 +150,9 @@ export const WingsGoHomepageSections = async ({
         </ul>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          {nearestByMarket.map(({ departure, emoji, hasUnpublishedDeparture, key, label }) => {
+          {routeResults.map((result) => {
+            const { departure, route } = result
+            const routeLabel = isEn ? route.labelEn : route.labelVi
             const product = departure
               ? asDoc<{
                   id?: number | string
@@ -139,13 +161,19 @@ export const WingsGoHomepageSections = async ({
                   market?: string
                 }>(departure.tourProduct)
               : null
+
             const verified = departure?.commerceVerified === true
             const soldOut = verified && departure?.availabilityStatus === 'sold-out'
+            const isSellable = canHoldSeat(departure, now)
+            const civilDepartureDay = departure
+              ? toBusinessCalendarDay(departure.departureDate)
+              : null
+
             const inquiryHref = departure
               ? getTourInquiryPath({
-                  departureDate: departure.departureDate?.slice(0, 10),
+                  departureDate: civilDepartureDay ?? undefined,
                   departureId: departure.id,
-                  intent: !verified || soldOut ? 'inquiry' : 'hold-seat',
+                  intent: !isSellable ? 'inquiry' : 'hold-seat',
                   siteCode: 'wings-go',
                   source: 'homepage-departures',
                   tourId: product?.id,
@@ -156,11 +184,10 @@ export const WingsGoHomepageSections = async ({
             return (
               <article
                 className="flex h-full flex-col rounded-[24px] border border-border/70 bg-card p-5 shadow-sm"
-                key={key}
+                key={route.key}
               >
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  <span aria-hidden="true">{emoji} </span>
-                  {label[isEn ? 'en' : 'vi']}
+                  {routeLabel}
                 </p>
                 {departure && product ? (
                   <>
@@ -210,15 +237,15 @@ export const WingsGoHomepageSections = async ({
                           </dd>
                         </div>
                         {(() => {
-                          const label = !verified
+                          const badgeLabel = !verified
                             ? isEn
                               ? 'Confirm availability'
                               : 'Liên hệ xác nhận'
                             : departure.availabilityBadge ||
                               getAvailabilityLabel(departure.availabilityStatus, locale)
-                          return label ? (
+                          return badgeLabel ? (
                             <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
-                              {label}
+                              {badgeLabel}
                             </span>
                           ) : null
                         })()}
@@ -229,7 +256,7 @@ export const WingsGoHomepageSections = async ({
                         className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-4 text-sm font-semibold text-white no-underline"
                         href={inquiryHref}
                       >
-                        {!verified || soldOut
+                        {!isSellable
                           ? isEn
                             ? 'Send request'
                             : 'Gửi yêu cầu'
@@ -247,37 +274,22 @@ export const WingsGoHomepageSections = async ({
                       ) : null}
                     </div>
                   </>
-                ) : hasUnpublishedDeparture ? (
-                  <div className="mt-4 flex flex-1 flex-col justify-between gap-4">
-                    <div className="space-y-3">
-                      <span className="inline-flex rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
-                        {isEn ? 'Upcoming schedule' : 'Lịch đang cập nhật'}
-                      </span>
-                      <p className="text-sm leading-7 text-muted-foreground">
-                        {isEn
-                          ? 'Schedule and pricing for this route are being updated. Please contact us for the latest departure dates.'
-                          : 'Lịch bay và giá cho tuyến này đang được chuyên viên cập nhật. Quý khách vui lòng liên hệ để nhận lịch mở bán mới nhất.'}
-                      </p>
-                    </div>
-                    <SiteLink
-                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold no-underline transition-colors hover:bg-muted/40"
-                      href="/lien-he"
-                    >
-                      {isEn ? 'Ask WingsGo' : 'Hỏi WingsGo'}
-                    </SiteLink>
-                  </div>
                 ) : (
                   <div className="mt-4 flex flex-1 flex-col justify-between gap-4">
                     <p className="text-sm leading-7 text-muted-foreground">
-                      {isEn
-                        ? 'No upcoming departure is listed yet. Contact the team to request a suitable date.'
-                        : 'Chưa có lịch khởi hành sắp tới. Liên hệ WingsGo để hỏi ngày đi phù hợp.'}
+                      {result.reason === 'calendar-unconfirmed'
+                        ? isEn
+                          ? 'Departure dates and pricing for this route are being verified with official calendars. Please view all departures or contact our team.'
+                          : 'Lịch khởi hành và giá mở bán cho tuyến này đang được cập nhật lịch nghỉ lễ chính thức. Quý khách vui lòng xem toàn bộ lịch hoặc liên hệ chuyên viên.'
+                        : isEn
+                          ? 'No upcoming departure currently meets the minimum preparation working days for this route. Please view all departures to explore other dates.'
+                          : 'Hiện chưa có đợt khởi hành phù hợp với thời gian chuẩn bị tối thiểu của tuyến này. Quý khách vui lòng xem toàn bộ lịch để khám phá các ngày khác.'}
                     </p>
                     <SiteLink
-                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold no-underline"
-                      href="/lien-he"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold no-underline transition-colors hover:bg-muted/40"
+                      href="/lich-khoi-hanh"
                     >
-                      {isEn ? 'Ask WingsGo' : 'Hỏi WingsGo'}
+                      {isEn ? 'View all departures' : 'Xem toàn bộ lịch'}
                     </SiteLink>
                   </div>
                 )}
@@ -305,7 +317,7 @@ export const WingsGoHomepageSections = async ({
             </div>
             <SiteLink
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-border px-5 text-sm font-semibold no-underline"
-              href="/tour"
+              href="/"
             >
               {isEn ? 'View all tours ➤' : 'Xem tất cả các Tour ➤'}
             </SiteLink>

@@ -3,6 +3,7 @@ import React from 'react'
 import { PlaneIcon } from 'lucide-react'
 
 import { SiteLink } from '@/components/SiteLink'
+import { ImageMedia } from '@/components/Media/ImageMedia'
 import { formatTourDate } from '@/tours/utils'
 import {
   isDisplayablePromoLabel,
@@ -65,7 +66,18 @@ export const WingsGoHeroTourRow: React.FC<WingsGoHeroTourRowProps> = ({
       key={tour.id}
     >
       <div className="relative h-16 w-16 md:h-18 md:w-18 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted shadow-xs">
-        {tour.image ? (
+        {tour.image?.resource ? (
+          <ImageMedia
+            alt={tour.image.alt || tour.title}
+            fill
+            imgClassName="object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+            pictureClassName="h-full w-full"
+            placeholder="empty"
+            resource={tour.image.resource}
+            size="(min-width: 768px) 72px, 64px"
+          />
+        ) : tour.image ? (
           <img
             alt={tour.image.alt || tour.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -155,8 +167,21 @@ const MosaicImage: React.FC<{
   card: WingsGoCatalogCard
   locale: 'en' | 'vi'
   priority?: boolean
-}> = ({ card, locale, priority = false }) =>
-  card.image ? (
+  size: string
+}> = ({ card, locale, priority = false, size }) =>
+  card.image?.resource ? (
+    <ImageMedia
+      alt={card.image.alt || card.title}
+      fill
+      imgClassName="object-cover"
+      loading="lazy"
+      pictureClassName="h-full w-full"
+      placeholder="empty"
+      priority={priority}
+      resource={card.image.resource}
+      size={size}
+    />
+  ) : card.image ? (
     <img
       alt={card.image.alt || card.title}
       fetchPriority={priority ? 'high' : undefined}
@@ -209,7 +234,14 @@ export const WingsGoHeroFeatureTile: React.FC<{
       >
         {hasHot && hotBadge?.label ? <span className="sr-only">{hotBadge.label}</span> : null}
         <div className="wingsgo-hero-mosaic__media">
-          <MosaicImage card={card} locale={copyLocale} priority />
+          <MosaicImage
+            card={card}
+            locale={copyLocale}
+            priority
+            size={className?.includes('wingsgo-hero-mosaic__tile--single')
+              ? '(min-width: 1024px) 58vw, calc(100vw - 2rem)'
+              : '(max-width: 640px) calc(100vw - 2rem), (max-width: 1023px) 59vw, 35vw'}
+          />
         </div>
         <MosaicBadges card={card} withStickers />
         <div className="absolute inset-x-3 bottom-3 z-10 grid gap-2.5 rounded-[20px] bg-card p-4 text-left text-foreground shadow-[0_24px_60px_color-mix(in_oklch,var(--site-brand)_16%,transparent)] transition-colors group-hover:bg-muted sm:inset-x-auto sm:bottom-[18px] sm:left-[18px] sm:max-w-[min(62%,340px)] sm:p-[18px]">
@@ -273,7 +305,11 @@ export const WingsGoHeroSideTile: React.FC<{
       >
         {hasHot && hotBadge?.label ? <span className="sr-only">{hotBadge.label}</span> : null}
         <div className="wingsgo-hero-mosaic__media">
-          <MosaicImage card={card} locale={copyLocale} />
+          <MosaicImage
+            card={card}
+            locale={copyLocale}
+            size="(max-width: 640px) 50vw, (max-width: 1023px) 41vw, 24vw"
+          />
         </div>
         <MosaicBadges card={card} />
         <span className="absolute bottom-2.5 left-2.5 z-10 w-fit max-w-[calc(100%-20px)] rounded-xl bg-card/90 px-3 py-2 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md sm:bottom-3.5 sm:left-3.5 sm:max-w-[calc(100%-28px)]">
@@ -321,6 +357,11 @@ export const WingsGoCommerceHero: React.FC<WingsGoCommerceHeroProps> = ({
       aria-labelledby="wingsgo-commerce-hero-title"
       className="site-hero site-hero--commerce relative pb-12 pt-4 md:pb-16 md:pt-7"
     >
+      <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-latin.woff2" />
+      <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-italic-latin.woff2" />
+      {copyLocale === 'vi' && (
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/wingsgo/playfair-display-italic-vietnamese.woff2" />
+      )}
       <div
         className={cn(
           'container grid items-center gap-9 lg:gap-14',
@@ -349,7 +390,7 @@ export const WingsGoCommerceHero: React.FC<WingsGoCommerceHeroProps> = ({
           />
 
           {openMarkets.length > 0 ? (
-            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-muted-foreground">
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-muted-foreground min-[1366px]:flex-nowrap">
               <span>
                 <b className="block text-[15px] font-semibold text-foreground">
                   {copy.heroProofMarkets(openMarkets.length)}

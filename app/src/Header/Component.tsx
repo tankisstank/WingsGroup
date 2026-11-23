@@ -7,6 +7,7 @@ import { getPublicRoutePathname } from '@/utilities/sitePaths'
 import { defaultThemeKey } from '@/utilities/themeTokens'
 import { isWingsGroupBrandSite } from '@/wingsgroup/brand'
 import React from 'react'
+import { queryPublishedPageLocalesByExactPath } from '@/utilities/pageLocaleInventory'
 import {
   isWingsGroupV3ExactPublicInventoryEnabled,
   isWingsGroupV3SurfacePath,
@@ -41,6 +42,9 @@ export async function Header() {
       }
     : resolveHeaderPrimaryAction(site.code, locale)
   const hotlines = resolveSiteHotlines(settings, site.code)
+  const tourPageLocales = site.code === 'wings-go' && /^\/tour\/[^/]+$/u.test(publicRoute)
+    ? { path: publicRoute, locales: await queryPublishedPageLocalesByExactPath({ requestedPath: publicRoute }) }
+    : undefined
 
   return (
     <HeaderClient
@@ -64,6 +68,7 @@ export async function Header() {
       siteName={siteName}
       siteCode={site.code}
       supportedLocales={site.supportedLocales}
+      tourPageLocales={tourPageLocales}
       tagline={usesWingsGroupBrandFallback ? null : settings?.tagline}
       themeKey={themeKey}
       wingsGroupV3Home={isWingsGroupHome}

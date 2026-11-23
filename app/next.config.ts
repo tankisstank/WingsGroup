@@ -133,4 +133,23 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const payloadConfig = withPayload(nextConfig, { devBundleServerPackages: false })
+
+export default {
+  ...payloadConfig,
+  async headers() {
+    const headers = await payloadConfig.headers!()
+
+    // Only CMS SSR needs the color-scheme hint before rendering the first response.
+    return [
+      ...headers.map((rule) => ({
+        ...rule,
+        headers: rule.headers.filter((header) => header.key.toLowerCase() !== 'critical-ch'),
+      })),
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'Critical-CH', value: 'Sec-CH-Prefers-Color-Scheme' }],
+      },
+    ]
+  },
+} satisfies NextConfig

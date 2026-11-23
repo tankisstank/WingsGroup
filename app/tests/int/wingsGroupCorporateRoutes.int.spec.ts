@@ -134,13 +134,18 @@ describe('WingsGroup corporate route integration', () => {
         contentApproval: { en: WINGSGROUP_CONTENT_VALIDATION_MARKER, vi: null },
       },
     }
-    for (const locale of ['vi', 'en']) {
+    for (const { role, locale } of [
+      { role: 'guest', locale: 'vi' },
+      { role: 'guest', locale: 'en' },
+      { role: 'editor', locale: 'en' },
+      { role: 'site-manager', locale: 'en' },
+    ]) {
       await expect(
         validateWingsGroupV3Governance({
           data: { _status: 'published' },
           originalDoc: draft,
           req: {
-            ...request('site-manager', trustedSettings({ englishPublicationState: 'approved' })),
+            ...request(role, trustedSettings({ englishPublicationState: 'approved' })),
             locale,
           },
         } as never),
@@ -177,6 +182,28 @@ describe('WingsGroup corporate route integration', () => {
       status: 400,
       isPublic: true,
       message: expect.stringMatching(/cấu hình xuất bản tiếng Việt hoặc phê duyệt chính sách/),
+    })
+  })
+
+  it.each(['editor', 'site-manager'])('allows %s to approve ordinary VI content under US-090', async (role) => {
+    const draft = routeData({
+      _status: 'draft',
+      wingsGroupRoute: {
+        archetype: 'corporate',
+        contentApproval: { en: null, vi: null },
+        managedBy: 'wingsgroup-v3',
+        publication: { en: 'hidden', vi: 'approved' },
+      },
+    })
+    const result = await validateWingsGroupV3Governance({
+      data: { _status: 'published' },
+      originalDoc: draft,
+      req: { ...request(role), locale: 'vi' },
+    } as never)
+    expect(result._status).toBe('published')
+    expect(result.wingsGroupRoute.contentApproval).toEqual({
+      en: null,
+      vi: WINGSGROUP_CONTENT_VALIDATION_MARKER,
     })
   })
 

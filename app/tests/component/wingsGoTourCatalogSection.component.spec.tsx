@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import React from 'react'
 
 const mocks = vi.hoisted(() => ({
@@ -24,8 +24,12 @@ describe('WingsGoTourCatalogSection SSR', () => {
   }
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
     mocks.getPayload.mockReset()
   })
+
+  afterEach(() => vi.useRealTimers())
 
   const setupInventory = () => {
     // 14 products: 6 featured (1-6) and 8 remaining (7-14), so `all` has >6 cards

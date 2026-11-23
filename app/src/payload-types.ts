@@ -512,8 +512,20 @@ export interface SiteSetting {
         }[]
       | null;
   };
-  updatedAt: string;
   createdAt: string;
+  /**
+   * Chính sách hiển thị lịch khởi hành trang chủ WingsGo (quy tắc tuyến, ngưỡng ngày làm việc và lịch nghỉ lễ). Chỉ áp dụng cho site WingsGo.
+   */
+  homepageDeparturePolicy?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2477,7 +2489,7 @@ export interface TourCuration {
    */
   isDefault?: boolean | null;
   /**
-   * Kéo thả để sắp xếp vị trí hiển thị. 3 vị trí đầu tiên sẽ xuất hiện trên Hero panel.
+   * Kéo thả để sắp xếp: Hero chính #1, ô phụ #2–#3, thẻ rộng Tour nổi bật #4–#6. Mô phỏng dùng dữ liệu cùng site và ngôn ngữ CMS; kiểm tra cảnh báo lịch khởi hành và giá đã xác minh.
    */
   featuredTours?: (number | TourProduct)[] | null;
   /**
@@ -2674,6 +2686,7 @@ export interface Redirect {
 export interface FormSubmission {
   id: number;
   site?: (number | null) | Site;
+  idempotencyKey?: string | null;
   /**
    * Metadata riêng do server ghi sau khi xác thực tenant và consent; không chỉnh sửa thủ công.
    */
@@ -3311,8 +3324,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  updatedAt?: T;
   createdAt?: T;
+  homepageDeparturePolicy?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5002,6 +5016,7 @@ export interface FormsSelect<T extends boolean = true> {
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
   site?: T;
+  idempotencyKey?: T;
   wingsGroupLead?:
     | T
     | {

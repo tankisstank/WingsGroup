@@ -50,6 +50,9 @@ import * as migration_20261015_090000_wingsgo_tour_curations from './20261015_09
 import * as migration_20261015_120000_tour_itinerary_content_richtext from './20261015_120000_tour_itinerary_content_richtext'
 import * as migration_20261019_100000_site_settings_hotlines from './20261019_100000_site_settings_hotlines'
 import * as migration_20261021_120000_tour_editorial_badges from './20261021_120000_tour_editorial_badges'
+import * as migration_20261104_120000_homepage_departure_policy from './20261104_120000_homepage_departure_policy'
+
+import * as migration_20261119_130000_lead_idempotency from './20261119_130000_lead_idempotency'
 
 export const migrations = [
   {
@@ -311,5 +314,15 @@ export const migrations = [
     up: migration_20261021_120000_tour_editorial_badges.up,
     down: migration_20261021_120000_tour_editorial_badges.down,
     name: '20261021_120000_tour_editorial_badges',
+  },
+  {
+    up: migration_20261104_120000_homepage_departure_policy.up,
+    down: migration_20261104_120000_homepage_departure_policy.down,
+    name: '20261104_120000_homepage_departure_policy',
+  },
+  {
+    up: migration_20261119_130000_lead_idempotency.up,
+    down: migration_20261119_130000_lead_idempotency.down,
+    name: '20261119_130000_lead_idempotency',
   },
 ]

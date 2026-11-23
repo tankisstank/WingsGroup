@@ -453,19 +453,20 @@ export const getResolvedTourDetailBySlug = async ({
     return null
   }
 
-  const departures = await getTourDeparturesForProduct({
-    draft,
-    fallbackLocale,
-    locale,
-    tourProductId: tour.id,
-  })
-
-  const variants = await getDepartureVariantsForProduct({
-    draft,
-    fallbackLocale,
-    locale,
-    tourProductId: tour.id,
-  })
+  const [departures, variants] = await Promise.all([
+    getTourDeparturesForProduct({
+      draft,
+      fallbackLocale,
+      locale,
+      tourProductId: tour.id,
+    }),
+    getDepartureVariantsForProduct({
+      draft,
+      fallbackLocale,
+      locale,
+      tourProductId: tour.id,
+    }),
+  ])
 
   const featuredVariant =
     variants.find((variant) => variant.status === 'active' && variant.displayPriority === 0) ||
@@ -490,6 +491,22 @@ export const getResolvedTourDetailBySlug = async ({
         fallbackLocale,
         limit: 100,
         locale,
+        // Rank the same candidates without populating unused tour/page content.
+        select: {
+          _status: true,
+          destinationTags: true,
+          durationDays: true,
+          durationNights: true,
+          editorialBadges: true,
+          heroMedia: true,
+          id: true,
+          market: true,
+          marketCard: true,
+          slug: true,
+          summary: true,
+          title: true,
+          travelStyles: true,
+        },
         where: {
           and: [{ id: { not_equals: tour.id } }, { wrapperPage: { exists: true } }],
         },
@@ -779,3 +796,5 @@ export const isConsultativeTourSite = async () => {
 
   return isConsultativeTourSiteCode(site?.code)
 }
+
+export { getHomepageDepartureCandidates } from './homepageDepartureQueries'

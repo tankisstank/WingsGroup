@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCreateAccess, contentDeleteAccess } from '@/access/roles'
-import { enforceSiteAccess, siteScopedAccess, siteScopedOrAnyone } from '@/access/siteScope'
+import { contentCreateAccess } from '@/access/roles'
+import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScopedOrAnyone } from '@/access/siteScope'
 import { sameSiteFilterOptions, siteField } from '@/fields/site'
 import { adminGroups, adminLabel } from '@/utilities/adminLabels'
 
@@ -17,7 +17,21 @@ export const TourCurations: CollectionConfig = {
   slug: 'tour-curations',
   access: {
     create: contentCreateAccess,
-    delete: contentDeleteAccess,
+    delete: async (args) => {
+      const access = await siteManagerScopedAccess()(args)
+      if (access === false || access === true || args.id == null) return access
+      // Payload runs beforeDelete before applying a Where result to a delete-by-ID.
+      const permitted = await args.req.payload.find({
+        collection: 'tour-curations',
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+        req: args.req,
+        select: { site: true },
+        where: { and: [{ id: { equals: args.id } }, access] },
+      })
+      return permitted.docs.length > 0 ? access : false
+    },
     read: siteScopedOrAnyone(),
     update: siteScopedAccess(),
   },
@@ -69,7 +83,7 @@ export const TourCurations: CollectionConfig = {
           Field: '@/components/WingsGoTourCuration/FeaturedToursCurationField',
         },
         description:
-          'Kéo thả để sắp xếp vị trí hiển thị. 3 vị trí đầu tiên sẽ xuất hiện trên Hero panel.',
+          'Kéo thả để sắp xếp: Hero chính #1, ô phụ #2–#3, thẻ rộng Tour nổi bật #4–#6. Mô phỏng dùng dữ liệu cùng site và ngôn ngữ CMS; kiểm tra cảnh báo lịch khởi hành và giá đã xác minh.',
       },
     },
     {

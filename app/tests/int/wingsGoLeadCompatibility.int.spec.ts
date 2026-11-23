@@ -14,13 +14,12 @@ vi.mock('@/utilities/siteContext', async (importOriginal) => {
   }
 })
 
-vi.mock('@/lead-capture/redis', () => ({
+vi.mock('@/lead-capture/redis', async (importOriginal) => ({
+  ...await importOriginal<Record<string, unknown>>(),
   createLeadRedisStore: () => ({
     checkIPRateLimit: async () => ({ allowed: true, requiresChallenge: false }),
     checkValidatedRateLimits: async () => ({ allowed: true, formCount: 1, ipCount: 1 }),
-    completeIdempotency: async () => {},
-    releaseIdempotency: async () => {},
-    reserveIdempotency: async () => true,
+    preserveLegacyIdempotency: async () => false,
   }),
   getClientIP: () => '198.51.100.10',
 }))
@@ -132,6 +131,8 @@ describe('US-093 Phase 1B - WingsGo Lead Compatibility & Vietnam Date Persistenc
       context: { disableRevalidate: true, seed: true },
       data: {
         departureDate: '2027-05-20T00:00:00.000Z',
+        verifiedAt: new Date(Date.now() - 60_000).toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
         site: wingsGoSite.id,
         tourProduct: publishedTour.id,
         availabilityStatus: 'open',
@@ -148,6 +149,8 @@ describe('US-093 Phase 1B - WingsGo Lead Compatibility & Vietnam Date Persistenc
       context: { disableRevalidate: true, seed: true },
       data: {
         departureDate: '2027-05-19T17:00:00.000Z',
+        verifiedAt: new Date(Date.now() - 60_000).toISOString(),
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
         site: wingsGoSite.id,
         tourProduct: publishedTour.id,
         availabilityStatus: 'open',

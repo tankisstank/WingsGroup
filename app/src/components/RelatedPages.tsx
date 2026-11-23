@@ -7,6 +7,7 @@ import { getPageCanonicalPath } from '@/utilities/siteURLs'
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
 import { getRuntimeLocaleCopy, publicChromeCopy } from '@/i18n/publicCopy'
 import { ArrowRightIcon, CompassIcon } from 'lucide-react'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 
 type RelatedPage = Pick<Page, 'slug' | 'title'> & {
   meta?: {
@@ -35,9 +36,11 @@ const compactDescription = (value?: null | string) => {
 export const RelatedPages = ({
   locale = 'vi',
   pages,
+  siteCode = '',
 }: {
   locale?: SupportedLocaleCode
   pages?: Array<number | RelatedPage> | null
+  siteCode?: string
 }) => {
   const relatedPages = pages?.filter((page): page is RelatedPage => typeof page === 'object') || []
   const copy = getRuntimeLocaleCopy(publicChromeCopy, locale)
@@ -67,7 +70,7 @@ export const RelatedPages = ({
             <li className="site-related-pages__item" key={page.pathname || page.slug}>
               <SiteLink
                 className="site-related-pages__link block h-full no-underline"
-                href={getPageCanonicalPath(page)}
+                href={getWingsGoPublicPath(siteCode, getPageCanonicalPath(page))}
               >
                 <span className="inline-flex items-center gap-2 font-semibold">
                   {page.title}

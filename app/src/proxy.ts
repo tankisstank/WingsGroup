@@ -14,6 +14,10 @@ import {
 } from '@/utilities/siteDomains'
 import { hasWingsGroupLocalPreviewGrant } from '@/wingsgroup/localPreview'
 import { isAuthorizedPreviewFrameRequest } from '@/utilities/previewHandoff'
+import { hasEncodedTourPath, isValidPublicTourHost, publicTourPathIdentity, publicPagePathIdentity, isRawSingleSlugTourPath } from '@/tours/publicTourRoutePath'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
+import { lookupPublicTourRoute, PUBLIC_TOUR_NO_STORE } from '@/tours/publicTourRouteTransport'
+import { classifyPublicTourFailure } from '@/tours/publicTourFailure'
 
 const stripLeadingSegments = (pathname: string, count: number) => {
   const segments = pathname.split('/').filter(Boolean)
@@ -29,7 +33,7 @@ const adminLocaleCookie = 'payload-lng'
 export const PUBLIC_PAGE_CACHE_CONTROL =
   'private, max-age=0, must-revalidate'
 const SENSITIVE_PUBLIC_PATH_PREFIXES = ['/admin', '/api', '/media', '/next'] as const
-// The edge cannot query Payload safely on every request. Keep this small
+// Proxy keeps Payload configuration out of its request graph. Keep this small
 // public-routing contract aligned with the seeded production domains; tenant
 // content and metadata still use the Site record as the source of truth.
 const defaultLocaleByPublicHost: Record<string, string> = {
@@ -40,13 +44,18 @@ const defaultLocaleByPublicHost: Record<string, string> = {
   'wingsplus.vn': 'vi',
   'wingside.vn': 'en',
 }
-const wingsGoPublicHosts = new Set(['wingsgo.vn', 'www.wingsgo.vn'])
 
 const isLocalDevelopmentHost = (host: null | string) =>
   Boolean(host && (localBootstrapHosts.has(host) || host.endsWith('.local')))
 
 const isLocalListenerHost = (host: null | string) =>
   Boolean(host && (localListenerHosts.has(host) || host.endsWith('.local')))
+
+const isWingsGoPublicRequest = (request: NextRequest, pathname: string): boolean => {
+  const host = normalizeHost(request.headers.get('host') || request.nextUrl.hostname)
+  const alias = getSiteAliasFromPathname(pathname)
+  return alias === 'wingsgo' || (!alias && (host === 'wingsgo.vn' || host === 'www.wingsgo.vn'))
+}
 
 /**
  * Dynamic route rendering is required for tenant and preview resolution, which
@@ -76,43 +85,6 @@ const applyPublicPageCachePolicy = (request: NextRequest, response: NextResponse
   return response
 }
 
-const resolvePermanentTourRedirect = async (request: NextRequest, effectiveHost: string | null): Promise<NextResponse | null> => {
-  const pathname = request.nextUrl.pathname
-  if (!wingsGoPublicHosts.has(effectiveHost || '') || !pathname.startsWith('/tour/') || pathname === '/tour/') return null
-
-  const endpoint = new URL('/api/redirects', request.url)
-  if (request.headers.get('x-forwarded-proto')) {
-    endpoint.protocol = 'http:'
-    endpoint.hostname = '127.0.0.1'
-    endpoint.port = '3000'
-  }
-  endpoint.searchParams.set('where[from][equals]', pathname)
-  endpoint.searchParams.set('depth', '0')
-  endpoint.searchParams.set('limit', '1')
-
-  try {
-    const response = await fetch(endpoint, {
-      cache: 'no-store',
-      headers: { accept: 'application/json' },
-    })
-    if (!response.ok) return null
-
-    const body = (await response.json()) as {
-      docs?: Array<{ to?: { url?: string | null }; type?: string | null }>
-    }
-    const redirect = body.docs?.[0]
-    if (redirect?.type !== '301' || !redirect.to?.url) return null
-
-    const destination = new URL(redirect.to.url, request.url)
-    if (!['http:', 'https:'].includes(destination.protocol) || destination.href === request.url) return null
-
-    return NextResponse.redirect(destination, 301)
-  } catch {
-    // A lookup failure must leave the normal CMS route available.
-    return null
-  }
-}
-
 const isServerOwnedLocalDraftPreview = async (
   request: NextRequest,
   effectiveHost: null | string,
@@ -128,11 +100,12 @@ const isServerOwnedLocalDraftPreview = async (
     siteCode,
   }))
 
-const notFoundResponse = () =>
-  new NextResponse('Not Found', {
+const notFoundResponse = (method = 'GET') =>
+  new NextResponse(method === 'HEAD' ? null : 'Not Found', {
     headers: {
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'private, no-store',
       'Content-Type': 'text/plain; charset=utf-8',
+      'X-Request-ID': crypto.randomUUID(),
     },
     status: 404,
   })
@@ -239,7 +212,7 @@ const getMediaFilename = (pathname: string): string | null => {
 
 const rewriteMediaRequest = (request: NextRequest, requestHeaders: Headers): NextResponse => {
   const filename = getMediaFilename(request.nextUrl.pathname)
-  if (!filename) return notFoundResponse()
+  if (!filename) return notFoundResponse(request.method)
 
   const url = request.nextUrl.clone()
   url.pathname = `/api/public-media/${filename}`
@@ -254,6 +227,26 @@ const rewriteMediaRequest = (request: NextRequest, requestHeaders: Headers): Nex
 }
 
 export async function proxy(request: NextRequest) {
+  if (hasEncodedTourPath(request.nextUrl.pathname)) return notFoundResponse(request.method)
+  if (['GET', 'HEAD'].includes(request.method) && isRawSingleSlugTourPath(request.nextUrl.pathname) && !publicTourPathIdentity(request.nextUrl.pathname)) {
+    return notFoundResponse(request.method)
+  }
+  if (request.nextUrl.pathname.includes('%')) {
+    let decoded = request.nextUrl.pathname
+    for (let pass = 0; pass < 2; pass += 1) {
+      try {
+        decoded = decodeURIComponent(decoded)
+      } catch {
+        return notFoundResponse(request.method)
+      }
+      const decodedIdentity = publicPagePathIdentity(decoded)
+      if (
+        isWingsGoPublicRequest(request, decoded) &&
+        decodedIdentity?.locale === 'en' &&
+        getWingsGoVietnameseFallbackPath(decodedIdentity.path)
+      ) return notFoundResponse(request.method)
+    }
+  }
   // Payload resolves its native Admin translation during the request from
   // `payload-lng`. A client-side cookie write happens too late for the login
   // shell, so bootstrap it with one same-URL redirect before Payload renders.
@@ -274,13 +267,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const effectiveHost = resolveEffectiveHost(request)
-  const forwardedHost = normalizeHost(request.headers.get('x-forwarded-host'))
-  const redirectHost = wingsGoPublicHosts.has(effectiveHost || '')
-    ? effectiveHost
-    : forwardedHost
-  const permanentTourRedirect = await resolvePermanentTourRedirect(request, redirectHost)
-  if (permanentTourRedirect) return permanentTourRedirect
-
+  if (
+    publicTourPathIdentity(request.nextUrl.pathname) &&
+    !isValidPublicTourHost(request.headers.get('host') || request.nextUrl.host)
+  ) return notFoundResponse(request.method)
   const preservedRewriteContext = await getPreservedRewriteContext(request)
 
   if (preservedRewriteContext) {
@@ -309,18 +299,30 @@ export async function proxy(request: NextRequest) {
   // Site aliases are a local multisite development contract. They must not
   // become alternate public production URLs (or tenant-selection inputs).
   if (siteAlias && !isLocalDevelopmentHost(effectiveHost)) {
-    return notFoundResponse()
+    return notFoundResponse(request.method)
   }
 
   // CMS-enabled locales may exist in Payload, but only public-enabled locales
   // are routable/indexable on the public surface. Fail closed before the
   // locale is stripped and accidentally served as the default homepage.
   if (locale && !isPublicLocale(locale)) {
-    return notFoundResponse()
+    return notFoundResponse(request.method)
   }
 
   const canonicalHost = effectiveHost?.replace(/^www\./u, '') || null
   const defaultLocale = canonicalHost ? defaultLocaleByPublicHost[canonicalHost] : null
+  const prefixLength = (siteAlias ? 1 : 0) + (locale ? 1 : 0)
+  const publicPath = `/${request.nextUrl.pathname.split('/').slice(prefixLength + 1).join('/')}`
+  if (
+    (siteAlias === 'wingsgo' || (!siteAlias && canonicalHost === 'wingsgo.vn')) &&
+    publicPath === '/tour' &&
+    ['GET', 'HEAD'].includes(request.method)
+  ) {
+    const url = request.nextUrl.clone()
+    const localePrefix = locale && (siteAlias || locale !== defaultLocale) ? `/${locale}` : ''
+    url.pathname = `${siteAlias ? '/wingsgo' : ''}${localePrefix}` || '/'
+    return NextResponse.redirect(url, 308)
+  }
 
   if (!siteAlias && locale && locale === defaultLocale) {
     const url = request.nextUrl.clone()
@@ -358,6 +360,48 @@ export async function proxy(request: NextRequest) {
     siteCode,
     sitePrefix,
   })
+  const pageIdentity = publicPagePathIdentity(request.nextUrl.pathname)
+  const wingsGoRequest = siteCode === 'wings-go' || (!siteAlias && canonicalHost === 'wingsgo.vn')
+  const englishFallback = wingsGoRequest && pageIdentity?.locale === 'en' && getWingsGoVietnameseFallbackPath(pageIdentity.path)
+  const tourPath = publicTourPathIdentity(request.nextUrl.pathname) || (englishFallback ? pageIdentity : null)
+  if (tourPath && ['GET', 'HEAD'].includes(request.method)) {
+    const terminal = (status: number, location?: string) => {
+      const response = new NextResponse(
+        request.method === 'HEAD' || status < 400 ? null : status === 404 ? 'Not Found' : 'Service Unavailable',
+        { status },
+      )
+      response.headers.set('Cache-Control', PUBLIC_TOUR_NO_STORE)
+      response.headers.set('X-Request-ID', requestID)
+      if (location) response.headers.set('Location', location)
+      return response
+    }
+    try {
+      const decision = await lookupPublicTourRoute(requestHeaders)
+      if (decision.action === 'notFound') return terminal(404)
+      if (decision.action === 'redirect' || decision.action === 'temporaryRedirect') {
+        const target = englishFallback || decision.target
+        if (target === tourPath.path && !('locale' in decision && decision.locale === 'vi')) throw new Error('Self tour redirect')
+        const query = new URLSearchParams(request.nextUrl.search)
+        for (const key of [...query.keys()]) {
+          if (key === '_rsc' || key.startsWith('__next') || key.startsWith('__flight')) query.delete(key)
+        }
+        const suffix = query.size ? `?${query}` : ''
+        const destinationPrefix = decision.action === 'temporaryRedirect' && decision.locale === 'vi'
+          ? tourPath.alias ? `/${tourPath.alias}/vi` : ''
+          : tourPath.prefix
+        const destination = request.nextUrl.clone()
+        destination.pathname = `${destinationPrefix}${target === '/' && destinationPrefix ? '' : target}`
+        destination.search = suffix
+        return terminal(decision.action === 'redirect' ? 301 : 307, destination.toString())
+      }
+    } catch (error) {
+      console.error('Public tour route unavailable', {
+        requestID,
+        reason: classifyPublicTourFailure(error),
+      })
+      return terminal(503)
+    }
+  }
   const previewFrame = await isAuthorizedPreviewFrameRequest({
     headers: request.headers,
     host: effectiveHost,
@@ -366,6 +410,8 @@ export async function proxy(request: NextRequest) {
   const withRequestID = (response: NextResponse) => {
     response.headers.set('X-Request-ID', requestID)
     if (previewFrame) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      response.headers.set('Cache-Control', 'private, no-store')
       response.headers.delete('X-Frame-Options')
       response.headers.set('Content-Security-Policy', "frame-ancestors 'self' https://wingsgroup.vn")
       const reportOnlyCSP = response.headers.get('Content-Security-Policy-Report-Only')
@@ -424,6 +470,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/api/lead-submissions',
+    '/api/wingsgo-contact-form',
     '/api/public-media/:path*',
     // The catalog endpoint resolves the tenant through the proxy-signed host
     // context just like server-rendered public pages. Keep this explicit: the

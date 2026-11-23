@@ -4,6 +4,7 @@ import type { Page, Post } from '@/payload-types'
 import { getCachedDocument } from '@/utilities/getDocument'
 import { getCachedRedirects } from '@/utilities/getRedirects'
 import { notFound, redirect } from 'next/navigation'
+import { isRawSingleSlugTourPath } from '@/tours/publicTourRoutePath'
 
 interface Props {
   disableNotFound?: boolean
@@ -12,6 +13,11 @@ interface Props {
 
 /* This component helps us with SSR based dynamic redirects */
 export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
+  // Proxy owns tour redirects, including rejected global records and previews.
+  if (isRawSingleSlugTourPath(url)) {
+    if (disableNotFound) return null
+    notFound()
+  }
   const redirects = await getCachedRedirects()()
 
   const redirectItem = redirects.find((redirect) => redirect.from === url)

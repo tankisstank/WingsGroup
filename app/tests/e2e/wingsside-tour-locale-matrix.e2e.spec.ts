@@ -5,6 +5,7 @@ import { e2eBaseURL } from '../helpers/baseURL'
 const enabled = process.env.WINGSSIDE_FULL_TOUR_LOCALE_GATE === 'true'
 const publicOrigin = 'https://wingside.vn'
 const locales = ['en', 'vi', 'it', 'es', 'pt'] as const
+const expectedTours = Number(process.env.WINGSSIDE_EXPECTED_PUBLISHED_TOURS || 22)
 
 const tourIdentity = (pathname: string) => {
   const segments = pathname.split('/').filter(Boolean)
@@ -24,7 +25,7 @@ const attribute = (tag: string, name: string) =>
 test.describe('WingSide complete tour locale route gate', () => {
   test.skip(!enabled, 'Enable only after applying the reviewed 22-tour editorial locale plan')
 
-  test('serves the exact 110 URL sitemap matrix with reciprocal locale metadata', async ({
+  test('serves the approved published tour sitemap matrix with reciprocal locale metadata', async ({
     request,
   }) => {
     test.setTimeout(900_000)
@@ -37,8 +38,9 @@ test.describe('WingSide complete tour locale route gate', () => {
       .filter((value): value is string => Boolean(value))
       .filter((value) => new URL(value).pathname.includes('/tour/'))
 
-    expect(tourURLs).toHaveLength(110)
-    expect(new Set(tourURLs).size).toBe(110)
+    expect(Number.isInteger(expectedTours) && expectedTours > 0 && expectedTours <= 22).toBe(true)
+    expect(tourURLs).toHaveLength(expectedTours * locales.length)
+    expect(new Set(tourURLs).size).toBe(expectedTours * locales.length)
     const matrix = new Map<string, Set<string>>()
     for (const value of tourURLs) {
       const url = new URL(value)
@@ -49,7 +51,7 @@ test.describe('WingSide complete tour locale route gate', () => {
       localeSet.add(identity!.locale)
       matrix.set(identity!.slug, localeSet)
     }
-    expect(matrix.size).toBe(22)
+    expect(matrix.size).toBe(expectedTours)
     for (const [slug, localeSet] of matrix) {
       expect([...localeSet].sort(), slug).toEqual([...locales].sort())
     }

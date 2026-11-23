@@ -359,7 +359,7 @@ describe('US-093 Phase 1A - Real Payload Integration Test', () => {
     expect(rowOtherSite).toBeUndefined()
   }, 60_000)
 
-  it('implements D11: untranslated tour in EN shows VI content but retains EN strict badges', async () => {
+  it('omits untranslated tours from the public English schedule (US086)', async () => {
     // Create product in VI only with Vietnamese title and Vietnamese editorial badge
     const d11Tour = await createTourProduct(
       {
@@ -401,11 +401,8 @@ describe('US-093 Phase 1A - Real Payload Integration Test', () => {
 
     expect(snapshotEn).not.toBeNull()
     const tour = snapshotEn?.tours[String(d11Tour.id)]
-    expect(tour).toBeDefined()
-    // Content falls back to VI title
-    expect(tour?.title).toBe(`Hành Trình Bắc Kinh ${suffix}`)
-    // Badges strictly take EN read and NEVER leak VI label ("Chuyên gia hướng dẫn")
-    expect(tour?.badges).toEqual([])
+    expect(tour).toBeUndefined()
+    expect(snapshotEn?.rows.some((row) => row.tourId === String(d11Tour.id))).toBe(false)
   }, 60_000)
 
   it('keeps VI airline and departure city on EN rows but never VI marketing copy', async () => {
@@ -418,6 +415,35 @@ describe('US-093 Phase 1A - Real Payload Integration Test', () => {
       },
       'vi',
     )
+
+    const englishWrapper = await payload.create({
+      collection: 'pages',
+      context: { disableRevalidate: true, seed: true },
+      locale: 'en',
+      data: {
+        site: wingsGoSite.id,
+        slug: `tour-en-facts-${suffix}`,
+        pathname: `/tour/tour-en-facts-${suffix}`,
+        title: `Seoul journey ${suffix}`,
+        hero: { type: 'none' },
+        layout: [{ blockType: 'content', columns: [] }],
+        _status: 'published',
+      },
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'tour-products',
+      id: factsTour.id,
+      context: { disableRevalidate: true, seed: true },
+      locale: 'en',
+      data: {
+        title: `Seoul journey ${suffix}`,
+        summary: 'Synthetic English itinerary for the schedule regression test.',
+        itineraryDays: [{ dayNumber: 1, title: 'Departure', summary: 'Meet at the airport.' }],
+        wrapperPage: englishWrapper.id,
+      },
+      overrideAccess: true,
+    })
 
     const departure = await payload.create({
       collection: 'tour-departures',

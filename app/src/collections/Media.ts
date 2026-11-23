@@ -6,6 +6,7 @@ import type {
   CollectionConfig,
   PayloadRequest,
 } from 'payload'
+import { APIError } from 'payload'
 
 import {
   FixedToolbarFeature,
@@ -104,7 +105,7 @@ export const enforceAnonymousGovernedMediaRead: CollectionAfterReadHook = async 
       : typeof doc.site === 'number' || typeof doc.site === 'string'
         ? doc.site
         : undefined
-  if (siteID === undefined) throw new Error('WingsGroup public media requires site scope.')
+  if (siteID === undefined) throw new APIError('WingsGroup public media requires site scope.', 403, null, false)
 
   const site = await req.payload.findByID({
     collection: 'sites',
@@ -118,7 +119,7 @@ export const enforceAnonymousGovernedMediaRead: CollectionAfterReadHook = async 
     site?.code === 'wings-group' ? `https://${site.primaryDomain}` : undefined,
   )
   if (site?.code !== 'wings-group' || result !== true) {
-    throw new Error(result === true ? 'WingsGroup public media site scope is invalid.' : result)
+    throw new APIError(result === true ? 'WingsGroup public media site scope is invalid.' : result, 403, null, false)
   }
   return doc
 }

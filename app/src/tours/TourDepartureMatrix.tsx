@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
-import { getAvailabilityLabel, getTourInquiryPath, formatTourDate, formatTourPrice } from './utils'
+import { canHoldSeat, getAvailabilityLabel, getTourInquiryPath, formatTourDate, formatTourPrice } from './utils'
 import type { DepartureCardViewModel } from './types'
 import { useTourDepartureSelection } from './TourDepartureSelectionContext'
 
@@ -12,7 +12,8 @@ type Props = {
   locale: SupportedLocaleCode
   onSelectDeparture?: (departure: DepartureCardViewModel) => void
   selectedDepartureId?: null | number | string
-  tour: { id?: number | string; slug?: null | string }
+  showMobileHold?: boolean
+  tour: { id?: number | string; slug?: null | string; title?: null | string }
 }
 
 export const monthKey = (date?: null | string) => (date ? String(date).slice(0, 7) : '')
@@ -22,6 +23,7 @@ export const TourDepartureMatrix = ({
   locale,
   onSelectDeparture,
   selectedDepartureId,
+  showMobileHold,
   tour,
 }: Props) => {
   const context = useTourDepartureSelection()
@@ -101,6 +103,17 @@ export const TourDepartureMatrix = ({
     .sort()
   const allTabs = ['all', ...months]
   const isEn = locale === 'en'
+  const actionHref = (departure: DepartureCardViewModel, isSellable: boolean) =>
+    getTourInquiryPath({
+      departureDate: departure.departureDate,
+      departureId: departure.id,
+      guests: context.guestCount,
+      intent: isSellable ? 'hold-seat' : 'inquiry',
+      source: 'tour-detail-departures',
+      tourId: tour.id,
+      tourSlug: tour.slug,
+      tourTitle: tour.title,
+    })
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     let nextIndex = -1
@@ -257,9 +270,8 @@ export const TourDepartureMatrix = ({
                     departure.variantRef && typeof departure.variantRef === 'object'
                       ? departure.variantRef
                       : null
-                  const isSoldOut = departure.availabilityStatus === 'sold-out'
                   const commerceVerified = Boolean(departure.commerceVerified)
-                  const isSellable = commerceVerified && !isSoldOut
+                  const isSellable = canHoldSeat(departure)
                   const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
                   const originalPrice =
                     departure.originalPrice &&
@@ -267,15 +279,6 @@ export const TourDepartureMatrix = ({
                     departure.originalPrice > departure.priceFrom
                       ? formatTourPrice(departure.originalPrice, departure.currency)
                       : null
-                  const href = getTourInquiryPath({
-                    departureDate: departure.departureDate?.slice(0, 10),
-                    departureId: departure.id,
-                    intent: isSellable ? 'hold-seat' : 'inquiry',
-                    source: 'tour-detail-departures',
-                    tourId: tour.id,
-                    tourSlug: tour.slug,
-                  })
-
                 const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)
 
                 return (
@@ -349,9 +352,9 @@ export const TourDepartureMatrix = ({
                       <a
                         className="inline-flex h-9 sm:h-10 items-center justify-center whitespace-nowrap rounded-full bg-[var(--site-brand)] px-3.5 sm:px-4 text-xs sm:text-sm font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
                         data-od-id="tour-departure-cta"
-                        href={href}
+                        href={actionHref(departure, isSellable)}
                       >
-                        {!commerceVerified || isSoldOut
+                        {!isSellable
                           ? isEn
                             ? 'Send request'
                             : 'Gửi yêu cầu'
@@ -370,9 +373,8 @@ export const TourDepartureMatrix = ({
         {/* Mobile Cards View (< 680px) to prevent horizontal scrolling */}
         <div className="grid gap-3 sm:hidden" data-od-id="departureList">
           {visible.map((departure) => {
-            const isSoldOut = departure.availabilityStatus === 'sold-out'
             const commerceVerified = Boolean(departure.commerceVerified)
-            const isSellable = commerceVerified && !isSoldOut
+            const isSellable = canHoldSeat(departure)
             const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
             const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)
             const dateStr = formatTourDate(departure.departureDate, locale) || '—'
@@ -430,6 +432,15 @@ export const TourDepartureMatrix = ({
                         : isEn ? 'View status' : 'Xem tình trạng'}
                   </button>
                 </div>
+                {showMobileHold && isSellable ? (
+                  <a
+                    className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-[var(--site-brand)] px-3.5 text-sm font-semibold text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
+                    data-od-id="tour-departure-mobile-hold"
+                    href={actionHref(departure, true)}
+                  >
+                    {isEn ? 'Hold a seat' : 'Giữ chỗ ngay'}
+                  </a>
+                ) : null}
               </article>
             )
           })}

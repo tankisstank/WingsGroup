@@ -1,5 +1,6 @@
 import { type EditorialBadgeDTO, normalizeEditorialBadges } from './editorialBadges'
 import type { Payload } from 'payload'
+import type { Media } from '@/payload-types'
 
 import {
   type BusinessSeason,
@@ -13,6 +14,7 @@ import { isDepartureVerificationCurrent } from './departureCommerce'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getTourProductPath } from '@/utilities/siteURLs'
 import { getWingsGoCatalogCopy } from './wingsGoCatalogCopy'
+import { isWingsGroupPublishedMedia } from '@/components/WingsGroupV3/model'
 
 export const WINGSGO_CATALOG_BATCH_SIZE = 6
 export const WINGSGO_CATALOG_MAX_FEATURED = 6
@@ -63,7 +65,7 @@ export type WingsGoCatalogCard = {
   editorialBadges?: EditorialBadgeDTO[]
   hasHotEditorialBadge?: boolean
   id: number | string
-  image: { alt: string; url: string } | null
+  image: { alt: string; url: string; resource?: Media } | null
   market: string
   nextDeparture: {
     airline: string | null
@@ -83,7 +85,7 @@ export type WingsGoCatalogCard = {
 
 export type WingsGoCatalogMarketSummary = {
   count: number
-  image: { alt: string; url: string } | null
+  image: { alt: string; url: string; resource?: Media } | null
   lowestPrice:
     | { currency: string; kind: 'verified'; originalPrice?: number | null; value: number }
     | null
@@ -129,16 +131,13 @@ type InventoryProduct = {
   wrapperPage?: Relation
   site?: Relation
 }
-type InventoryMedia = {
-  alt?: null | string
-  site?: Relation
-  url?: null | string
-}
+type InventoryMedia = Partial<Media>
 type InventoryWrapper = {
   _status?: null | string
   id: number | string
   pathname?: null | string
   site?: Relation
+  title?: null | string
 }
 type InventoryDeparture = {
   _status?: null | string
@@ -217,9 +216,58 @@ const relationIDs = (value: unknown) =>
 const mediaDTO = (value: unknown, fallbackAlt: string, productSite: Relation) => {
   if (!value || typeof value !== 'object') return null
   const media = value as InventoryMedia
-  return media.url && sameID(media.site, productSite)
-    ? { alt: media.alt?.trim() || fallbackAlt, url: getMediaUrl(media.url) }
-    : null
+  if (!media.url || !sameID(media.site, productSite)) return null
+  if (media.governance?.managedBy === 'wingsgroup-v3' && !isWingsGroupPublishedMedia(media)) {
+    return null
+  }
+  const image: NonNullable<WingsGoCatalogCard['image']> = {
+    alt: media.alt?.trim() || fallbackAlt,
+    url: getMediaUrl(media.url),
+  }
+  if (typeof media.id !== 'number' || !media.site ||
+    typeof media.createdAt !== 'string' || typeof media.updatedAt !== 'string') return image
+
+  const governance = media.governance
+  // Keep only the real media fields consumed by ImageMedia and its publication validator.
+  image.resource = {
+    id: media.id,
+    site: media.site,
+    createdAt: media.createdAt,
+    updatedAt: media.updatedAt,
+    alt: media.alt,
+    url: media.url,
+    filename: media.filename,
+    width: media.width,
+    height: media.height,
+    sizes: Object.fromEntries(Object.entries<unknown>(media.sizes || {}).flatMap(([name, size]) => {
+      if (!/^wingsgroup-v3-(640|960|1440)-(avif|webp)$/u.test(name) ||
+        !size || typeof size !== 'object' || Array.isArray(size)) return []
+      return [[name, {
+        url: 'url' in size && typeof size.url === 'string' ? size.url : undefined,
+        filename: 'filename' in size && typeof size.filename === 'string' ? size.filename : undefined,
+        width: 'width' in size && typeof size.width === 'number' ? size.width : undefined,
+      }]]
+    })),
+    governance: governance ? {
+      managedBy: governance.managedBy,
+      sourceIdentity: governance.sourceIdentity,
+      sourceAttachmentId: governance.sourceAttachmentId,
+      sourceArchiveSha256: governance.sourceArchiveSha256,
+      sourceFileSha256: governance.sourceFileSha256,
+      provenanceReference: governance.provenanceReference,
+      rightsState: governance.rightsState,
+      rightsEvidence: governance.rightsEvidence,
+      publicationState: governance.publicationState,
+      derivativeState: governance.derivativeState,
+      responsiveDerivatives: governance.responsiveDerivatives?.map((derivative) => ({
+        format: derivative.format,
+        width: derivative.width,
+        url: derivative.url,
+        sha256: derivative.sha256,
+      })),
+    } : undefined,
+  }
+  return image
 }
 
 const firstMedia = (product: InventoryProduct) => {
@@ -268,7 +316,7 @@ export const isEligibleWingsGoCatalogProduct = ({
   )
 }
 
-const buildCard = ({
+export const buildWingsGoCatalogCard = ({
   departures,
   locale,
   now,
@@ -285,7 +333,8 @@ const buildCard = ({
 }): WingsGoCatalogCard | null => {
   if (
     !product.slug ||
-    !product.title ||
+    !product.title?.trim() ||
+    (locale === 'en' && !wrapper?.title?.trim()) ||
     !isEligibleWingsGoCatalogProduct({
       departures,
       now,
@@ -703,13 +752,15 @@ const selectDeterministicMarketImage = ({
   market: string
   now: Date
   siteID: number | string
-}): { alt: string; url: string } | null => {
+}): WingsGoCatalogMarketSummary['image'] => {
   const cardsWithImage = cardsInMarket.filter(
-    (card): card is WingsGoCatalogCard & { image: { alt: string; url: string } } =>
+    (card): card is WingsGoCatalogCard & { image: NonNullable<WingsGoCatalogCard['image']> } =>
       Boolean(card.image),
   )
   if (cardsWithImage.length === 0) return null
-  if (cardsWithImage.length === 1) return cardsWithImage[0].image
+  if (cardsWithImage.length === 1) {
+    return cardsWithImage[0].image
+  }
 
   const nonFeatured = featuredSlot1ID
     ? cardsWithImage.filter((card) => String(card.id) !== String(featuredSlot1ID))
@@ -735,14 +786,71 @@ const queryDocs = async (
 ) =>
   payload.find({
     collection,
-    depth: 2,
+    depth: collection === 'tour-products' ? 1 : 0,
     draft: false,
     ...(locale ? { fallbackLocale: locale === 'en' ? false : 'vi', locale: locale as never } : {}),
     limit: WINGSGO_CATALOG_MAX_INVENTORY,
     overrideAccess: true,
     pagination: false,
+    select: (collection === 'pages'
+      ? { _status: true, pathname: true, site: true, title: true }
+      : collection === 'tour-products'
+        ? {
+            _status: true,
+            durationDays: true,
+            durationNights: true,
+            editorialBadges: true,
+            gallery: true,
+            heroMedia: true,
+            market: true,
+            site: true,
+            slug: true,
+            summary: true,
+            title: true,
+            wrapperPage: true,
+          }
+        : {
+            _status: true,
+            airline: true,
+            availabilityStatus: true,
+            currency: true,
+            departureCity: true,
+            departureDate: true,
+            expiresAt: true,
+            originalCurrency: true,
+            originalPrice: true,
+            priceFrom: true,
+            promoLabel: true,
+            site: true,
+            tourProduct: true,
+            verifiedAt: true,
+          }) as never,
     where: where as never,
   })
+
+/** Resolve an already chosen curation tier against eligible inventory. */
+export const resolveWingsGoFeaturedCards = (
+  cards: WingsGoCatalogCard[],
+  configuredIDs: Array<number | string>,
+): WingsGoCatalogCard[] => {
+  const configuredFeatured: WingsGoCatalogCard[] = []
+  const seen = new Set<string>()
+  for (const id of configuredIDs) {
+    const key = String(id)
+    if (seen.has(key)) continue
+    const card = cards.find((candidate) => String(candidate.id) === key)
+    if (card) {
+      seen.add(key)
+      configuredFeatured.push(card)
+    }
+  }
+  const fallback = selectWingsGoCatalogCards({
+    cards,
+    excludeIDs: configuredFeatured.map((card) => card.id),
+    filters: {},
+  }).cards
+  return [...configuredFeatured, ...fallback].slice(0, WINGSGO_CATALOG_MAX_FEATURED)
+}
 
 export const queryWingsGoTourCatalog = async ({
   cursor,
@@ -817,24 +925,9 @@ export const queryWingsGoTourCatalog = async ({
   }
   const productsResult = await queryDocs(payload, 'tour-products', productsWhere, locale)
   checkInventoryCap('tour-products', productsResult.docs.length)
-  let products = (productsResult.docs as unknown as InventoryProduct[]).filter((item) =>
-    sameID(item.site, site.id),
+  const products = (productsResult.docs as unknown as InventoryProduct[]).filter(
+    (item) => sameID(item.site, site.id) && Boolean(item.title?.trim()),
   )
-  // Untranslated tours would vanish from EN: show their Vietnamese copy instead, but keep
-  // badges from the strict EN read so no Vietnamese badge label leaks (US-084).
-  if (locale === 'en' && products.some((product) => !product.title)) {
-    const viResult = await queryDocs(payload, 'tour-products', productsWhere, 'vi')
-    const viByID = new Map(
-      (viResult.docs as unknown as InventoryProduct[])
-        .filter((item) => sameID(item.site, site.id))
-        .map((item) => [String(item.id), item]),
-    )
-    products = products.map((product) => {
-      if (product.title) return product
-      const viProduct = viByID.get(String(product.id))
-      return viProduct ? { ...viProduct, editorialBadges: product.editorialBadges } : product
-    })
-  }
   const productIDs = products.map((product) => product.id)
   if (productIDs.length === 0) return emptyCatalog
 
@@ -867,7 +960,7 @@ export const queryWingsGoTourCatalog = async ({
 
   const unfilteredCards = products
     .map((product) =>
-      buildCard({
+      buildWingsGoCatalogCard({
         departures: departuresByProduct.get(String(product.id)) || [],
         locale,
         now,
@@ -881,7 +974,7 @@ export const queryWingsGoTourCatalog = async ({
   const windowCards = hasWindow
     ? products
         .map((product) =>
-          buildCard({
+          buildWingsGoCatalogCard({
             departures: departuresByProduct.get(String(product.id)) || [],
             locale,
             now,
@@ -901,23 +994,7 @@ export const queryWingsGoTourCatalog = async ({
     payload,
     siteID: site.id,
   })
-  const configuredFeatured: WingsGoCatalogCard[] = []
-  const configuredSeenIDs = new Set<string>()
-  for (const id of configuredIDs) {
-    const key = String(id)
-    if (configuredSeenIDs.has(key)) continue
-    const card = unfilteredCards.find((candidate) => String(candidate.id) === key)
-    if (card) {
-      configuredSeenIDs.add(key)
-      configuredFeatured.push(card)
-    }
-  }
-  const fallback = selectWingsGoCatalogCards({
-    cards: unfilteredCards,
-    excludeIDs: configuredFeatured.map((card) => card.id),
-    filters: {},
-  }).cards
-  const featured = [...configuredFeatured, ...fallback].slice(0, WINGSGO_CATALOG_MAX_FEATURED)
+  const featured = resolveWingsGoFeaturedCards(unfilteredCards, configuredIDs)
   const featuredIDs = featured.map((card) => card.id)
 
   const currentCtx = buildCatalogCursorContext({

@@ -1,4 +1,7 @@
+import type { WingsGoCatalogCard } from '@/tours/wingsGoCatalog'
+
 export interface CuratedTourCardData {
+  previewCard?: WingsGoCatalogCard | null
   id: number | string
   title: string
   slug: string

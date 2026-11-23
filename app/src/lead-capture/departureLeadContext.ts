@@ -1,6 +1,15 @@
 import type { getPayload } from 'payload'
 import { toBusinessCalendarDay } from '@/tours/businessCalendar'
+import { isDepartureVerificationCurrent } from '@/tours/departureCommerce'
+import { canHoldSeat } from '@/tours/utils'
 import type { parseLeadRequest } from './validation'
+import type { LeadSubmissionContext } from './types'
+
+export class DepartureSoldOutError extends Error {
+  constructor(public readonly context: LeadSubmissionContext & { tourTitle: string }) {
+    super('This departure is sold out.')
+  }
+}
 
 type PayloadClient = Awaited<ReturnType<typeof getPayload>>
 
@@ -15,15 +24,44 @@ export const resolveDepartureLeadContext = async ({
   context,
   payload,
   siteID,
+  reportSoldOut = false,
 }: {
   context: ReturnType<typeof parseLeadRequest>['context']
   payload: PayloadClient
   siteID: number | string
+  reportSoldOut?: boolean
 }) => {
   if (!context) return undefined
-  if (!context.departureId) return context.departureDate ? null : context
-
   try {
+    if (!context.departureId) {
+      if (context.departureDate || context.intent === 'hold-seat') return null
+      if (!context.tourId && !context.tourSlug) return context
+      const tours = await payload.find({
+        collection: 'tour-products',
+        depth: 0,
+        draft: false,
+        limit: 1,
+        overrideAccess: true,
+        where: {
+          and: [
+            { site: { equals: siteID } },
+            { _status: { equals: 'published' } },
+            ...(context.tourId ? [{ id: { equals: context.tourId } }] : []),
+            ...(context.tourSlug ? [{ slug: { equals: context.tourSlug } }] : []),
+          ],
+        },
+      })
+      const tour = tours.docs[0]
+      if (
+        !tour ||
+        String(relationID(tour.site)) !== String(siteID) ||
+        tour._status !== 'published'
+      ) {
+        return null
+      }
+      return { ...context, tourId: String(tour.id), tourSlug: tour.slug }
+    }
+
     const departure = await payload.findByID({
       collection: 'tour-departures',
       depth: 0,
@@ -31,7 +69,7 @@ export const resolveDepartureLeadContext = async ({
       overrideAccess: true,
     })
     if (!departure || String(relationID(departure.site)) !== String(siteID)) return null
-
+    if (departure._status !== 'published') return null
     const tourID = relationID(departure.tourProduct)
     if (tourID === null) return null
     const tour = await payload.findByID({
@@ -41,11 +79,7 @@ export const resolveDepartureLeadContext = async ({
       id: tourID,
       overrideAccess: true,
     })
-    if (
-      !tour ||
-      String(relationID(tour.site)) !== String(siteID) ||
-      tour._status !== 'published'
-    ) {
+    if (!tour || String(relationID(tour.site)) !== String(siteID) || tour._status !== 'published') {
       return null
     }
 
@@ -71,16 +105,27 @@ export const resolveDepartureLeadContext = async ({
     }
 
     // 4. Stored departureDate is always the Vietnam calendar day
-    return {
+    const verifiedContext = {
       departureDate: vnDay,
       departureId: String(departure.id),
       discovery: context.discovery,
+      guests: context.guests,
       intent: context.intent,
       source: context.source,
       tourId: String(tour.id),
       tourSlug: tour.slug || undefined,
     }
-  } catch {
+    if (context.intent === 'hold-seat' && !canHoldSeat({
+      ...departure, commerceVerified: isDepartureVerificationCurrent(departure),
+    })) {
+      if (reportSoldOut && departure.availabilityStatus === 'sold-out') {
+        throw new DepartureSoldOutError({ ...verifiedContext, tourTitle: tour.title })
+      }
+      return null
+    }
+    return verifiedContext
+  } catch (error) {
+    if (error instanceof DepartureSoldOutError) throw error
     return null
   }
 }

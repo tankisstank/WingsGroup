@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const mockPush = vi.fn()
@@ -59,6 +60,18 @@ const makeCard = (overrides?: Partial<WingsGoCatalogCard>): WingsGoCatalogCard =
 })
 
 describe('WingsGoCommerceHero', () => {
+  it.each(['vi', 'en'])('preloads the heading fonts in the initial %s HTML', (locale) => {
+    const html = renderToString(<WingsGoCommerceHero locale={locale} />)
+    const document = new DOMParser().parseFromString(html, 'text/html')
+    const fonts = Array.from(document.querySelectorAll('link[rel="preload"][as="font"]'))
+    expect(fonts.map((link) => link.getAttribute('href'))).toEqual([
+      '/fonts/wingsgo/playfair-display-latin.woff2',
+      '/fonts/wingsgo/playfair-display-italic-latin.woff2',
+      ...(locale === 'vi' ? ['/fonts/wingsgo/playfair-display-italic-vietnamese.woff2'] : []),
+    ])
+    expect(fonts.every((link) => link.getAttribute('crossorigin') === 'anonymous')).toBe(true)
+  })
+
   it('renders slot #1 with hot, sticker, and promo badges together', () => {
     const cardWithBadges = makeCard({
       editorialBadges: [
@@ -227,7 +240,9 @@ describe('WingsGoCommerceHero', () => {
     const seasonSelect = screen.getByLabelText('Mùa') as HTMLSelectElement
 
     fireEvent.change(marketSelect, { target: { value: 'korea' } })
-    fireEvent.change(monthSelect, { target: { value: '2026-11' } })
+    const departureMonth = Array.from(monthSelect.options).find((option) => option.value)?.value
+    expect(departureMonth).toMatch(/^\d{4}-\d{2}$/)
+    fireEvent.change(monthSelect, { target: { value: departureMonth } })
     fireEvent.change(seasonSelect, { target: { value: 'autumn' } })
 
     fireEvent.submit(form)
@@ -238,9 +253,9 @@ describe('WingsGoCommerceHero', () => {
     expect(scrollIntoViewMock).not.toHaveBeenCalled()
 
     const parsed = new URL(targetUrl, 'http://localhost')
-    expect(parsed.pathname).toBe('/tour')
+    expect(parsed.pathname).toBe('/')
     expect(parsed.searchParams.get('market')).toBe('korea')
-    expect(parsed.searchParams.get('departureMonth')).toBe('2026-11')
+    expect(parsed.searchParams.get('departureMonth')).toBe(departureMonth)
     expect(parsed.searchParams.get('season')).toBe('autumn')
     expect(parsed.searchParams.get('cursor')).toBeNull()
     expect(parsed.searchParams.get('offset')).toBeNull()

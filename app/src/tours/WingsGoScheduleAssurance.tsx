@@ -80,6 +80,7 @@ export const WingsGoScheduleAssurance: React.FC<WingsGoScheduleAssuranceProps> =
               className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--site-brand)] px-6 text-sm font-semibold text-white no-underline hover:opacity-95 transition-opacity shadow-sm cursor-pointer"
               data-od-id="assurance-contact-cta"
               href={contactHref}
+              data-wingsgo-contact="schedule-request"
             >
               {copy.assuranceContactCTA}
             </SiteLink>

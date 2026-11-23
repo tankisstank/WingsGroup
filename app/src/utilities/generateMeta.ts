@@ -10,6 +10,7 @@ import { getCurrentSite } from './siteContext'
 import { getCanonicalSiteOrigin, getSiteSitemapURL } from './siteSEO'
 import { isPublicLocale } from './sitePaths'
 import { WINGSGROUP_BRAND, isWingsGroupBrandSite } from '@/wingsgroup/brand'
+import { getWingsGoVietnameseFallbackPath } from './wingsGoLocalePolicy'
 
 const getImageURL = ({
   image,
@@ -83,7 +84,11 @@ export const generateMeta = async (args: {
     path: canonicalPath,
   })
   const siteLocales =
-    alternateLocales || (isPublicLocale(locale) ? [locale as SupportedLocaleCode] : [])
+    (alternateLocales || (isPublicLocale(locale) ? [locale as SupportedLocaleCode] : [])).filter(
+      (candidateLocale) =>
+        !(site.code === 'wings-go' && candidateLocale === 'en' &&
+          getWingsGoVietnameseFallbackPath(canonicalPath)),
+    )
   const languages = Object.fromEntries(
     siteLocales.map((publicLocale) => [
       publicLocale,

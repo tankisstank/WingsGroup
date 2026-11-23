@@ -12,11 +12,13 @@ import {
 
 import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
 import { ProtectedEmailLink } from '@/components/ProtectedEmailLink'
+import { CMSLink } from '@/components/Link'
 
 import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
   MediaBlock as MediaBlockProps,
+  Page,
 } from '@/payload-types'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
@@ -133,6 +135,22 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           email={email}
           label={getSerializedText(node.children).trim() || email}
         />
+      )
+    }
+
+    if (node.fields.linkType === 'internal' && node.fields.doc?.relationTo === 'pages') {
+      const value = node.fields.doc.value
+      if (typeof value !== 'object') {
+        throw new Error('Expected value to be an object')
+      }
+      return (
+        <CMSLink
+          newTab={node.fields.newTab}
+          reference={{ relationTo: 'pages', value: value as unknown as Page }}
+          type="reference"
+        >
+          {nodesToJSX({ nodes: node.children })}
+        </CMSLink>
       )
     }
 

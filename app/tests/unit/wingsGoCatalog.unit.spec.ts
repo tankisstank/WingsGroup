@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildCatalogCursorContext,
@@ -13,6 +13,8 @@ import {
   WINGSGO_CATALOG_MAX_INVENTORY,
 } from '@/tours/wingsGoCatalog'
 import { validateWingsGoTourCatalog } from '@/collections/Pages/hooks/validateWingsGoTourCatalog'
+
+afterEach(() => vi.useRealTimers())
 
 const product = (overrides: Record<string, unknown> = {}) => ({
   _status: 'published',
@@ -32,6 +34,7 @@ const wrapper = (overrides: Record<string, unknown> = {}) => ({
   id: 9,
   pathname: '/tour/seoul-5n4d',
   site: 7,
+  title: 'Seoul tour',
   ...overrides,
 })
 
@@ -293,6 +296,8 @@ describe('WingsGo dynamic catalog constraints', () => {
   })
 
   it('loads featured tours via getWingsGoFeaturedTours helper with locale and promoLabel', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
     const products = [
       product({ id: 1, slug: 'tour-1', title: 'Tour Seoul', wrapperPage: 101 }),
       product({ id: 2, slug: 'tour-2', title: 'Tour Tokyo', wrapperPage: 102 }),
@@ -618,7 +623,7 @@ describe('WingsGo dynamic catalog constraints', () => {
       })
     })
 
-    it('shows the Vietnamese copy of an untranslated tour on EN without leaking Vietnamese badge labels', async () => {
+    it('hides an untranslated tour on EN without fetching Vietnamese marketing copy', async () => {
       const wrap = wrapper({ id: 1512, pathname: '/tour/vi-only-tour' })
       const deps = [departure({ id: 5121, tourProduct: 512, departureDate: '2026-11-01T00:00:00.000Z' })]
       const enDoc = product({
@@ -663,10 +668,9 @@ describe('WingsGo dynamic catalog constraints', () => {
         site: { code: 'wings-go', id: 7 },
       })
 
-      expect(productLocales).toEqual(['en', 'vi'])
+      expect(productLocales).toEqual(['en'])
       const card = [...result.featured, ...result.all].find((c) => c.id === 512)
-      expect(card?.title).toBe('Tour chỉ có tiếng Việt')
-      expect(JSON.stringify(card?.editorialBadges)).not.toContain('tiếng Việt')
+      expect(card).toBeUndefined()
     })
 
     it('does not run the Vietnamese fallback read when every EN tour is translated', async () => {

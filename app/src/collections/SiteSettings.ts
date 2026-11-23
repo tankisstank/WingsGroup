@@ -1,7 +1,13 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionConfig, Field, FieldAccess } from 'payload'
 
-import { hideFromEditors } from '@/access/roles'
-import { enforceSiteAccess, siteManagerScopedAccess, siteScopedOrAnyone } from '@/access/siteScope'
+import type { AppUser } from '@/types/auth'
+import { hasRole } from '@/access/roles'
+import {
+  enforceSiteAccess,
+  siteManagerScopedAccess,
+  siteScopedAccess,
+  siteScopedOrAnyone,
+} from '@/access/siteScope'
 import { link } from '@/fields/link'
 import { siteField } from '@/fields/site'
 import {
@@ -28,6 +34,30 @@ import {
   validateWingsGroupV3Settings,
   wingsGroupV3SettingsField,
 } from '@/fields/wingsGroupV3'
+import {
+  homepageDeparturePolicyField,
+  validateHomepageDeparturePolicySettings,
+} from '@/fields/homepageDeparturePolicy'
+
+const protectSettingsField = (field: Field): Field => {
+  const existingUpdate = (field as { access?: { update?: FieldAccess } }).access?.update
+  return {
+    ...field,
+    access: {
+      ...(field as { access?: Record<string, unknown> }).access,
+      update: (args) => {
+        const user = args.req.user as AppUser | undefined
+        if (!user || !hasRole(user, ['super-admin', 'site-manager'])) {
+          return false
+        }
+        if (typeof existingUpdate === 'function') {
+          return existingUpdate(args)
+        }
+        return true
+      },
+    },
+  } as Field
+}
 
 export const SiteSettings: CollectionConfig = {
   slug: 'site-settings',
@@ -35,7 +65,13 @@ export const SiteSettings: CollectionConfig = {
     create: siteManagerScopedAccess(),
     delete: siteManagerScopedAccess(),
     read: siteScopedOrAnyone(),
-    update: siteManagerScopedAccess(),
+    update: (args) => {
+      const user = args.req.user as AppUser | undefined
+      if (!user || !hasRole(user, ['super-admin', 'site-manager', 'editor'])) {
+        return false
+      }
+      return siteScopedAccess()(args)
+    },
   },
   admin: {
     components: {
@@ -48,7 +84,6 @@ export const SiteSettings: CollectionConfig = {
     },
     defaultColumns: ['siteName', 'site', 'updatedAt'],
     group: adminGroups.siteSettings,
-    hidden: hideFromEditors,
     useAsTitle: 'siteName',
   },
   fields: [
@@ -380,6 +415,13 @@ export const SiteSettings: CollectionConfig = {
       localized: true,
     },
     wingsGroupV3SettingsField,
+    {
+      name: 'createdAt',
+      type: 'date',
+      admin: {
+        readOnly: true,
+      },
+    },
   ],
   hooks: {
     afterChange: [invalidateSettingsAfterChange],
@@ -388,6 +430,7 @@ export const SiteSettings: CollectionConfig = {
       enforceSiteAccess,
       protectWingsGroupSiteSettingsBeforeChange,
       validateWingsGroupV3Settings,
+      validateHomepageDeparturePolicySettings,
     ],
     beforeDelete: [protectWingsGroupSiteSettingsBeforeDelete],
   },
@@ -396,3 +439,8 @@ export const SiteSettings: CollectionConfig = {
     singular: adminLabel('Cấu hình site', 'Site setting'),
   },
 }
+
+SiteSettings.fields = [
+  ...SiteSettings.fields.map(protectSettingsField),
+  homepageDeparturePolicyField,
+]

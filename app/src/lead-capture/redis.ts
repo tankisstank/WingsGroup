@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type Redis from 'ioredis'
 import { ensureRedisConnected, getSharedRedisClient } from '@/infrastructure/redis/client'
+import type { LeadSubmissionRequest } from './types'
 
 const RATE_LIMIT_SCRIPT = `
 local count = redis.call('INCR', KEYS[1])
@@ -19,10 +20,11 @@ export type LeadRateLimitResult = {
 
 export type LeadRedisStore = {
   checkIPRateLimit(input: { ip: string }): Promise<LeadRateLimitResult>
-  checkValidatedRateLimits(input: { formId: number | string; siteCode: string }): Promise<LeadRateLimitResult>
-  completeIdempotency(key: string, submissionId: number | string): Promise<void>
-  releaseIdempotency(key: string): Promise<void>
-  reserveIdempotency(key: string): Promise<boolean>
+  checkValidatedRateLimits(input: {
+    formId: number | string
+    siteCode: string
+  }): Promise<LeadRateLimitResult>
+  preserveLegacyIdempotency(key: string, clientKey: string): Promise<boolean>
 }
 
 const getRedis = (): Redis => {
@@ -35,6 +37,19 @@ const ensureConnected = async (client: Redis): Promise<void> => {
 }
 
 const digest = (value: string): string => createHash('sha256').update(value).digest('hex')
+export const getLeadIdempotencyKey = (
+  input: LeadSubmissionRequest,
+  siteID: number | string,
+  formID: number | string,
+): string =>
+  `${siteID}:${formID}:${input.idempotencyKey}:${digest(
+    JSON.stringify({
+      context: input.context,
+      leadContract: input.leadContract,
+      locale: input.locale,
+      submissionData: input.submissionData,
+    }),
+  )}`
 const prefix = (): string => process.env.REDIS_KEY_PREFIX || process.env.NODE_ENV || 'development'
 
 export const getClientIP = (headers: Headers): string => {
@@ -68,7 +83,8 @@ export const createLeadRedisStore = (): LeadRedisStore => {
         allowed: Number(result[0]) === 1,
         formCount: 0,
         ipCount: Number(result[1]),
-        requiresChallenge: process.env.TURNSTILE_ALWAYS_REQUIRED === 'true' || Number(result[1]) > 2,
+        requiresChallenge:
+          process.env.TURNSTILE_ALWAYS_REQUIRED === 'true' || Number(result[1]) > 2,
       }
     },
     async checkValidatedRateLimits({ formId, siteCode }) {
@@ -77,10 +93,10 @@ export const createLeadRedisStore = (): LeadRedisStore => {
       // These keys are created only after Payload has confirmed the form and
       // tenant relationship, so arbitrary public formId values cannot create
       // unbounded Redis key cardinality.
-      const [siteResult, formResult] = await Promise.all([
+      const [siteResult, formResult] = (await Promise.all([
         client.eval(RATE_LIMIT_SCRIPT, 1, `${base}:site:${siteCode}`, 60 * 60 * 1000, 100),
         client.eval(RATE_LIMIT_SCRIPT, 1, `${base}:form:${siteCode}:${formId}`, 60 * 60 * 1000, 20),
-      ]) as [[number, number], [number, number]]
+      ])) as [[number, number], [number, number]]
       return {
         allowed: Number(siteResult[0]) === 1 && Number(formResult[0]) === 1,
         formCount: Number(formResult[1]),
@@ -88,30 +104,24 @@ export const createLeadRedisStore = (): LeadRedisStore => {
         requiresChallenge: false,
       }
     },
-    async reserveIdempotency(key) {
+    async preserveLegacyIdempotency(key, clientKey) {
       await ensureConnected(client)
-      const result = await client.set(
+      // Legacy uncertainty must survive TTL expiry; only manual reconciliation
+      // can release it. New submissions use the database unique key instead.
+      const result = await client.eval(
+        `local found = 0
+for _, key in ipairs(KEYS) do
+  if redis.call('EXISTS', key) == 1 then
+    redis.call('PERSIST', key)
+    found = 1
+  end
+end
+return found`,
+        2,
         `wingstravel:${prefix()}:lead:idempotency:${digest(key)}`,
-        'pending',
-        'EX',
-        24 * 60 * 60,
-        'NX',
+        `wingstravel:${prefix()}:lead:idempotency:${digest(clientKey)}`,
       )
-      return result === 'OK'
-    },
-    async completeIdempotency(key, submissionId) {
-      await ensureConnected(client)
-      await client.set(
-        `wingstravel:${prefix()}:lead:idempotency:${digest(key)}`,
-        `accepted:${submissionId}`,
-        'EX',
-        24 * 60 * 60,
-        'XX',
-      )
-    },
-    async releaseIdempotency(key) {
-      await ensureConnected(client)
-      await client.del(`wingstravel:${prefix()}:lead:idempotency:${digest(key)}`)
+      return Number(result) === 1
     },
   }
 }

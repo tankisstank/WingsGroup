@@ -1,6 +1,7 @@
 import configPromise from '@payload-config'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 
 import {
   hasTrustedWingsGroupSettings,
@@ -16,7 +17,7 @@ import { appendSiteWhere, getCurrentSite } from '@/utilities/siteContext'
 import { hydrateScopedWingsGroupMediaRelations } from '@/utilities/wingsGroupMediaRelations'
 import { isAuthorizedDraftMode } from '@/utilities/previewHandoff'
 
-export const queryPageByPath = async ({
+const readPageByPath = async ({
   depth = 3,
   locale,
   requestedPath,
@@ -159,4 +160,14 @@ export const queryPageByPath = async ({
   }
 
   return pendingPolicyPage
+}
+
+const readAnonymousPage = cache((requestedPath: string, locale?: SupportedLocaleCode, depth = 3) =>
+  readPageByPath({ requestedPath, locale, depth }),
+)
+
+export const queryPageByPath = async (args: Parameters<typeof readPageByPath>[0]) => {
+  // Preview grants can expire during a render. Recheck callers carrying cookies on every read.
+  if ((await headers()).get('cookie')) return readPageByPath(args)
+  return readAnonymousPage(args.requestedPath, args.locale, args.depth ?? 3)
 }

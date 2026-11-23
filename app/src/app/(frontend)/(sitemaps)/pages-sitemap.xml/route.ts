@@ -4,7 +4,9 @@ import { getPayload } from 'payload'
 
 import { getCurrentSite } from '@/utilities/siteContext'
 import { getPageCanonicalPath } from '@/utilities/siteURLs'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 import { isRuntimeResolvablePage } from '@/utilities/pageRuntimeResolvable'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 import {
   getCanonicalSiteOrigin,
   getSiteSitemapLocales,
@@ -57,7 +59,10 @@ export async function GET(request: Request) {
     : getSiteSitemapLocales(site)
 
   for (const locale of sitemapLocales) {
-    if (!usesExactWingsGroupInventory) {
+    if (
+      !usesExactWingsGroupInventory &&
+      !(site.code === 'wings-go' && locale === 'en' && getWingsGoVietnameseFallbackPath('/posts'))
+    ) {
       sitemap.push({
         loc: getSiteSitemapURL({
           defaultLocale: site.defaultLocale,
@@ -115,7 +120,7 @@ export async function GET(request: Request) {
       },
     })
     const tourResults =
-      site.code === 'wing-side'
+      site.code === 'wing-side' || site.code === 'wings-go'
         ? await payload.find({
             collection: 'tour-products',
             overrideAccess: false,
@@ -129,11 +134,29 @@ export async function GET(request: Request) {
               and: [{ site: { equals: site.id } }, { _status: { equals: 'published' } }],
             },
             select: {
+              site: true,
+              title: true,
+              _status: true,
               slug: true,
               wrapperPage: true,
             },
           })
         : null
+    if (site.code === 'wings-go' && (results.docs.length >= 1000 || (tourResults?.docs.length || 0) >= 1000)) {
+      return new Response('Tour inventory exceeds sitemap lookup bound', { status: 503 })
+    }
+    const tourPaths = results.docs.map((page) => getPageCanonicalPath(page))
+      .filter((path) => /^\/tour\/[^/]+$/u.test(path))
+    const redirects = site.code === 'wings-go' && tourPaths.length
+      ? await payload.find({
+          collection: 'redirects', depth: 0, overrideAccess: false, pagination: false,
+          limit: 1001, select: { from: true }, where: { from: { in: tourPaths } },
+        })
+      : null
+    if ((redirects?.docs.length || 0) >= 1001) {
+      return new Response('Tour redirects exceed sitemap lookup bound', { status: 503 })
+    }
+    const redirectPaths = new Set((redirects?.docs || []).map((redirect) => redirect.from))
     const toursBySlug = new Map(
       (tourResults?.docs || []).flatMap((tour) =>
         typeof tour.slug === 'string' && tour.slug ? ([[tour.slug, tour]] as const) : [],
@@ -143,6 +166,16 @@ export async function GET(request: Request) {
     const resolvablePages = []
     for (const page of results.docs) {
       const path = getPageCanonicalPath(page)
+      if (site.code === 'wings-go' && /^\/tour\/[^/]+$/u.test(path)) {
+        const matchingTours = (tourResults?.docs || []).filter((tour) =>
+          tour.slug === path.slice('/tour/'.length) &&
+          String(typeof tour.wrapperPage === 'object' ? tour.wrapperPage?.id : tour.wrapperPage) === String(page.id) &&
+          String(typeof tour.site === 'object' ? tour.site?.id : tour.site) === String(site.id) &&
+          tour._status === 'published' && Boolean(tour.title?.trim()),
+        )
+        if (matchingTours.length !== 1 || redirectPaths.has(path) ||
+          tourPaths.filter((candidate) => candidate === path).length !== 1) continue
+      }
       if (
         await isRuntimeResolvablePage({
           getResolvedTourDetailBySlug: async ({ slug }) => {
@@ -169,7 +202,7 @@ export async function GET(request: Request) {
             defaultLocale: site.defaultLocale,
             locale,
             origin,
-            path: getPageCanonicalPath(page),
+            path: getWingsGoPublicPath(site.code, getPageCanonicalPath(page)),
           }),
           lastmod: page.updatedAt || dateFallback,
         })),

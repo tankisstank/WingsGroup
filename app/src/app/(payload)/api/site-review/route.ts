@@ -11,6 +11,7 @@ import {
   normalizeCanonicalPath,
 } from '@/utilities/siteURLs'
 import { getProductionPreviewOrigin } from '@/utilities/previewOrigin'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 import { isPublicLocale, type SupportedLocaleCode, siteCodeToAliasMap } from '@/utilities/sitePaths'
 
 type ReviewItem = {
@@ -176,8 +177,11 @@ export async function GET(): Promise<Response> {
       )
       const locale = site ? getReviewLocale(site) : null
       if (!site || !locale) continue
-      const canonicalPath = normalizeCanonicalPath(getPageCanonicalPath(page))
-      const publicPath = getPageCanonicalPath(page, locale, site.defaultLocale)
+      const canonicalPath = getWingsGoPublicPath(
+        site.code,
+        normalizeCanonicalPath(getPageCanonicalPath(page)),
+      )
+      const publicPath = getPageCanonicalPath({ pathname: canonicalPath }, locale, site.defaultLocale)
 
       group.children.push({
         canonicalPath,

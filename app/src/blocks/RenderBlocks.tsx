@@ -96,6 +96,9 @@ export const RenderBlocks: React.FC<{
 
   if (hasBlocks) {
     const renderedBlocks = wingsGroupV3Home ? composeWingsGroupHomeBlocks(blocks) : blocks
+    const wingsGoContactBlock = siteCode === 'wings-go' && publicPathname === '/lien-he'
+      ? renderedBlocks.find((block) => block.blockType === 'formBlock')
+      : undefined
     const proofBlock = renderedBlocks.find((block) => block.blockType === 'wingsGroupProofArchive')
     const approvedProofKeys =
       wingsGroupV3Home && proofBlock?.blockType === 'wingsGroupProofArchive'
@@ -155,6 +158,7 @@ export const RenderBlocks: React.FC<{
                       hotlines,
                       locale,
                       publicPathname,
+                      omitWingsGoContactConsent: block === wingsGoContactBlock,
                       registeredOfficeAddress,
                       siteCode,
                       travelOfficeAddress,

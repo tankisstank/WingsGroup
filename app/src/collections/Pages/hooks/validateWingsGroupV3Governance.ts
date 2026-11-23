@@ -122,13 +122,16 @@ export const validateWingsGroupV3Governance: CollectionBeforeChangeHook = async 
   }
 
   const isPublishing = (data?._status ?? originalDoc?._status) === 'published'
-  const canApproveContent = ['editor', 'site-manager', 'super-admin'].includes(req.user?.role ?? '')
   const isLocalDraftPreview = isWingsGroupLocalDraftPreview({
     context: req.context,
     status: data?._status ?? originalDoc?._status,
   })
   const pathname = getPathname(dataRecord, originalRecord)
   const routeDefinition = getWingsGroupRouteDefinition(pathname)
+  // US-090 expands brand content approval, not the separate legal/policy gate.
+  const canApproveContent =
+    req.user?.role === 'super-admin' ||
+    (!routeDefinition?.policy && ['editor', 'site-manager'].includes(req.user?.role ?? ''))
   const hasPendingRouteGovernance = Object.prototype.hasOwnProperty.call(
     data || {},
     'wingsGroupRoute',
@@ -241,7 +244,9 @@ export const validateWingsGroupV3Governance: CollectionBeforeChangeHook = async 
         (sharedContentChanged && approvedLocales.length > 0))
     ) {
       throw new APIError(
-        'Chưa thể xuất bản thay đổi này. Hãy lưu bản nháp và nhờ người có quyền duyệt nội dung kiểm tra, phê duyệt lại.',
+        routeDefinition.policy
+          ? 'Nội dung chính sách đã duyệt phải chuyển về draft và được super-admin phê duyệt lại.'
+          : 'Chưa thể xuất bản thay đổi này. Hãy lưu bản nháp và nhờ người có quyền duyệt nội dung kiểm tra, phê duyệt lại.',
         400,
       )
     }

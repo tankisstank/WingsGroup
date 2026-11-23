@@ -277,7 +277,10 @@ export const validateWingsGroupV3Settings: CollectionBeforeChangeHook = ({
 
   const legalIdentity = asRecord(settings.legalIdentity)
   for (const [field, expected] of Object.entries(WINGSGROUP_LEGAL_IDENTITY)) {
-    if (legalIdentity[field] !== expected) {
+    // Keep the legacy value valid for snapshot rollback; other identity fields stay locked.
+    const approvedOffice = field === 'travelOffice' &&
+      legalIdentity[field] === 'Số 1 Phạm Huy Thông, Giảng Võ, Hà Nội'
+    if (legalIdentity[field] !== expected && !approvedOffice) {
       throw new Error(`WingsGroup v3 legal identity không hợp lệ: ${field}.`)
     }
   }
