@@ -90,6 +90,9 @@ const mockPayloadInstance = {
       if (searchedFilenames.includes('empty.mp4') && siteId === 1) {
         return { docs: [mockGoEmptyMedia] }
       }
+      if (searchedFilenames.includes('tenant-photo.png') && (siteId === 1 || siteId === 2)) {
+        return { docs: [{ id: 103, filename: 'tenant-photo.png', site: siteId }] }
+      }
       if (searchedFilenames.includes('pending.png') && siteId === 2) {
         return { docs: [mockGroupPendingMedia] }
       }
@@ -118,6 +121,7 @@ describe('public media route handler GET & HEAD (RFC 9110 & Authorization)', () 
     testEmptyFile = path.join(tempDir, 'empty.mp4')
     await writeFile(testMp4File, testPayloadBytes)
     await writeFile(testEmptyFile, Buffer.alloc(0))
+    await writeFile(path.join(tempDir, 'tenant-photo.png'), testPayloadBytes)
     mockPayloadInstance.config.collections[0].upload.staticDir = tempDir
   })
 
@@ -125,6 +129,22 @@ describe('public media route handler GET & HEAD (RFC 9110 & Authorization)', () 
     if (tempDir) {
       await rm(tempDir, { recursive: true, force: true })
     }
+  })
+
+  it.each([
+    ['GET', 'wingsgroup.vn', 200, 'no-store'],
+    ['HEAD', 'wingsgroup.vn', 200, 'no-store'],
+    ['GET', 'wingsgroup.vn', 206, 'no-store'],
+    ['GET', 'wingsgo.vn', 200, 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'],
+  ] as const)('applies the tenant cache policy to %s %s (%i)', async (method, host, status, expected) => {
+    const headers = new Headers({ host })
+    if (status === 206) headers.set('range', 'bytes=0-3')
+    const request = new Request(`https://${host}/media/tenant-photo.png`, { method, headers })
+    const handler = method === 'HEAD' ? HEAD : GET
+    const response = await handler(request, { params: Promise.resolve({ filename: 'tenant-photo.png' }) })
+    expect(response.status).toBe(status)
+    expect(response.headers.get('cache-control')).toBe(expected)
+    expect((await response.arrayBuffer()).byteLength).toBe(method === 'HEAD' ? 0 : status === 206 ? 4 : testPayloadBytes.length)
   })
 
   it('rejects unsafe filenames with 404 and no-store without leaking range', async () => {
@@ -158,6 +178,50 @@ describe('public media route handler GET & HEAD (RFC 9110 & Authorization)', () 
     expect(response.status).toBe(403)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(response.headers.get('Content-Range')).toBeNull()
+  })
+
+  it('rechecks publication on the same WingsGroup URL after a successful read', async () => {
+    const filename = 'tenant-photo.png'
+    const request = new Request(`https://wingsgroup.vn/media/${filename}`)
+    const params = Promise.resolve({ filename })
+    const hash = 'a'.repeat(64)
+    const published = {
+      ...mockGroupPendingMedia,
+      filename,
+      governance: {
+        ...mockGroupPendingMedia.governance,
+        publicationState: 'published',
+        derivativeState: 'verified',
+        rightsState: 'approved',
+        rightsEvidence: 'QA approval',
+        provenanceReference: 'manifest:qa',
+        sourceFileSha256: hash,
+        sourceArchiveSha256: hash,
+        sourceAttachmentId: 'qa',
+        sourceIdentity: `qa:${hash}`,
+        responsiveDerivatives: [640, 960, 1440].flatMap((width) =>
+          ['webp', 'avif'].map((format) => ({
+            width,
+            format,
+            height: 400,
+            sha256: hash,
+            url: `https://wingsgroup.vn/media/wingsgroup-airport-service-abcdef123456-${width}.${format}`,
+          })),
+        ),
+      },
+    }
+    mockPayloadInstance.find
+      .mockResolvedValueOnce({ docs: [mockGroupSite] })
+      .mockResolvedValueOnce({ docs: [published] })
+      .mockResolvedValueOnce({ docs: [mockGroupSite] })
+      .mockResolvedValueOnce({ docs: [{ ...mockGroupPendingMedia, filename }] })
+    const allowed = await GET(request, { params })
+    expect(allowed.status).toBe(200)
+    expect(allowed.headers.get('cache-control')).toBe('no-store')
+    expect(Buffer.from(await allowed.arrayBuffer())).toEqual(testPayloadBytes)
+    const withdrawn = await GET(request, { params })
+    expect(withdrawn.status).toBe(403)
+    expect(withdrawn.headers.get('cache-control')).toBe('no-store')
   })
 
   it('returns an uncached denial when a collection read hook rejects the request', async () => {

@@ -141,7 +141,8 @@ async function servePublicMedia(
   if (!media) return json('Not found.', 404)
 
   const governance = (media as { governance?: Record<string, unknown> }).governance
-  if (governance && governance.managedBy === 'wingsgroup-v3') {
+  const governed = governance && governance.managedBy === 'wingsgroup-v3'
+  if (governed) {
     const governanceResult = validateWingsGroupV3PublicMedia(
       governance,
       `https://${site.primaryDomain}`,
@@ -165,8 +166,9 @@ async function servePublicMedia(
     if (!fileStats.isFile()) return json('Not found.', 404)
 
     const contentType = publicMediaContentType(filename)
-    // shortcut: video replacements lack strong validators; enable caching after immutable version storage is implemented.
-    const cacheControl = contentType.startsWith('video/')
+    // Old WingsGroup records can enter governance later; a cached URL would outlive that change.
+    const mustRecheckAccess = site.code === 'wings-group' || governed
+    const cacheControl = mustRecheckAccess || contentType.startsWith('video/')
       ? 'no-store'
       : 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
     const method = request.method?.toUpperCase() || 'GET'
