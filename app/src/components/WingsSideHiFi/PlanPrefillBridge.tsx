@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { queryPlanFormField, setNativeInputValue } from './planFormNative'
 import type { LeadSubmissionContext } from '@/lead-capture/types'
+import { readSafeTourEnquiryContext } from '@/tours/enquiryContext'
 
 type ChipGroup = {
   label: string
@@ -261,7 +262,12 @@ export const PlanPrefillBridge = ({
       normalizeContextCode(readParam('destination')) ||
       (dest.length === 1 ? normalizeContextCode(dest[0]) : undefined)
     const styleCode = normalizeContextCode(readParam('style')) || normalizeContextCode(style)
+    const tour = readSafeTourEnquiryContext(searchParams)
     const context: LeadSubmissionContext = {
+      departureId: tour.departureId ? String(tour.departureId) : undefined,
+      departureDate: tour.departureId ? tour.departureDate || undefined : undefined,
+      guests: tour.guests || undefined,
+      intent: tour.intent,
       discovery: {
         destination,
         duration: normalizeContextCode(readParam('duration')),
@@ -270,11 +276,11 @@ export const PlanPrefillBridge = ({
         type: normalizeDiscoveryType(readParam('type')),
       },
       source: normalizeContextCode(readParam('source')) || 'plan',
-      tourId: readParam('tourId'),
-      tourSlug: normalizeContextCode(readParam('tour')),
+      tourId: tour.tourId ? String(tour.tourId) : undefined,
+      tourSlug: tour.tourSlug || undefined,
     }
     form.dataset.wsEnquiryContext = JSON.stringify(context)
-  }, [dest, midHost, readParam, style])
+  }, [dest, midHost, readParam, searchParams, style])
 
   useEffect(() => {
     const form = document.querySelector('.ws-hifi-plan-form form') as HTMLFormElement | null

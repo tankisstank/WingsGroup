@@ -189,7 +189,7 @@ describe('validateWingsSideHomeCuration negative eligibility cases', () => {
       [`destination-${WINGSSIDE_HOME_DESTINATION_SELECTION_KEYS[0]}`]: { _status: 'draft' },
     })
 
-    await expect(runHook({ payload })).rejects.toThrow(/must be published/)
+    await expect(runHook({ payload })).rejects.toThrow(/Điểm đến hanoi · TourProduct destination-hanoi must be published/)
   })
 
   it('rejects a destination selection with the wrong taxonomy', async () => {
@@ -200,13 +200,11 @@ describe('validateWingsSideHomeCuration negative eligibility cases', () => {
     await expect(runHook({ payload })).rejects.toThrow(/does not match destinationTags/)
   })
 
-  it('rejects incomplete keyed selections', async () => {
+  it('allows incomplete keyed selections', async () => {
     const home = validHome()
     home.destinationTourSelections = home.destinationTourSelections?.slice(1)
 
-    await expect(runHook({ data: validData(home) })).rejects.toThrow(
-      /Destination tour selections must contain exactly/,
-    )
+    await expect(runHook({ data: validData(home) })).resolves.toBeDefined()
   })
 
   it('rejects duplicate featured tour selections', async () => {

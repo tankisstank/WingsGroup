@@ -449,12 +449,20 @@ describe('lead form hardened submission', () => {
           style: 'culture',
           duration: '8-14',
           source: 'journeys',
+          tourId: '69',
+          departureId: '81',
+          departureDate: '2027-01-10',
+          intent: 'request-quote',
         }}
       />,
     )
     const planForm = document.querySelector<HTMLFormElement>('.ws-hifi-plan-form form')!
     await waitFor(() => expect(planForm.dataset.wsEnquiryContext).toBeTruthy())
     expect(JSON.parse(planForm.dataset.wsEnquiryContext!)).toMatchObject({
+      tourId: '69',
+      departureId: '81',
+      departureDate: '2027-01-10',
+      intent: 'request-quote',
       discovery: {
         q: 'Hà Nội',
         type: 'group',

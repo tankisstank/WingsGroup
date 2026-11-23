@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import React from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { WingsGoTourCard } from '@/tours/WingsGoTourCard'
 import { TourMarketPage } from '@/tours/StructuredPages'
@@ -14,11 +14,6 @@ vi.mock('@/components/SiteLink', () => ({
 }))
 vi.mock('@/blocks/Form/Component', () => ({ FormBlock: () => null }))
 vi.mock('@/components/Media', () => ({ Media: () => null }))
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
-})
 
 afterEach(() => {
   cleanup()
@@ -211,6 +206,8 @@ describe('US-084 WingsGoTourCard Editorial Badges Component Tests', () => {
 
 describe('US-084 TourMarketPage Editorial Badges Component Tests', () => {
   it('renders hot rainbow border and top-left stickers on market routes from shared DTO', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
     const tour = makeMarketTour({
       editorialBadges: [
         { kind: 'hot', label: 'Tour hot' },

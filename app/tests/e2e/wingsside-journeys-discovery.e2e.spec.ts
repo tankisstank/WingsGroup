@@ -190,7 +190,7 @@ test.describe('WingSide guided journey discovery', () => {
     await expect(firstCard.locator('.ws-journeys-card__price')).toContainText(
       /from|schedule on request|tailor-made quote/i,
     )
-    const detailLink = firstCard.locator('.ws-journeys-card__detail')
+    const detailLink = firstCard.locator('a.ws-journeys-card__detail')
     await expect(detailLink).toHaveAttribute(
       'href',
       new RegExp(
@@ -227,7 +227,7 @@ test.describe('WingSide guided journey discovery', () => {
     ).toBeVisible()
 
     await page.goto(exactURL, { waitUntil: 'domcontentloaded' })
-    await page.locator('.ws-journeys-card__detail').first().click()
+    await page.locator('a.ws-journeys-card__detail').first().click()
     await expect(page).toHaveURL(/\/wing-side\/tour\/.+source=journeys/, {
       timeout: 60_000,
     })

@@ -20,13 +20,15 @@ import { isAuthorizedDraftMode } from '@/utilities/previewHandoff'
 const readPageByPath = async ({
   depth = 3,
   locale,
+  publishedOnly = false,
   requestedPath,
 }: {
   depth?: number
   locale?: SupportedLocaleCode
+  publishedOnly?: boolean
   requestedPath: string
 }) => {
-  const draft = await isAuthorizedDraftMode(['pages', 'tour-campaigns', 'tour-products'])
+  const draft = !publishedOnly && await isAuthorizedDraftMode(['pages', 'tour-campaigns', 'tour-products'])
   const site = await getCurrentSite()
   const settings = await getCurrentSiteSettings()
 

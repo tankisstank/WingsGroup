@@ -307,3 +307,13 @@ export const isWingSideJourneyLocale = (locale?: null | string): locale is WingS
   wingSideJourneyLocales.includes(locale as WingSideJourneyLocale)
 
 export const getWingSideJourneysCopy = (locale: WingSideJourneyLocale) => copy[locale]
+
+const featuredLabels: Record<string, string> = {
+  en: 'Featured journey',
+  vi: 'Hành trình nổi bật',
+  es: 'Viaje destacado',
+  it: 'Viaggio in evidenza',
+  pt: 'Viagem em destaque',
+}
+
+export const featuredJourneyLabel = (locale?: string | null) => featuredLabels[locale || 'en'] || featuredLabels.en

@@ -125,8 +125,11 @@ const samePageSiteTourFilter = ({ data }: FilterOptionsProps): boolean | Where =
         site: {
           equals: siteID,
         },
+        _status: { equals: 'published' },
+        heroMedia: { exists: true },
+        wrapperPage: { exists: true },
       }
-    : true
+    : false
 }
 
 const tourSelectionFields = <T extends string>(
@@ -267,23 +270,34 @@ export const wingsSideHiFiFields = (): Field[] => [
       text('journeysKicker', 'Journeys kicker'),
       text('journeysTitle', 'Journeys title'),
       textarea('journeysLede', 'Journeys lede'),
+      {
+        name: 'selectionWarning',
+        type: 'ui',
+        admin: { components: { Field: {
+          path: '@/components/AdminGuidance/HomeSelectionWarning',
+          clientProps: {
+            destinations: WINGSSIDE_HOME_DESTINATION_SELECTION_KEYS,
+            styles: WINGSSIDE_HOME_STYLE_SELECTION_KEYS,
+          },
+        } } },
+      },
       tourSelectionFields(
         'destinationTourSelections',
-        'Destination tour selections (6 khoá bắt buộc)',
+        'Destination tour selections (tối đa 6, ô thiếu sẽ được ẩn)',
         WINGSSIDE_HOME_DESTINATION_SELECTION_KEYS,
         6,
         'home_dest_tours',
       ),
       tourSelectionFields(
         'styleTourSelections',
-        'Style tour selections (6 khoá bắt buộc)',
+        'Style tour selections (tối đa 6, ô thiếu sẽ được ẩn)',
         WINGSSIDE_HOME_STYLE_SELECTION_KEYS,
         6,
         'home_style_tours',
       ),
       cardArray(
         'featuredJourneySelections',
-        'Featured journey selections (3 tour, theo thứ tự)',
+        'Featured journey selections (tối đa 3 tour theo thứ tự, có nhãn nổi bật trên Home và Journeys)',
         [
           {
             name: 'tour',

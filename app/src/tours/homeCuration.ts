@@ -123,7 +123,7 @@ export const hydrateWingsSideHomeCuration = async ({
       overrideAccess: true,
       pagination: false,
       where: {
-        and: [{ id: { in: wrapperIDs } }, { site: { equals: siteID } }],
+        and: [{ id: { in: wrapperIDs } }, { _status: { equals: 'published' } }, { site: { equals: siteID } }],
       },
     }),
     payload.find({
@@ -157,7 +157,7 @@ export const hydrateWingsSideHomeCuration = async ({
   )
   const hydrateTour = (value: CurationTour | Relation) => {
     const id = relationID(value as Relation)
-    return id == null ? value : toursByID.get(String(id)) || value
+    return id == null ? value : toursByID.get(String(id)) || id
   }
 
   return {
@@ -361,36 +361,26 @@ const projectKeyedSelections = ({
   const cards: WingsSideHomeKeyedTourCard[] = []
   const issues: string[] = []
   const keys = selections.map((selection) => selection?.key)
-  if (
-    selections.length !== expectedKeys.length ||
-    keys.some((key) => !nonEmpty(key) || !expectedKeys.includes(key)) ||
-    new Set(keys).size !== keys.length ||
-    expectedKeys.some((key) => !keys.includes(key))
-  ) {
-    return {
-      cards,
-      issues: [
-        'Curated taxonomy selections are incomplete, duplicated, or contain an unknown key.',
-      ],
-      isConfigured: true,
-    }
+  for (const key of expectedKeys) {
+    if (!keys.includes(key)) issues.push(`Missing selection: ${key}.`)
   }
   for (const selection of selections) {
-    if (!nonEmpty(selection?.key)) {
-      issues.push('A curated taxonomy selection has no key.')
+    const key = selection?.key
+    if (!nonEmpty(key) || !expectedKeys.includes(key) || keys.filter((item) => item === key).length !== 1) {
+      issues.push(`Invalid or duplicate selection: ${key}.`)
       continue
     }
     const projected = projectTour({
-      expectedKey: selection.key,
+      expectedKey: key,
       locale,
       pageSite,
       taxonomyField,
       value: selection.tour,
     })
-    if (projected.card) cards.push({ ...projected.card, key: selection.key })
+    if (projected.card) cards.push({ ...projected.card, key })
     if (projected.issue) issues.push(projected.issue)
   }
-  return { cards: issues.length ? [] : cards, issues, isConfigured: true }
+  return { cards, issues, isConfigured: true }
 }
 
 const projectFeaturedSelections = ({
@@ -408,23 +398,18 @@ const projectFeaturedSelections = ({
   const cards: WingsSideHomeTourCard[] = []
   const issues: string[] = []
   const tourIDs = selections.map((selection) => relationID(selection?.tour as Relation))
-  if (
-    selections.length !== 3 ||
-    tourIDs.some((id) => id == null) ||
-    new Set(tourIDs.map(String)).size !== tourIDs.length
-  ) {
-    return {
-      cards,
-      issues: ['Featured journey selections are incomplete or duplicate a tour.'],
-      isConfigured: true,
+  if (selections.length !== 3) issues.push('Select three featured journeys.')
+  for (const selection of selections.slice(0, 3)) {
+    const id = relationID(selection?.tour as Relation)
+    if (id == null || tourIDs.filter((item) => String(item) === String(id)).length !== 1) {
+      issues.push('Featured selection is missing or duplicated.')
+      continue
     }
-  }
-  for (const selection of selections) {
     const projected = projectTour({ locale, pageSite, value: selection?.tour })
     if (projected.card) cards.push(projected.card)
     if (projected.issue) issues.push(projected.issue)
   }
-  return { cards: issues.length ? [] : cards, issues, isConfigured: true }
+  return { cards, issues, isConfigured: true }
 }
 
 const projectWhyTravelSlots = ({ home, locale, pageSite }: { home?: HomeCurationSource | null; locale?: null | string; pageSite: Relation }) => {
@@ -508,11 +493,11 @@ export const projectWingsSideHomeCuration = ({
   }
   const invalid = issues.length > 0
   return {
-    destinationTours: invalid ? [] : destinations.cards,
-    featuredJourneys: invalid ? [] : featured.cards,
+    destinationTours: destinations.cards,
+    featuredJourneys: featured.cards,
     issues,
     state: invalid ? 'invalid' : 'ready',
-    styleTours: invalid ? [] : styles.cards,
+    styleTours: styles.cards,
     whyTravel,
   }
 }

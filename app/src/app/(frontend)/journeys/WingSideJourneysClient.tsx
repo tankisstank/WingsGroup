@@ -1,5 +1,6 @@
 'use client'
 
+import { featuredJourneyLabel } from '@/tours/journeysCopy'
 import { ArrowRightIcon } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState, useTransition } from 'react'
@@ -360,9 +361,18 @@ export const WingSideJourneysClient = ({ context, locale }: Props) => {
                       </span>
                       <span className="ws-journeys-card__body">
                         <span className="ws-journeys-card__meta">{item.routeLabel || destinationLabels[locale][item.destinationTags[0] || 'hanoi']}</span>
+                        {item.featured && <span className="micro">{featuredJourneyLabel(locale)}</span>}
                         <strong className="ws-journeys-card__title">{item.title}</strong>
                         <span className="ws-journeys-card__summary">{item.summary}</span>
                         <span className="ws-journeys-card__price">
+                          {item.commerce?.price.kind === 'from' && item.commerce.price.originalPrice && (
+                            <del>{new Intl.NumberFormat(localeNumberFormat[locale], {
+                              style: 'currency', currency: item.commerce.price.currency, maximumFractionDigits: 0,
+                            }).format(item.commerce.price.originalPrice)}</del>
+                          )}
+                          {item.commerce?.price.kind === 'from' && item.commerce.price.promoLabel && (
+                            <small>{item.commerce.price.promoLabel}</small>
+                          )}
                           <span>
                             {item.tourType === 'hybrid'
                               ? item.commerce
