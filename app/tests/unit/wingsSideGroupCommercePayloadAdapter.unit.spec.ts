@@ -384,6 +384,7 @@ describe('WingSide Payload group-commerce adapter', () => {
     await expect(mutateGroupCommercePayload({
       manifest,
       mode: 'apply',
+      now: new Date('2026-07-31T10:00:00.000Z'),
       payload: fixture.payload,
       plan,
       planSha256: groupCommerceChecksum(plan),
