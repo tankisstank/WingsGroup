@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FormBlock, type FormBlockType } from '@/blocks/Form/Component'
 
 const context = vi.hoisted(() => ({ locale: 'vi' }))
-vi.mock('@/providers/SitePath', () => ({ useSitePublicLocale: () => context.locale }))
-vi.mock('@/utilities/useSitePath', () => ({ useSitePath: () => (pathname: string) => pathname }))
+vi.mock('@/providers/SitePath', () => ({
+  useSitePublicLocale: () => context.locale,
+  useSitePublicPathname: () => context.locale === 'en' ? '/en' : '/',
+}))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/components/RichText', () => ({ default: () => null }))
 vi.mock('@/utilities/getURL', () => ({ getClientSideURL: () => 'http://localhost' }))

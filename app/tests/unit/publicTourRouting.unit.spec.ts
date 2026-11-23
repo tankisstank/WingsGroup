@@ -167,9 +167,18 @@ describe('publicTourRouting Proxy HTTP responses', () => {
     expect(isCanonicalTourPath(route.from)).toBe(false)
   })
 
-  it.each(['/en/about', '/wingsgo/en/about'])('returns one-hop VI fallback with query and local alias for %s', async (path) => {
+  it('redirects the registered WingsGo local catalog to its home', async () => {
+    const response = await proxy(new NextRequest('http://wingsgo.local/tour?market=asia'))
+    expect(response.status).toBe(308)
+    expect(response.headers.get('location')).toBe('http://wingsgo.local/?market=asia')
+  })
+
+  it.each([
+    ['wingsgo.vn', '/en/about'],
+    ['wingsgo.local', '/en/about'],
+    ['localhost', '/wingsgo/en/about'],
+  ])('returns one-hop VI fallback with query for %s%s', async (host, path) => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ action: 'temporaryRedirect', target: '/gioi-thieu', locale: 'vi' })))
-    const host = path.startsWith('/wingsgo') ? 'localhost' : 'wingsgo.vn'
     const response = await proxy(new NextRequest(`http://${host}${path}?source=en`, { headers: { host } }))
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe(`http://${host}${path.startsWith('/wingsgo') ? '/wingsgo/vi' : ''}/gioi-thieu?source=en`)

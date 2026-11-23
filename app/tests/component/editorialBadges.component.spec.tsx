@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WingsGoTourCard } from '@/tours/WingsGoTourCard'
 import { TourMarketPage } from '@/tours/StructuredPages'
@@ -15,7 +15,15 @@ vi.mock('@/components/SiteLink', () => ({
 vi.mock('@/blocks/Form/Component', () => ({ FormBlock: () => null }))
 vi.mock('@/components/Media', () => ({ Media: () => null }))
 
-afterEach(cleanup)
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 const makeCatalogCard = (overrides?: Partial<WingsGoCatalogCard>): WingsGoCatalogCard => ({
   duration: { days: 5, nights: 4 },

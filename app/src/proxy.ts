@@ -9,6 +9,7 @@ import {
 import { isPublicLocale } from '@/utilities/locales'
 import {
   createTrustedSiteContextHeaders,
+  domainCandidates,
   hasValidTrustedSiteContext,
   normalizeHost,
 } from '@/utilities/siteDomains'
@@ -51,11 +52,9 @@ const isLocalDevelopmentHost = (host: null | string) =>
 const isLocalListenerHost = (host: null | string) =>
   Boolean(host && (localListenerHosts.has(host) || host.endsWith('.local')))
 
-const isWingsGoPublicRequest = (request: NextRequest, pathname: string): boolean => {
-  const host = normalizeHost(request.headers.get('host') || request.nextUrl.hostname)
-  const alias = getSiteAliasFromPathname(pathname)
-  return alias === 'wingsgo' || (!alias && (host === 'wingsgo.vn' || host === 'www.wingsgo.vn'))
-}
+const wingsGoHosts = domainCandidates('wingsgo.local')
+const isWingsGoPublicRequest = (host: string | null, alias: ReturnType<typeof getSiteAliasFromPathname>) =>
+  alias === 'wingsgo' || (!alias && host !== null && wingsGoHosts.includes(host))
 
 /**
  * Dynamic route rendering is required for tenant and preview resolution, which
@@ -231,6 +230,7 @@ export async function proxy(request: NextRequest) {
   if (['GET', 'HEAD'].includes(request.method) && isRawSingleSlugTourPath(request.nextUrl.pathname) && !publicTourPathIdentity(request.nextUrl.pathname)) {
     return notFoundResponse(request.method)
   }
+  const effectiveHost = resolveEffectiveHost(request)
   if (request.nextUrl.pathname.includes('%')) {
     let decoded = request.nextUrl.pathname
     for (let pass = 0; pass < 2; pass += 1) {
@@ -241,7 +241,7 @@ export async function proxy(request: NextRequest) {
       }
       const decodedIdentity = publicPagePathIdentity(decoded)
       if (
-        isWingsGoPublicRequest(request, decoded) &&
+        isWingsGoPublicRequest(effectiveHost, getSiteAliasFromPathname(decoded)) &&
         decodedIdentity?.locale === 'en' &&
         getWingsGoVietnameseFallbackPath(decodedIdentity.path)
       ) return notFoundResponse(request.method)
@@ -266,7 +266,6 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  const effectiveHost = resolveEffectiveHost(request)
   if (
     publicTourPathIdentity(request.nextUrl.pathname) &&
     !isValidPublicTourHost(request.headers.get('host') || request.nextUrl.host)
@@ -313,8 +312,9 @@ export async function proxy(request: NextRequest) {
   const defaultLocale = canonicalHost ? defaultLocaleByPublicHost[canonicalHost] : null
   const prefixLength = (siteAlias ? 1 : 0) + (locale ? 1 : 0)
   const publicPath = `/${request.nextUrl.pathname.split('/').slice(prefixLength + 1).join('/')}`
+  const wingsGoRequest = isWingsGoPublicRequest(effectiveHost, siteAlias)
   if (
-    (siteAlias === 'wingsgo' || (!siteAlias && canonicalHost === 'wingsgo.vn')) &&
+    wingsGoRequest &&
     publicPath === '/tour' &&
     ['GET', 'HEAD'].includes(request.method)
   ) {
@@ -361,7 +361,6 @@ export async function proxy(request: NextRequest) {
     sitePrefix,
   })
   const pageIdentity = publicPagePathIdentity(request.nextUrl.pathname)
-  const wingsGoRequest = siteCode === 'wings-go' || (!siteAlias && canonicalHost === 'wingsgo.vn')
   const englishFallback = wingsGoRequest && pageIdentity?.locale === 'en' && getWingsGoVietnameseFallbackPath(pageIdentity.path)
   const tourPath = publicTourPathIdentity(request.nextUrl.pathname) || (englishFallback ? pageIdentity : null)
   if (tourPath && ['GET', 'HEAD'].includes(request.method)) {

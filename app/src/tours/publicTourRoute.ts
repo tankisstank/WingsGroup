@@ -12,7 +12,6 @@ import { isPublicLocale } from '@/utilities/locales'
 import { isStructuredTourDetailEnabledSiteCode } from '@/utilities/siteCapabilities'
 import { PREVIEW_HANDOFF_COOKIE, verifyPreviewHandoff } from '@/utilities/previewHandoff'
 import { previewCookie } from './publicTourRouteTransport'
-import { classifyPublicTourFailure } from './publicTourFailure'
 import {
   isCanonicalTourPath,
   isSafeLocalPagePath,
@@ -86,7 +85,7 @@ const applyReadBudget = async (payload: Payload, req: PayloadRequest) => {
 
 const reader = (payload: Payload, req: PayloadRequest, locale: SupportedLocaleCode) => {
   const find = async (
-    collection: 'pages' | 'posts' | 'tour-products' | 'redirects',
+    collection: 'pages' | 'posts' | 'tour-campaigns' | 'tour-products' | 'redirects',
     where: Where,
     select: Record<string, unknown>,
     draft = false,
@@ -218,6 +217,18 @@ const resolveInSnapshot = async (
     (identity.locale || preview.defaultLocale) === preview.locale
   ) {
     const collection = preview.collection
+    if (collection === 'tour-campaigns' && identity.path.startsWith('/campaign/')) {
+      const draft = preview.mode === 'draft'
+      const campaigns = await reads.find(collection, {
+        and: [
+          scope,
+          { id: { equals: preview.documentID } },
+          { slug: { equals: identity.path.slice('/campaign/'.length) } },
+          ...(draft ? [] : [published]),
+        ],
+      }, { id: true }, draft, 1)
+      if (campaigns.length) return none
+    }
     if (collection === 'pages' || collection === 'tour-products' || collection === 'posts') {
       const documents = await reads.find(collection, {
         and: [scope, { id: { equals: preview.documentID } }],
@@ -236,6 +247,7 @@ const resolveInSnapshot = async (
     ? getWingsGoVietnameseFallbackPath(identity.path)
     : null
   if (vietnamesePath) {
+    if (!site.supportedLocales.includes('vi')) return missing
     const vietnameseReads = reader(payload, req, 'vi')
     const postSlug = vietnamesePath.startsWith('/posts/') ? vietnamesePath.slice('/posts/'.length) : null
     const postsRoute = vietnamesePath === '/posts' || postSlug !== null
@@ -402,10 +414,8 @@ export const resolvePublicTourRoute = async (
   // The adapter cannot cancel pool acquisition; release any transaction arriving late.
   void acquisition.then(async (lateTransactionID) => {
     if (expired && lateTransactionID) await payload.db.rollbackTransaction(lateTransactionID)
-  }).catch((error) => {
-    if (expired) console.error('Expired tour transaction acquisition cleanup failed', {
-      reason: classifyPublicTourFailure(error),
-    })
+  }).catch(() => {
+    if (expired) console.error('Expired tour transaction acquisition cleanup failed', { reason: 'transaction_cleanup_failed' })
   })
   let transactionID: Awaited<typeof acquisition>
   try {

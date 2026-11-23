@@ -5,10 +5,6 @@ import { resolvePublicTourRoute } from '@/tours/publicTourRoute'
 import { publicTourLegacyRoutes } from '@/tours/publicTourLegacyRoutes'
 import { mintPreviewHandoff, PREVIEW_HANDOFF_COOKIE } from '@/utilities/previewHandoff'
 
-vi.mock('@/utilities/wingsGoLocalePolicy', () => ({
-  getWingsGoVietnameseFallbackPath: (path: string) => (({ '/about': '/gioi-thieu', '/posts': '/posts', '/posts/review': '/posts/review' } as Record<string, string>)[path] || null),
-}))
-
 type Doc = Record<string, any>
 const at = (document: Doc, path: string): any => path.split('.').reduce((value, key) => value?.[key], document)
 const matches = (document: Doc, where: Doc): boolean => Object.entries(where).every(([key, predicate]) => {
@@ -137,14 +133,41 @@ describe('publicTourRouting published identity and provenance', () => {
     await expect(state.resolve(headers('wingsgo.vn', '/en/unknown'))).resolves.toEqual({ action: 'none' })
   })
 
+  it('keeps an English-only site from redirecting to an older Vietnamese page', async () => {
+    const state = fixture()
+    Object.assign(state.data.sites[0], { defaultLocale: 'en', supportedLocales: ['en'] })
+    state.data.pages.push({ id: 100, site: 2, pathname: '/gioi-thieu', _status: 'published', title: 'Vietnamese' })
+    await expect(state.resolve(headers('wingsgo.vn', '/en/about'))).resolves.toEqual({ action: 'notFound' })
+    expect(state.payload.find.mock.calls.some(([query]) => query.locale === 'vi')).toBe(false)
+  })
+
+  it.each(['draft', 'published'] as const)('renders a signed English %s campaign preview', async (mode) => {
+    const state = fixture()
+    const slug = 'summer-2026-japan'
+    const path = `/campaign/${slug}`
+    const campaign = { id: 102, site: 2, slug, _status: mode }
+    state.data['tour-campaigns'] = mode === 'published' ? [campaign] : []
+    state.drafts['tour-campaigns'] = [campaign]
+    const request = headers('wingsgo.vn', `/en${path}`)
+    await expect(state.resolve(request)).resolves.toEqual({ action: 'notFound' })
+
+    const token = await mintPreviewHandoff({ collection: 'tour-campaigns', documentID: '102',
+      locale: 'en', defaultLocale: 'vi', path, siteCode: 'wings-go', mode })
+    request.set('cookie', `${PREVIEW_HANDOFF_COOKIE}=${token}`)
+    await expect(state.resolve(request)).resolves.toEqual({ action: 'none' })
+    expect(state.payload.find).toHaveBeenCalledWith(expect.objectContaining({
+      collection: 'tour-campaigns', locale: 'en', fallbackLocale: false, draft: mode === 'draft',
+    }))
+  })
+
   it('validates Posts listing/detail and preserves an exact authorized EN preview', async () => {
     const state = fixture()
-    state.data.posts = [{ id: 101, site: 2, slug: 'review', _status: 'published', title: 'Review' }]
-    for (const path of ['/posts', '/posts/review']) {
+    state.data.posts = [{ id: 101, site: 2, slug: 'cach-doc-lich-khoi-hanh-va-gia', _status: 'published', title: 'Review' }]
+    for (const path of ['/posts', '/posts/cach-doc-lich-khoi-hanh-va-gia']) {
       await expect(state.resolve(headers('wingsgo.vn', `/en${path}`))).resolves.toEqual({ action: 'temporaryRedirect', target: path, locale: 'vi' })
     }
-    const previewHeaders = headers('wingsgo.vn', '/en/posts/review')
-    const token = await mintPreviewHandoff({ collection: 'posts', documentID: '101', locale: 'en', defaultLocale: 'vi', path: '/posts/review', siteCode: 'wings-go' })
+    const previewHeaders = headers('wingsgo.vn', '/en/posts/cach-doc-lich-khoi-hanh-va-gia')
+    const token = await mintPreviewHandoff({ collection: 'posts', documentID: '101', locale: 'en', defaultLocale: 'vi', path: '/posts/cach-doc-lich-khoi-hanh-va-gia', siteCode: 'wings-go' })
     previewHeaders.set('cookie', `${PREVIEW_HANDOFF_COOKIE}=${token}`)
     await expect(state.resolve(previewHeaders)).resolves.toEqual({ action: 'none' })
   })
