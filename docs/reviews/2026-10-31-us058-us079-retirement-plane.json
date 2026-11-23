@@ -1,0 +1,87 @@
+{
+  "verifiedAt": "2026-10-31T04:15:55.981Z",
+  "project": "WingSide",
+  "closureDate": "2026-10-31",
+  "stories": [
+    {
+      "story": "US-058 Govern approved WingSide imagery",
+      "status": "Đã hủy",
+      "start_date": "2026-08-03",
+      "target_date": "2026-08-03",
+      "grouping": {
+        "mode": "Epic work item",
+        "name": "E08 - Nâng cấp inbound WingSide",
+        "id": "39097efc-5dbe-4e77-b3a6-696ac1d0ce24"
+      },
+      "children": [
+        {
+          "id": "99ec2c3f-8133-4e44-9d49-7b69da06032a",
+          "external_id": "child:US-058-ac-6",
+          "name": "US-058 - Implement only after stakeholder approval of the selection register, architecture decision, validation plan and explicit production release gate.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-08",
+          "target_date": "2026-08-08"
+        },
+        {
+          "id": "ad60f755-9b50-4980-ac06-b95e4adbb967",
+          "external_id": "child:US-058-ac-5",
+          "name": "US-058 - Re-audit all primary navigation routes, all WingSide locales and the 22-tour media relationships before implementation approval.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-07",
+          "target_date": "2026-08-07"
+        },
+        {
+          "id": "8fabbfbb-9d12-40d3-9b3e-817bcd225d4a",
+          "external_id": "child:US-058-ac-4",
+          "name": "US-058 - Design and review a tenant-scoped CMS media-resolution contract that does not silently fall back to the invalid static catalog.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-06",
+          "target_date": "2026-08-06"
+        },
+        {
+          "id": "081b3dab-ae79-40f7-9b40-d128b8dc3efd",
+          "external_id": "child:US-058-ac-3",
+          "name": "US-058 - Exclude every watermark, unverified-rights, foreign or content-mismatched asset from the WingSide public renderer.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-05",
+          "target_date": "2026-08-05"
+        },
+        {
+          "id": "c85f2eca-760b-4c20-b9d7-cf96043a52c7",
+          "external_id": "child:US-058-ac-2",
+          "name": "US-058 - Record provenance, rights evidence, Vietnam/content fit, approval status, focal/crop intent and accessible alt text for every candidate selected for public use.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-04",
+          "target_date": "2026-08-04"
+        },
+        {
+          "id": "7c22596e-3d57-4221-a84c-0286471a0bba",
+          "external_id": "child:US-058-ac-1",
+          "name": "US-058 - Produce and approve a complete media inventory for the seven navigation routes and Plan trip, including every desktop/mobile/fallback placement.",
+          "state": "Đã hủy",
+          "start_date": "2026-08-03",
+          "target_date": "2026-08-03"
+        }
+      ]
+    },
+    {
+      "story": "US-079 WingSide Visual Tour Curation Console & Live Inbound Simulator",
+      "status": "Đã hủy",
+      "start_date": "2026-10-15",
+      "target_date": "2026-10-15",
+      "grouping": {
+        "mode": "Module fallback; native Epic endpoints HTTP 402",
+        "name": "E10 - Nền tảng biên tập & Curation Tour Inbound WingSide",
+        "id": "c9584916-f06c-45e4-9eb1-e3c079e30850"
+      },
+      "children": []
+    }
+  ],
+  "cancelledParents": 2,
+  "cancelledExistingChildren": 6,
+  "preservedChildNamesAndDates": true,
+  "missingDates": 0,
+  "genericChildNames": 0,
+  "proofDescription": "Pending / Chờ bổ sung; original Harness flags 0/0/0/0",
+  "limitation": "Native Epic/work-item-types APIs HTTP 402; US-079 verified in E10 module fallback. Separate custom Proof Status property could not be verified through gated type/property endpoints."
+}

@@ -4,12 +4,25 @@
 
 - **ID:** `US-079`
 - **Title:** WingSide Visual Tour Curation Console & Live Inbound Simulator
-- **Status:** planned
+- **Status:** retired (31/10/2026, owner-directed closure)
 - **Lane:** normal
 - **Epic:** `E10 - Nền tảng biên tập & Curation Tour Inbound WingSide`
 - **Project:** `wingsside`
 
 ---
+
+## Quyết định đóng — 31/10/2026
+
+- Owner yêu cầu đóng vì đã có US khác thay thế và proof; sau đó xác nhận vẫn
+  đóng nếu chưa tìm thấy successor trong workspace. Chưa xác định được một US
+  thay thế đầy đủ hợp đồng WingSide này; US-078 là implementation của WingsGo.
+- Harness `retired`, proof unit/integration/E2E/platform giữ `0`.
+  Plane `Đã hủy`; không ghi nhận các AC dưới đây đã pass hay một lần chạy test mới.
+- Ma trận/checklist bên dưới là kế hoạch kiểm chứng lịch sử được lưu để truy
+  vết, không còn là việc đang chờ thực hiện cho US-079.
+- Consultation và xử lý finding:
+  [review](../../../../reviews/2026-10-31-us058-us079-retirement-review.md),
+  [biên bản đóng](../../../../reviews/2026-10-31-us058-us079-retirement.md).
 
 ## 1. Ma trận Kiểm định Dự kiến (Verification Matrix)
 

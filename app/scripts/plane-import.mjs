@@ -237,6 +237,15 @@ const STORY_TITLE_MAP = {
 }
 
 const CHILD_TASK_TEXT = {
+  'US-093': [
+    { title: 'AC1: Hiển thị đủ lịch khởi hành theo ngày Việt Nam' },
+    { title: 'AC2: Kiểm chứng giá, ưu đãi và ngữ cảnh giữ chỗ' },
+    { title: 'AC3: Đồng bộ bộ lọc và URL của lịch khởi hành' },
+    { title: 'AC4: Hiển thị lịch theo ngày và theo hành trình' },
+    { title: 'AC5: Kiểm chứng SEO, ngôn ngữ và cách ly site' },
+    { title: 'AC6: Kiểm chứng giao diện, a11y và kích thước trang' },
+    { title: 'AC7: Kiểm chứng hồi quy WingsGo, WingSide và WingsGroup' },
+  ],
   'US-086': {
     5: {
       title: 'Tối ưu tốc độ tải, ảnh và kiểm chứng sau phát hành.',
@@ -1686,7 +1695,9 @@ function buildStoryRecords(manifest, { ignoreStoryFilter = false } = {}) {
 }
 
 function deriveEpicDates(records) {
-  const dates = records.map((record) => deriveRecordDates(record.story, record.childTasks.length, record.mapping))
+  const dates = records.map((record) =>
+    deriveRecordDates(record.story, record.childTasks.length, record.mapping),
+  )
   return {
     startDate:
       dates

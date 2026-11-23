@@ -4,7 +4,12 @@
 
 ## 1. Trạng thái (Status)
 
-`planned` (Kế hoạch phát triển giai đoạn tiếp theo — Phase 2)
+`retired` — Đóng backlog E10/US-079 theo chỉ đạo owner ngày 31/10/2026.
+
+US-079 là story duy nhất trong Epic này. Owner xác nhận đã có công việc thay
+thế và yêu cầu vẫn đóng nếu chưa tìm được mã successor. Chưa xác định được
+successor đầy đủ cho hợp đồng WingSide; phần mục tiêu bên dưới được giữ như
+kế hoạch lịch sử. Proof gốc của US-079 không nâng thành pass.
 
 ---
 
@@ -27,7 +32,7 @@ Mục tiêu cốt lõi:
 
 | Story | Tiêu đề | Phân làn | Trạng thái | Mục tiêu chính |
 |---|---|---|---|---|
-| **US-079** | WingSide Visual Tour Curation Console & Live Inbound Simulator | `normal` | `planned` | Triển khai Curation Console Level 3 cho `featuredJourneySelections` trên `wingside.vn`, hỗ trợ kéo thả, picker modal với bộ lọc Inbound, live simulator đa ngôn ngữ và tiền tệ USD/VND. |
+| **US-079** | WingSide Visual Tour Curation Console & Live Inbound Simulator | `normal` | `retired` | Đóng kế hoạch cũ theo owner ngày 31/10/2026; giữ hợp đồng và AC lịch sử trong story packet. |
 
 ---
 

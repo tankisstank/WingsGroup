@@ -1,7 +1,8 @@
 # Harness
 
-The project goal is to provide a reusable operating harness that lets humans and
-agents turn a future product spec into safe, validated work.
+Harness is the operational layer for the implemented WingsGroup multisite
+application. It records intake, story proof, decisions, traces, and follow-up
+work while product contracts and source strategy remain in Markdown.
 
 The app is what users touch. The harness is what agents touch.
 
@@ -54,31 +55,30 @@ Every task has two possible outputs:
 2. Harness delta: docs, templates, validation expectations, backlog items, or
    decision records that make the next task easier.
 
-## Harness v0 Scope
+## Current project scope — October 31, 2026
 
-Harness v0 includes:
-
-- Agent entrypoint.
-- Empty product documentation structure.
-- Feature intake and risk lanes.
-- Story templates.
-- Decision log template.
-- Validation report template.
-- Test matrix placeholder.
-- Harness growth backlog.
-- Durable layer: SQLite database and CLI for operational records.
-
-Harness v0 deliberately excludes:
-
-- A project-specific `SPEC.md`.
-- Pre-sliced product domains.
-- A locked application stack.
-- App source scaffolding.
-- Package scripts.
-- Test runner config.
-- CI workflows.
-
-Those should arrive only when a selected story needs them.
+- The application lives in `app/`: Next.js + Payload, PostgreSQL in production,
+  SQLite for local bootstrap, and Redis support. See `ARCHITECTURE.md`.
+- Product contracts, story packets, decisions, and real test configurations
+  exist. The Rust CLI stores operational records in the local Harness database.
+- Oracle ARM64 production is running `release-us093-8efdbbf`, with
+  `release-us093-8fc1217` retained for rollback. Readiness was rechecked at
+  10:35 ICT: ready, database/Redis up, restart count 0.
+- US-093 has been delivered to production. Automated E2E proof remains `0` in
+  Harness; manual production browser proof is recorded separately. Do not set
+  a proof flag from an unrun suite or infer customer acceptance from deployment.
+- On October 31, the owner retired US-058 and US-079 as superseded backlog,
+  explicitly allowing closure without an identified successor. Both use
+  `retired` in Harness and `Đã hủy` in Plane; original test flags remain `0`.
+  Totals at the October 31 closure checkpoint: 69 implemented, 5 in progress,
+  2 retired, 0 planned.
+  See [closure evidence](reviews/2026-10-31-us058-us079-retirement.md).
+- The dated [release record](../deploy/oracle/release-us093-8efdbbf-20261031/release.md)
+  and [story validation](stories/epics/E07-tour-product-platform/US-093-wingsgo-departure-schedule-v2/validation.md)
+  distinguish new checks from historical integration evidence and untested flows.
+- Use `./scripts/harness.ps1` on Windows (`scripts/harness.cmd` is a wrapper).
+  Its stable repo-local binary is the operational entrypoint; never edit the
+  Harness SQLite database directly to bypass the CLI.
 
 ## US-094 requirements checkpoint — 2026-11-02
 
@@ -313,29 +313,33 @@ A task is done only when:
   `scripts/bin/harness-cli backlog add`.
 - The final response says what changed and what was not attempted.
 
-## Future Validation Ladder
+## Available validation commands
 
-No validation scripts exist yet. When implementation begins, the expected ladder
-is:
+Run app checks from `app/`; confirm `package.json` when choosing a gate:
 
-```text
-validate:quick
-  format, lint, typecheck, unit tests, architecture check
+| Command | Proof |
+| --- | --- |
+| `pnpm run lint` | ESLint |
+| `pnpm exec tsc --noEmit --incremental false` | TypeScript |
+| `pnpm run test:unit` | Vitest unit suite |
+| `pnpm run test:component` | Vitest component suite |
+| `pnpm run test:int` | Integration runner |
+| `pnpm run test:e2e` | Committed browser E2E runner |
+| `pnpm run build` | Production build and standalone preparation |
 
-test:integration
-  backend, database, provider, or service checks as the stack requires
+`validate:quick`, `test:integration`, `test:platform`, and `test:release` are
+not package script names in the current app. Platform/release proof uses the
+relevant story gates, ARM64 native verifier, readiness, logs, and real browser
+checks in the Oracle runbook. Record exact commands, exit codes, and timestamps.
 
-test:e2e
-  user-visible end-to-end flows
+On candidate `8efdbbf`, unit passed 1465/1465 and component passed 488/488 after
+rerunning with `--maxWorkers=2` to resolve a concurrent-run timeout. Build,
+TypeScript, and lint passed. Those are October 31 release results; a later docs
+update does not constitute another test run.
 
-test:platform
-  shell, mobile, desktop, or deployment smoke checks as the stack requires
-
-test:release
-  full suite, log checks, and performance smoke
-```
-
-Agents must not claim these commands pass until they exist and have been run.
+For CLI records, proof flags use `0` or `1`; trace outcomes are `completed`,
+`blocked`, `partial`, or `failed`. Query matrix after updates because CLI
+validation errors can be printed without a nonzero shell exit code.
 
 ## US-094 implementation checkpoint — 2026-11-04
 

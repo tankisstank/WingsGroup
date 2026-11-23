@@ -1,5 +1,9 @@
 # Design — US-079: WingSide Visual Tour Curation Console & Live Inbound Simulator
 
+> **Hồ sơ lịch sử — 31/10/2026:** US-079 đã đóng (`retired`) theo chỉ đạo
+> owner. Thiết kế dưới đây là phương án cũ; không xác nhận đã triển khai trên
+> WingSide. Xem quyết định và provenance của proof trong `validation.md`.
+
 ## 1. Kiến trúc Tổng thể & Kế thừa từ US-078
 
 Tính năng được xây dựng trên nền tảng kiến trúc **Level 3 Interactive Curation Console & Live Simulator** đã được chứng minh hiệu quả tại WingsGo (`US-078`), đồng thời tinh chỉnh các lớp logic để tương thích hoàn toàn với hệ thống tour Inbound của WingSide.

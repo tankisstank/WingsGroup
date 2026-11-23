@@ -1,5 +1,15 @@
 # Exec Plan — US-093
 
+## Kết quả thực hiện — 31/10/2026
+
+- Phase 0–5 và xử lý finding release review đã thực hiện; chi tiết bằng chứng theo ngày nằm trong `validation.md`. Các phase bên dưới là kế hoạch gốc để đối chiếu.
+- Lần phát hành đầu: `release-us093-8fc1217`; bản bổ sung hiện đang chạy: `release-us093-8efdbbf`, từ commit `8efdbbf74bef99dad68c478b74699e5ea73bf3bd`, cutover lúc 09:38 ICT.
+- Bản bổ sung có ảnh nền biểu đồ, thu gọn tháng trống và footer VI/EN. Không có schema/migration mới; không sửa dữ liệu thương mại production.
+- Cổng release: build/TypeScript/lint exit 0, unit 1465/1465, component 488/488; backup mã hóa + restore tạm đạt 6 site / 6 homepage; migration status 52/52 applied. Không xác nhận prompt reset do dòng `dev` cũ.
+- Production được kiểm tra lại 10:35 ICT: current `8efdbbf`, previous `8fc1217`, image khớp, readiness ready, restart 0. Biên bản: `deploy/oracle/release-us093-8efdbbf-20261031/release.md`.
+- Harness `implemented`; E2E tự động chưa có proof, không đổi thành pass. Plane đánh dấu đã bàn giao, chưa nghiệm thu. Lần bổ sung không chạy lại integration/E2E, JS-off/cache mutation hoặc gửi lead/email production.
+- Intake triển khai #172, trace #344; cập nhật tài liệu/Harness theo trạng thái mới qua intake #173.
+
 ## Mục tiêu
 
 Dựng lại `/lich-khoi-hanh` của WingsGo theo prototype v2, dựa trên dữ liệu và quy tắc thương mại có sẵn. Hợp đồng nằm trong `design.md`, tiêu chí nghiệm thu trong `overview.md`.

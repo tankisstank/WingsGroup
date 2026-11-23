@@ -2,7 +2,18 @@
 
 ## 1. Trạng thái (Status)
 
-`planned` (Kế hoạch triển khai giai đoạn sau cho WingSide)
+`retired` — Đã đóng theo chỉ đạo chủ dự án ngày **31/10/2026**.
+
+Người dùng xác nhận backlog đã có US khác thay thế và proof, đồng thời yêu cầu
+vẫn đóng nếu không tìm được mã thay thế. Đã đối chiếu: US-078 có curation
+console/simulator nhưng thuộc **WingsGo**; chưa tìm thấy tài liệu chứng minh
+một US thay thế toàn bộ hợp đồng WingSide của US-079. Không gán successor theo
+suy đoán và không nâng cờ test từ `0` thành pass.
+
+Plane dùng `Đã hủy` với lý do đóng backlog cũ theo owner; giữ ngày kế hoạch
+15/10/2026 và ghi ngày đóng 31/10 trong biên bản. Hợp đồng, baseline, mục tiêu và AC bên dưới
+giữ như **kế hoạch lịch sử**, không còn là backlog triển khai hiện hành.
+Xem [biên bản đóng](../../../../reviews/2026-10-31-us058-us079-retirement.md).
 
 ## 2. Phân làn (Lane)
 

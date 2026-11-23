@@ -12,8 +12,9 @@ Story chỉ đóng khi:
 
 - Implementation và QA local đã xong.
 - Codex release review: **GO có điều kiện**. Mọi finding P2/P3 đã sửa hoặc đã có bằng chứng bổ sung (xem mục Release).
-- Toàn bộ gate xanh: lint 0 lỗi, `tsc` 0 lỗi, unit 1463/1463, component 482/482, integration 39/39, build thành công.
-- **Đã phát hành production** `release-us093-8fc1217` ngày 31/10/2026 (xem mục "Release production").
+- Gate candidate `8efdbbf`: lint 0 lỗi / 484 warning, `tsc` và build exit 0, unit 1465/1465, component chạy lại với `--maxWorkers=2` đạt 488/488. Integration 39/39 là bằng chứng lịch sử của vòng trước; chưa chạy lại integration/E2E suite cho release bổ sung.
+- **Production hiện tại:** `release-us093-8efdbbf`, phát hành ngày 31/10/2026 lúc 09:38 ICT; bản `release-us093-8fc1217` được giữ để rollback. Kiểm lại chỉ đọc lúc 10:35 ICT: image đúng, app running/restart 0, readiness `ready`, database/Redis `up`, leadDelivery `configured`.
+- Harness `implemented`, proof unit/integration/platform = `1`, E2E = `0`. Plane ghi nhận bàn giao production theo evidence; chưa xác nhận khách hàng nghiệm thu và không nâng proof thành `Full`.
 
 ## Quyết định stakeholder
 
@@ -407,3 +408,35 @@ Chi tiết trong `phase0-baseline.md`. Tóm tắt:
 | AC5 | SSR: 17/17 link tour; robots/canonical đúng cho các URL có tham số; `/en` chỉ còn tên tour chưa dịch (D11). Test revalidate VI/EN 4/4. Trên production build: sửa giá và unpublish/publish qua REST, VI và EN đổi ngay | Đạt |
 | AC6 | Payload cùng inventory: HTML −33%/−26%, Flight −47%/−38%. Không cuộn ngang ở 10 độ rộng. Không lỗi console. Bàn phím/focus. Ảnh 1440/768/390 VI và EN. Nút nổi mobile đã xử lý. Tắt JS: đủ row và CTA | Đạt |
 | AC7 | Trên cùng DB: WingsGo `/`, `/tour`, thị trường, chi tiết tour, `/en/tour`, WingSide và WingsGroup giống từng byte. lint 0 lỗi, `tsc` 0 lỗi, unit 1463/1463, component 482/482, integration 39/39, build thành công (HEAD `1df29dc`) | Đạt |
+
+## Phát hành bổ sung — `release-us093-8efdbbf` (31/10/2026, 09:38 ICT)
+
+- Candidate chính xác: `8efdbbf74bef99dad68c478b74699e5ea73bf3bd`. Không thay đổi code ứng dụng trong phiên deploy.
+- Phạm vi: ảnh nền biểu đồ, thu gọn tháng không có đợt và footer biểu đồ VI/EN.
+- Preflight: production `release-us093-8fc1217` healthy, image khớp, còn 11 GB; 52/52 migration đã applied.
+- `pnpm run build`: exit 0, 20/20 trang tĩnh; `pnpm exec tsc --noEmit --incremental false`: exit 0; `pnpm run lint`: exit 0, 0 lỗi / 484 warning.
+- `pnpm run test:unit`: 1465/1465. Component lần đầu timeout 5 giây tại một test WingSide khi chạy cùng build/unit; `pnpm run test:component --maxWorkers=2` chạy lại đạt 488/488, exit 0, không sửa test/code.
+- Đóng gói bằng PowerShell và `C:\Windows\System32\tar.exe`: ZIP hợp lệ 35.135.848 byte, 3.848 entry, có fonts, không có `public/media`. SHA-256 upload khớp `939bb8bb1c8e3f377496e934593e16306323a2637244477101278b78ce57d64b`.
+- Codex consultation candidate mới: `deploy/oracle/release-us093-8efdbbf-20261031/codex-review.md`. Không có P1 hoặc P2/P3 trong diff ứng dụng. P2 của runbook là giải nén hỏi ghi đè `relink.sh`: **đã xử lý trong lần deploy này** bằng `unzip -oq release-clean.zip < /dev/null`, giải nén/build thành công. Runbook đã được sửa trong đợt đối soát tài liệu cùng ngày bên dưới.
+- Build app ARM64 trên VPS: Sharp 0.34.2, Sharp của Next 0.34.5 và tối ưu WebP/PNG/AVIF đều pass trên `linuxmusl-arm64`.
+- App image: `sha256:3acc4453df1e9ba985e449edcaff520ff568cfbe0033acb7d5b221abfe195149`.
+- Ops image: `sha256:13c723d91ee97c9d2841b9e2f504a5b5fe64d55a27ecfa1224dfb4c57d2c9c85`, kiến trúc ARM64, revision label khớp candidate.
+- Backup production mã hóa mới được giữ tại release trên VPS. Restore vào database tạm `wingstravel_restore_us093_8efdbbf` thành công: 6 site hoạt động, 6 homepage published, checksum khớp; đã xóa **database tạm do phiên này tạo**. Backup SHA-256: `2eb3d1dd34f5a6b0ddc7e8a74653bc50c481873b7907865611fb7b8b9a413c26`.
+- **Ngoại lệ migration:** `pnpm payload migrate` dừng ở prompt cảnh báo mất dữ liệu vì dòng `dev` cũ. Không xác nhận; đã dừng riêng container ops của phiên này. `pnpm payload migrate:status` chạy từ đúng candidate ops image: exit 0, 52 dòng `Yes`, không pending. Không reset schema/xóa dòng `dev`/ghi migration production.
+- Cutover dùng script Bước 7 của runbook: exit 0; readiness đạt sau lần khởi động đầu. `current = release-us093-8efdbbf`, `previous = release-us093-8fc1217`, `PREVIOUS_RELEASE` khớp `previous`, container đúng app image mới, restart count 0.
+- Readiness sau deploy: `database=up`, `redis=up`, `leadDelivery=configured`, `status=ready`. Đĩa còn 9,6 GB trước khi dọn archive do phiên này tạo.
+- Browser production (`agent-browser`): VI và EN đều có 211 CTA / 49 tour; ảnh nền thật đã tải, 8 cột tháng có dữ liệu; footer VI `Cao điểm: Tháng 11/2026 với 83 đợt`, EN `Peak: Nov 2026 with 83 departures`, cùng ngày cập nhật 30/10/2026.
+- Click cột tháng 11: URL có `month=2026-11`, `aria-pressed=true`. VI không cuộn ngang tại 360/390/768/1024/1440; EN 390 không cuộn ngang; đã xem ảnh VI 1440/390 và EN 1440. Browser không có page error hoặc console error.
+- HTTP smoke: WingsGo `/`, `/tour`, `/en/tour`, `/lien-he`, WingSide và WingsGroup đều 200. URL có lọc VI `?market=korea` và EN `?airline=VN` đều 200, `noindex, follow`.
+- Ảnh và biên bản: `deploy/oracle/release-us093-8efdbbf-20261031/`.
+- Chưa chạy lại integration/E2E suite, JS-off/cache-mutation hay gửi lead/email production trong lần deploy bổ sung này. Bằng chứng trước vẫn được giữ riêng ở trên; không xem là kiểm chứng mới.
+
+## Đối soát tài liệu và Harness — 31/10/2026
+
+- Intake #173 tiếp nối deploy intake #172 / trace #344; không phát hành thêm ứng dụng.
+- Đối chiếu production chỉ đọc lúc 10:35 ICT xác nhận current/previous, immutable image, readiness và restart count như phần tóm tắt; còn khoảng 10 GB đĩa.
+- README, docs index, Architecture và Harness mô tả ứng dụng đã triển khai, PostgreSQL/Redis production và entrypoint PowerShell hiện hành. Overview/execplan phân biệt kết quả đã thực hiện với baseline/kế hoạch lịch sử.
+- Runbook Oracle sửa Windows ZIP, upload/giải nén `relink.sh`, immutable Docker image ID, truyền kín `DATABASE_URL`, kiểm migration status trước khi ghi, dừng tại legacy `dev` khi có pending/chưa rõ. Backup/restore và rollback nguyên tử được giữ. Backlog #10 đã đóng `implemented`; báo cáo `deploy/oracle/release-us093-8efdbbf-20261031/runbook-update-report.md` ghi bash syntax 5/5 và PowerShell parser 5/5, không chạy lại deploy.
+- Sửa script Plane để giữ đủ 7 AC (trước bị cắt ở 6) và tôn trọng ngày mapping rõ ràng. US-093 dùng cửa sổ delivery 30–31/10/2026; đây là mốc delivery chung, không suy ra ngày hoàn thành riêng của từng AC. Tên task ngắn; nội dung tiêu chí đầy đủ giữ ở description.
+- `node --test app/scripts/plane-import.test.mjs`: exit 0, 5/5; kiểm đủ AC7, ngày mapping/override, fallback cũ và từ chối ngày target trước start. `pnpm exec eslint scripts/plane-import.mjs scripts/plane-import.test.mjs`: exit 0. Preview Plane: 1 story / 7 task, `Đã bàn giao`, proof vẫn Partial.
+- Kết quả sync/API cuối cùng và trace Harness được lưu trong `deploy/oracle/release-us093-8efdbbf-20261031/docs-harness-update.md`.

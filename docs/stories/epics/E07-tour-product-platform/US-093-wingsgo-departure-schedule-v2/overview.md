@@ -1,8 +1,16 @@
 # US-093 — WingsGo Lịch khởi hành v2
 
-## Hành vi hiện tại
+## Trạng thái hiện tại — 31/10/2026
 
-Trang `/lich-khoi-hanh` của WingsGo (`TourSchedulePage` trong `StructuredPages.tsx`, client `ScheduleInteractiveDepartures.tsx`) đang có các vấn đề sau:
+- Đã bàn giao production `release-us093-8efdbbf` lúc 09:38 ICT; giữ `release-us093-8fc1217` và image bất biến để rollback.
+- Kiểm tra lại lúc 10:35 ICT: image candidate khớp, readiness `ready`, database/Redis `up`, lead delivery `configured`, restart 0, đĩa còn khoảng 10 GB.
+- Trang VI/EN dùng `WingsGoScheduleBrowser`, đủ 211 đợt / 49 tour ở lần kiểm chứng phát hành. Biểu đồ có ảnh nền tour cùng site, thu gọn tháng trống, cập nhật ngày và số đợt cao điểm trong footer.
+- Build/TypeScript/lint pass; unit 1465/1465, component 488/488. Integration 39/39 là bằng chứng trước đó; chưa chạy lại integration/E2E hoặc gửi lead thật trong lần phát hành bổ sung.
+- Harness giữ `implemented`, proof E2E `0`; Plane ghi nhận **Đã bàn giao**, chưa có xác nhận nghiệm thu. Đầy đủ bằng chứng và giới hạn trong `validation.md` và `deploy/oracle/release-us093-8efdbbf-20261031/release.md`.
+
+## Baseline trước US-093 (lịch sử)
+
+Trước khi triển khai US-093, trang `/lich-khoi-hanh` của WingsGo (`TourSchedulePage` trong `StructuredPages.tsx`, client cũ `ScheduleInteractiveDepartures.tsx`) có các vấn đề sau:
 
 - Hero ghi "177 đợt • giá từ Liên hệ". Có hai nguyên nhân độc lập:
   - `getLowestPrice` nhận cả 0, số âm và NaN.
@@ -13,7 +21,7 @@ Trang `/lich-khoi-hanh` của WingsGo (`TourSchedulePage` trong `StructuredPages
 - Cột "Ngày về" luôn ghi "Theo lịch bay". Ba thẻ "🔥 … BÁN CHẠY" không có số liệu chứng minh.
 - Link CTA gửi ngày bằng `.slice(0,10)` theo UTC. Đợt lưu dạng `…T17:00:00Z` sẽ gửi ngày sớm hơn ngày khách thấy.
 
-## Hành vi mục tiêu
+## Hành vi đã triển khai
 
 Trang `/lich-khoi-hanh` của `wings-go` được dựng lại theo prototype v2, cùng ngôn ngữ thiết kế với `/tour` (US-092):
 
