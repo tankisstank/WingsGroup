@@ -271,7 +271,7 @@ export const TourDepartureMatrix = ({
                       ? departure.variantRef
                       : null
                   const commerceVerified = Boolean(departure.commerceVerified)
-                  const isSellable = canHoldSeat(departure)
+                  const isSellable = canHoldSeat(departure, context?.hydrationTime)
                   const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
                   const originalPrice =
                     departure.originalPrice &&
@@ -374,7 +374,7 @@ export const TourDepartureMatrix = ({
         <div className="grid gap-3 sm:hidden" data-od-id="departureList">
           {visible.map((departure) => {
             const commerceVerified = Boolean(departure.commerceVerified)
-            const isSellable = canHoldSeat(departure)
+            const isSellable = canHoldSeat(departure, context?.hydrationTime)
             const currentPrice = formatTourPrice(departure.priceFrom, departure.currency)
             const isSelected = effectiveSelectedId !== undefined && effectiveSelectedId !== null && String(effectiveSelectedId) === String(departure.id)
             const dateStr = formatTourDate(departure.departureDate, locale) || '—'

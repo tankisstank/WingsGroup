@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import React from 'react'
+import React, { act } from 'react'
+import { hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TourDetailPage } from '@/tours/StructuredPages'
@@ -92,6 +94,37 @@ describe('US-027 Slice 4: Departure Matrix Sync & Sticky Conversion Bar componen
       },
     },
   }
+
+  it.each([
+    '2026-11-23T23:59:59.000Z',
+    '2026-11-23T16:59:59.000Z',
+  ])('hydrates the server departure selection across midnight from %s', async (before) => {
+    const initialRenderTime = Date.parse(before)
+    const departureDate = '2026-11-23T12:00:00.000Z'
+    const departure = { ...sampleTourData.departures[0], departureDate }
+    const data = { ...sampleTourData, departures: [departure], nextDeparture: { ...departure, date: departureDate } }
+    const page = <TourDetailPage data={data} initialRenderTime={initialRenderTime} locale="vi" siteCode="wings-go" />
+    const container = document.createElement('div')
+    const onRecoverableError = vi.fn()
+    let root: Root | undefined
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(initialRenderTime)
+      container.innerHTML = renderToString(page)
+      const firstRow = container.querySelector('[data-od-id="tour-departure-row"]')
+      expect(firstRow).toBeTruthy()
+      vi.setSystemTime(initialRenderTime + 2000)
+      await act(async () => { root = hydrateRoot(container, page, { onRecoverableError }) })
+      expect(onRecoverableError.mock.calls.map(([error]) => String(error))).toEqual([])
+      expect(container.querySelector('[data-od-id="tour-departure-row"]')).toBe(firstRow)
+      if (before.includes('16:59')) {
+        expect(firstRow?.querySelector('[href*="intent=hold-seat"]')).toBeNull()
+      }
+    } finally {
+      await act(async () => root?.unmount())
+      vi.useRealTimers()
+    }
+  })
 
   it('renders departure table with accurate dates, prices, status badges and CTA links', () => {
     const { container } = render(

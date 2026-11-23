@@ -749,6 +749,7 @@ const resolveStructuredTourPage = async ({
       return (
         <TourDetailPage
           data={tourData}
+          initialRenderTime={Date.now()}
           discoveryContext={
             enquiryContext.discovery ? { discovery: enquiryContext.discovery } : undefined
           }
@@ -767,6 +768,7 @@ const resolveStructuredTourPage = async ({
     return (
       <TourDetailPage
         data={tourData}
+        initialRenderTime={Date.now()}
         hotlines={hotlines}
         locale={getCopyLocale(locale)}
         presentation="retail"

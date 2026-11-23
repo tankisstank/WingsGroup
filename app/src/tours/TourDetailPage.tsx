@@ -448,7 +448,7 @@ export const RetailDecisionRail = ({
   const retailCtaIntent: TourInquiryIntent = cta.mode || tour.bcfg?.ctaStyle || 'hold-seat'
 
   const nextDepDate = nextDeparture?.departureDate ? new Date(nextDeparture.departureDate) : null
-  const now = new Date()
+  const now = new Date(context?.hydrationTime ?? Date.now())
   const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const hasFutureDeparture = Boolean(
     nextDeparture &&
@@ -460,7 +460,7 @@ export const RetailDecisionRail = ({
   const isSoldOut = nextDeparture?.availabilityStatus === 'sold-out'
   const commerceVerified = Boolean(nextDeparture?.commerceVerified)
   const isSellable = !isPrivateTour && (siteCode === 'wings-go'
-    ? canHoldSeatDeparture(nextDeparture)
+    ? canHoldSeatDeparture(nextDeparture, now)
     : hasFutureDeparture && !isSoldOut && commerceVerified)
   const effectiveRetailIntent: TourInquiryIntent = isPrivateTour
     ? 'request-quote'
@@ -1187,7 +1187,7 @@ const TourDecisionHeader = ({
   const hasCollage = galleryImages.length >= 3
 
   const nextDepDate = nextDeparture?.departureDate ? new Date(nextDeparture.departureDate) : null
-  const now = new Date()
+  const now = new Date(context?.hydrationTime ?? Date.now())
   const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const hasFutureDeparture = Boolean(
     nextDeparture &&
@@ -2902,7 +2902,7 @@ const StickyBookingCTASection = ({
 
   const isPrivateTour = Boolean(context?.isPrivateTour)
   const nextDepDate = nextDeparture?.departureDate ? new Date(nextDeparture.departureDate) : null
-  const now = new Date()
+  const now = new Date(context?.hydrationTime ?? Date.now())
   const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const hasFutureDeparture = Boolean(
     !isPrivateTour &&
@@ -2914,7 +2914,7 @@ const StickyBookingCTASection = ({
   const isSoldOut = nextDeparture?.availabilityStatus === 'sold-out'
   const commerceVerified = Boolean(nextDeparture?.commerceVerified)
   const isSellable = !isPrivateTour && (resolveTourSiteCode(siteCodeProp, presentation) === 'wings-go'
-    ? canHoldSeatDeparture(nextDeparture)
+    ? canHoldSeatDeparture(nextDeparture, now)
     : hasFutureDeparture && !isSoldOut && commerceVerified)
   const stickySubtitle = isPrivateTour
     ? 'Lịch riêng theo đoàn • Nhận báo giá'
@@ -3158,6 +3158,7 @@ const RetailTourJumpNav = ({
 
 export const TourDetailPage = ({
   data,
+  initialRenderTime,
   discoveryContext,
   enquiryForm,
   hotlines,
@@ -3166,6 +3167,7 @@ export const TourDetailPage = ({
   siteCode: siteCodeProp,
 }: {
   data: TourResolvedData
+  initialRenderTime?: number
   discoveryContext?: Omit<TourEnquiryContext, 'source' | 'tourId' | 'tourSlug' | 'tourTitle'>
   enquiryForm?: FormType | null
   hotlines?: HotlineItem[]
@@ -3242,6 +3244,7 @@ export const TourDetailPage = ({
     <TourDepartureSelectionProvider
       departures={data.departures}
       initialDeparture={data.nextDeparture}
+      initialRenderTime={initialRenderTime}
       locale={locale}
     >
       {(() => {

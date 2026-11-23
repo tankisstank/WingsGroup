@@ -48,6 +48,7 @@ export const findBestDeparture = (deps: DepartureCardViewModel[]) => {
 }
 
 type TourDepartureSelectionContextType = {
+  hydrationTime?: number
   departures: DepartureCardViewModel[]
   selectedDeparture: DepartureCardViewModel | null
   setSelectedDeparture: (departure: DepartureCardViewModel | null) => void
@@ -89,15 +90,19 @@ export const TourDepartureSelectionProvider = ({
   children,
   departures = [],
   initialDeparture = null,
+  initialRenderTime,
   initialCity = '',
   locale = 'vi',
 }: {
   children: React.ReactNode
   departures?: DepartureCardViewModel[]
   initialDeparture?: DepartureCardViewModel | null
+  initialRenderTime?: number
   initialCity?: string
   locale?: SupportedLocaleCode | string
 }) => {
+  const [hydrationTime, setHydrationTime] = useState(initialRenderTime)
+  React.useEffect(() => setHydrationTime(undefined), [])
   const [selectedDeparture, setSelectedDepartureState] = useState<DepartureCardViewModel | null>(
     initialDeparture ?? findBestDeparture(departures),
   )
@@ -249,6 +254,7 @@ export const TourDepartureSelectionProvider = ({
   return (
     <TourDepartureSelectionContext.Provider
       value={{
+        hydrationTime,
         departures,
         selectedDeparture,
         setSelectedDeparture,

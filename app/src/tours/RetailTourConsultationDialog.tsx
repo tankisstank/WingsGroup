@@ -57,7 +57,7 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
 
   // Derive sellable status for Honest Commerce price display
   const nextDepDate = selectedDeparture?.departureDate ? new Date(selectedDeparture.departureDate) : null
-  const now = new Date()
+  const now = new Date(context?.hydrationTime ?? Date.now())
   const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const hasFutureDeparture = Boolean(
     !isPrivateTour &&
