@@ -25,14 +25,15 @@ const isPublicMediaRoute = (value: string): boolean => {
 
   try {
     const url = new URL(value)
-    const host = url.hostname.toLowerCase()
+    const host = url.hostname.toLowerCase().replace(/^www\./, '')
     return (
       (host === 'wingsgroup.vn' ||
-        host === 'www.wingsgroup.vn' ||
         host === 'wingsgo.vn' ||
-        host === 'www.wingsgo.vn' ||
+        host === 'wingside.vn' ||
         host === 'wingsside.vn' ||
-        host === 'www.wingsside.vn' ||
+        host === 'wingsplus.vn' ||
+        host === 'wingscare.wingsgroup.vn' ||
+        host === 'wingspass.wingsgroup.vn' ||
         host === 'localhost' ||
         host === '127.0.0.1') &&
       url.pathname.startsWith('/media/')

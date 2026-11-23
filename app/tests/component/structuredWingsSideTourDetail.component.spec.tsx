@@ -1,5 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import React from 'react'
+import React, { act } from 'react'
+import { hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TourDetailPage } from '@/tours/StructuredPages'
@@ -62,6 +64,49 @@ const data: TourResolvedData = {
 afterEach(cleanup)
 
 describe('consultative TourDetailPage contract', () => {
+  it('hydrates the server price then updates the quote when verification expires', async () => {
+    const expiry = Date.parse('2026-11-24T10:00:00Z')
+    const departure = {
+      availabilityStatus: 'open', currency: 'USD', expiresAt: new Date(expiry).toISOString(),
+      priceBasis: 'per-person', priceFrom: 180, verifiedAt: '2026-11-23T10:00:00Z',
+    }
+    const fixture: TourResolvedData = {
+      ...data,
+      nextDeparture: departure,
+      sectionOrder: ['departures'],
+      sectionVisibility: ['departures'],
+      tour: { ...data.tour, tourType: 'group' },
+    }
+    const page = (
+      <TourDetailPage
+        data={fixture}
+        initialRenderTime={expiry - 1}
+        locale="en"
+        presentation="consultative"
+        siteCode="wing-side"
+      />
+    )
+    const container = document.createElement('div')
+    const recover = vi.fn()
+    let root: Root | undefined
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(expiry - 1)
+      container.innerHTML = renderToString(page)
+      const panel = container.querySelector('[data-od-id="tour-price"]')
+      expect(panel?.textContent).toContain('180')
+      vi.setSystemTime(expiry)
+      await act(async () => { root = hydrateRoot(container, page, { onRecoverableError: recover }) })
+      expect(recover).not.toHaveBeenCalled()
+      expect(container.querySelector('[data-od-id="tour-price"]')).toBe(panel)
+      expect(panel?.textContent).toContain('On request')
+      expect(panel?.textContent).not.toContain('180')
+    } finally {
+      await act(async () => root?.unmount())
+      vi.useRealTimers()
+    }
+  })
+
   it('renders one CMS enquiry form with stable form and submit markers', () => {
     render(
       <TourDetailPage

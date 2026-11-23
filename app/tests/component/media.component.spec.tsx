@@ -22,6 +22,18 @@ vi.mock('next/image', () => ({
 }))
 
 describe('Media & ImageMedia Tenant Delivery (AC6 WP1)', () => {
+  it.each(['wingside.vn', 'www.wingside.vn', 'wingsplus.vn', 'wingscare.wingsgroup.vn', 'wingspass.wingsgroup.vn'])(
+    'serves the absolute CMS fallback directly on %s',
+    (host) => {
+      const url = `https://${host}/media/tour-cover.webp`
+      const resource = { url, width: 640, height: 480, mimeType: 'image/webp', alt: 'Cover' } as MediaType
+      const { container } = render(<Media resource={resource} />)
+      const img = container.querySelector('img')
+      expect(img?.getAttribute('src')).toContain(url)
+      expect(img?.getAttribute('data-unoptimized')).toBe('true')
+    },
+  )
+
   it.each(['avif', 'webp'] as const)('preloads only the first available %s source with the rendered slot size', (format) => {
     const resource = {
       url: '/media/cover.jpg',
