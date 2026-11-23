@@ -45,3 +45,22 @@ Rà soát sau bản `a9fceb74` phát hiện cache Next Image cho ảnh có thể
 Build app và operations từ cùng source, đối chiếu SHA-256, kiến trúc, revision và từng layer. App đã nạp theo digest và kiểm AVIF bằng Sharp 0.34.2 trên CPU ARM64 thật. Origin QA dùng bản sao PostgreSQL loại dữ liệu lead/job, Redis riêng, mount media chỉ đọc. HTML tour 7C có ảnh bìa và khối giữ chỗ. Bốn lần đọc ảnh đã đối chiếu với đúng byte nguồn. Hai lượt WingsGroup đều trả `no-store`. Fixture đã dọn. Production vẫn phục vụ `5be32d77`, readiness đạt và số restart bằng 0. [Receipt artifact và origin](bfc24aa6-arm64.json)
 
 Sau khi nạp app, VPS còn 465,9 MiB ngoài dự phòng. Riêng bước nạp operations ước cần 2.840,0 MiB, thiếu 2.374,1 MiB. Archive operations đang ở máy build. Còn kiểm CMS/US-077, p95, LCP/TBT/CLS đúng SHA, Safari iOS thật và CDN sau phát hành. Chưa chuyển traffic.
+
+## 24/11 · Tour 7C và giữ chỗ trên bản bfc24aa6
+
+**Tour 7C mobile trượt LCP và TBT trên origin QA ARM64.** Dùng hai image đã xác minh, quota mỗi app 1,5 CPU/1.800 MiB, cùng dữ liệu QA, Chrome 158 và Lighthouse 13.5.0 qua HTTP/2. Đủ 5 cặp A/A, 5 cặp A/B, 20 JSON và 20 HTML Lighthouse kèm trace và DevTools log. Phát lại tái lập LCP mô phỏng và TBT trong 0,01 ms ở cả 20 lượt. Không có request cùng site lỗi hay cảnh báo Lighthouse. Field CWV là N/A. [Số liệu từng lượt, kiểm chức năng và SHA-256 của hồ sơ gốc](tour-7c-bfc24aa6.json)
+
+| Tour 7C ở 390 px | 389f745f | bfc24aa6 | Ngưỡng |
+| --- | ---: | ---: | ---: |
+| LCP Lighthouse mô phỏng, trung vị | 5.557 ms | 5.646 ms | ≤2.500 ms |
+| LCP Chrome quan sát, trung vị | 2.859 ms | 3.091 ms | ≤2.500 ms |
+| TBT trung vị | 397 ms | 421,5 ms | ≤200 ms |
+| CLS cao nhất | 0,000237 | 0,000237 | ≤0,1 từng lượt |
+| Tổng byte tải cao nhất | 811.838 | 813.115 | ≤2 MiB thiết yếu |
+| TTFB của 20 GET tuần tự, trung vị / p95 | 767 / 890 ms | 758 / 910 ms | theo baseline |
+
+LCP mô phỏng B chậm hơn ở cả năm cặp. Trung vị chênh lệch trong cặp là 114 ms, dưới nhiễu A/A 126 ms. Chưa chứng minh được cải thiện. Số liệu độc lập 20 GET dùng kết nối HTTP/2 ấm, tất cả trả 200. Lần làm ấm đầu tiên gặp 502 khi tunnel vừa khởi động. Sau khi kiểm readiness ở cả hai upstream, đã lấy đủ 20 mẫu hợp lệ cho mỗi bản.
+
+Ảnh bìa thực tải là AVIF 640 px. Cùng phần tử ảnh trên B, ba trace gán lần vẽ LCP cho ảnh giữ chỗ SVG và hai trace gán cho AVIF. Đối chiếu vùng giữa ảnh với khung hình cuối trong filmstrip, khung hình đầu tiên thấy ảnh thật xuất hiện sau khi tải xong AVIF từ 546 tới 752 ms. Đây là thời điểm lấy mẫu. Phát lại chỉ giảm số byte của bảy bảng biến thể ảnh cho LCP mô phỏng giảm 150 ms ở năm lượt, bằng kết quả giả định bỏ toàn bộ Flight. Đối chứng độc lập cho thấy giảm 128 byte cũng đã làm mô hình nhảy 75–150 ms. Chưa chứng minh được hiệu quả thực tế của việc cắt các bảng ảnh. Chưa dùng kết quả này để đổi CMS hoặc mở rộng đo sáu tuyến.
+
+Chromium kiểm cuộn tới lịch trình, mở và đóng hộp thoại đợt 198. Kiểm riêng trên chính `bfc24aa6` ở 390 và 1.440 px gửi hai yêu cầu giữ chỗ tour 127/đợt 198, cả hai nhận HTTP 202. DB QA có đúng hai lead. Tự điền sang tour 121 và trang Liên hệ đạt ở cả hai chiều rộng, không lỗi trang. DB/Redis tạm đã thu hồi, SMTP và worker gửi thư tắt trong fixture. Production vẫn chạy `5be32d77`. WGCORE-223 tiếp tục Đang thực hiện.
