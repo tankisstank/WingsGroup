@@ -260,6 +260,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {
+    autoGenerate: !localPreviewStore && process.env.PAYLOAD_IMPORT_ORIGINALS_ONLY !== 'true',
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {
