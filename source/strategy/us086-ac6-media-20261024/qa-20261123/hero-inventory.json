@@ -137,5 +137,66 @@
       "missingThumbnails": []
     }
   },
-  "sha256": "5f93475b5f001dc519ca366e381d20a407307d1b8c8149d8cdfa177f7abb97d6"
+  "sha256": "5f93475b5f001dc519ca366e381d20a407307d1b8c8149d8cdfa177f7abb97d6",
+  "thumbnailTrial": {
+    "sharp": "0.34.2",
+    "quality80": {
+      "passed": 29,
+      "total": 33,
+      "maxBytes": 56654,
+      "matchingAlpha": 33
+    },
+    "quality72OnFourFailures": [
+      {
+        "id": 1208,
+        "quality80": 51668,
+        "quality72": 43778,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1218,
+        "quality80": 56654,
+        "quality72": 48494,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1235,
+        "quality80": 51880,
+        "quality72": 44038,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1258,
+        "quality80": 54448,
+        "quality72": 46422,
+        "sameAlpha": true,
+        "passed": true
+      }
+    ],
+    "directFromOriginal1192": {
+      "mediaID": 1192,
+      "sourceSHA256": "b61762cf9c95550ad899177bbb9cf3b357cef2b59642df9ac361c1f31248b54a",
+      "sharp": "0.34.2",
+      "results": {
+        "png": {
+          "width": 300,
+          "height": 168,
+          "alpha": true,
+          "bytes": 165074,
+          "format": "png"
+        },
+        "webp": {
+          "width": 300,
+          "height": 168,
+          "alpha": true,
+          "bytes": 22190,
+          "format": "webp"
+        }
+      },
+      "passes": true
+    }
+  }
 }
