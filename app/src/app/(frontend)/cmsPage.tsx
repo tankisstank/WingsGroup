@@ -5,7 +5,7 @@ import { PreviewStatusBanner } from '@/components/PreviewStatusBanner'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { notFound } from 'next/navigation'
-import React, { cache } from 'react'
+import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
@@ -85,10 +85,6 @@ import { getAuthorizedPreviewHandoff } from '@/utilities/previewHandoff'
 import { isStructuredTourWrapper } from '@/tours/publicTourRoute'
 import { getWingsGoSourcePath, WINGSGO_INTRODUCTION_PATH } from '@/utilities/wingsGoPageRoles'
 
-const readRoutePage = cache((locale: SupportedLocaleCode, requestedPath: string) =>
-  queryPageByPath({ locale, requestedPath }),
-)
-
 type CmsPathArgs = {
   requestedPath: string
   searchParams?: Promise<Record<string, string | string[] | undefined>>
@@ -107,7 +103,10 @@ export async function renderCmsPageByPath({
   const site = await getCurrentSite()
   const sourcePath = getWingsGoSourcePath(site.code, requestedPath)
   const url = `${sitePrefix}${requestedPath === '/' ? '' : requestedPath}`.replace(/\/+/g, '/')
-  const page = await readRoutePage(locale, sourcePath)
+  const page = await queryPageByPath({
+    locale,
+    requestedPath: sourcePath,
+  })
 
   if (!page) {
     return <PayloadRedirects url={url} />
@@ -564,7 +563,10 @@ export async function generateCmsPageMetadataByPath({
   const locale = await getCurrentLocale()
   const site = await getCurrentSite()
   const sourcePath = getWingsGoSourcePath(site.code, requestedPath)
-  const page = await readRoutePage(locale, sourcePath)
+  const page = await queryPageByPath({
+    locale,
+    requestedPath: sourcePath,
+  })
   const alternateLocales = page
     ? await queryPublishedPageLocalesByExactPath({
         requestedPath,
