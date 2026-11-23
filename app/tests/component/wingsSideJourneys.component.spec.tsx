@@ -79,11 +79,14 @@ describe('WingSideJourneysClient', () => {
         .getByRole('link', { name: /private hanoi/i })
         .getAttribute('href'),
     ).toBe('/tour/private-hanoi?source=journeys&destination=hanoi&style=culture&duration=8-14')
-    expect(screen.getByRole('link', { name: 'Plan trip' }).getAttribute('href')).toBe(
-      '/plan-your-trip?intent=inquiry&source=journeys&destination=hanoi&style=culture&duration=8-14',
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Vietnam journeys for the way you travel.',
     )
-    expect(screen.getByRole('link', { name: 'Contact us' }).getAttribute('href')).toBe(
-      '/contact-us?intent=contact&source=journeys&destination=hanoi&style=culture&duration=8-14',
+    expect(screen.getByRole('link', { name: 'Explore tours' }).getAttribute('href')).toBe(
+      '#journey-filters',
+    )
+    expect(screen.getAllByRole('link', { name: 'Design a private tour' })[0]?.getAttribute('href')).toBe(
+      '/plan-your-trip?intent=request-quote&source=journeys&type=private&destination=hanoi&style=culture&duration=8-14',
     )
     expect(within(card).getByRole('img').getAttribute('src')).toBe('/media/hanoi.jpg')
     expect(within(card).getByText('6 days / 5 nights')).toBeTruthy()
@@ -133,6 +136,34 @@ describe('WingSideJourneysClient', () => {
       expect(screen.getByText(onRequest)).toBeTruthy()
     },
   )
+
+  it('renders the locked visual-information architecture without inventing tour data', () => {
+    render(<WingSideJourneysClient context={context()} locale="en" />)
+
+    expect(screen.getByRole('heading', { name: 'Find the right tour' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Show journeys' }).getAttribute('href')).toBe(
+      '#journeys-results-title',
+    )
+    const card = screen.getByRole('article', { name: /private hanoi/i })
+    expect(within(card).getByText('6 days / 5 nights').className).toContain(
+      'ws-journeys-card__duration',
+    )
+    expect(within(card).getByText('Private').className).toContain('ws-journeys-card__type')
+    expect(
+      [...document.querySelectorAll('.ws-journeys__paths li strong')].map((item) => item.textContent),
+    ).toEqual(['Small-group tours', 'Private tours', 'No lost context'])
+    expect(screen.getAllByText(/Schedule on request/)).toHaveLength(1)
+    expect(document.querySelectorAll('.ws-journeys__faq details')).toHaveLength(4)
+    expect(document.querySelectorAll('.ws-journeys__destination-tile img')).toHaveLength(3)
+    expect(
+      [...document.querySelectorAll('.ws-journeys__faq summary')].map((item) => item.textContent),
+    ).toEqual([
+      'What changes between a small-group and private tour?',
+      'Why does a group tour say “Schedule on request”?',
+      'Can I turn a group brief into a private journey?',
+      'Will my filters remain when I contact WingSide?',
+    ])
+  })
 
   it('renders localized honest on-request price state without availability claims', () => {
     render(
@@ -191,6 +222,37 @@ describe('WingSideJourneysClient', () => {
     expect(card.textContent).toMatch(/741/)
     expect(card.textContent).toContain('Tailor-made quote')
     expect(card.textContent).not.toMatch(/\bbook\b|instant booking|available seats/i)
+    expect(document.querySelectorAll('.ws-journeys__destination-tile')).toHaveLength(3)
+  })
+
+  it('keeps current group inventory in inquiry mode when no verified booking capability exists', () => {
+    render(
+      <WingSideJourneysClient
+        context={context({
+          result: {
+            ...context().result,
+            items: [
+              {
+                ...context().result.items[0]!,
+                commerce: {
+                  availability: 'Guaranteed departure',
+                  canBook: false,
+                  departureDate: '2026-12-23',
+                  price: { currency: 'USD', kind: 'from', value: 741 },
+                },
+                title: 'Group Northern Vietnam',
+                tourType: 'group',
+              },
+            ],
+          },
+        })}
+        locale="en"
+      />,
+    )
+
+    const card = screen.getByRole('article', { name: /group northern vietnam/i })
+    expect(within(card).getByRole('link', { name: 'View departures' })).toBeTruthy()
+    expect(card.textContent).not.toMatch(/\bbook\b/i)
   })
 
   it('degrades expired group inventory to the contact availability posture', () => {
@@ -317,6 +379,7 @@ describe('WingSideJourneysClient', () => {
     expect(screen.getByTestId('journeys-active-filters').textContent).toContain('Business')
     expect(screen.getByTestId('journeys-active-filters').textContent).toContain('Sa Pa')
     expect(screen.getByTestId('journeys-active-filters').textContent).toContain('8-14 days')
+    expect(document.querySelectorAll('.ws-journeys__destination-tile')).toHaveLength(3)
     expect(screen.queryByRole('link', { name: /private hanoi/i })).toBeNull()
   })
 
@@ -351,7 +414,7 @@ describe('WingSideJourneysClient', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Find your Vietnam journey',
+      'Vietnam journeys for the way you travel.',
     )
     expect(screen.getByRole('link', { name: 'Remove Business' }).getAttribute('href')).toBe(
       '/journeys?q=quiet&type=group&destination=hanoi&duration=15-plus',
@@ -452,13 +515,13 @@ describe('WingSideJourneysClient', () => {
       />,
     )
 
-    expect(screen.getAllByRole('link', { name: /journey|mekong/i })).toHaveLength(8)
+    expect(screen.getAllByRole('article')).toHaveLength(8)
     expect(
       screen.getByRole('heading', { name: /10 journeys for Hanoi · Culture · 8-14 days/ }),
     ).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Load more journeys' }))
-    expect(screen.getAllByRole('link', { name: /journey|mekong/i })).toHaveLength(10)
+    expect(screen.getAllByRole('article')).toHaveLength(10)
 
     expect(screen.getByRole('searchbox', { name: 'Search journeys' }).getAttribute('name')).toBe(
       'q',
