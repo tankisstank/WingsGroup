@@ -24,3 +24,14 @@ Phát lại đủ 20 trace đã lưu của thí nghiệm chia JS, tái lập LCP
 Chỉ giảm byte truyền trong chunk `3841-70eb45bfc37afc36.js` theo 50.712 byte Lighthouse ước tính chưa dùng tạo mức giảm 300 ms theo trung vị cặp (từng lượt 300, 225, 300, 300, 225 ms). Đây là độ nhạy mô hình; các module dùng trong tương tác vẫn phải được giữ. Sau ánh xạ mã, thử riêng factory của trình duyệt lịch khởi hành: mức giảm ước tính theo gzip khoảng 14 KiB, LCP giảm 75, 75, 75, 150, 75 ms, dưới nhiễu A/A. **Chưa chứng minh được lợi ích của việc tách riêng module lịch.** Kết thúc giả thuyết này; chưa mở ma trận sáu tuyến. [Sàng lọc chunk](lcp-chunk.json) · [Đối chứng module lịch](lcp-schedule.json)
 
 Kiểm trên CDN sau phát hành, Safari iOS thật và các bước còn lại của AC6.1–10 vẫn cần bằng chứng trên đúng SHA. Kết quả giữ chỗ không chứng minh gửi thư, thay thế đồng thời, phân quyền media, hủy cache hoặc khôi phục sau backfill.
+
+## Kiểm ngày 24/11 trên master và production hiện hành
+
+Rà soát độc lập bản `389f745f` so với `5be32d77` phát hiện P2 về thời gian cache ảnh WingsGroup và P3 về trạng thái CTA giữ chỗ khi giao ngày. Cả hai lỗi đã có ở bản nền. [Biên bản Codex](codex-release-review-389.md)
+
+- `7fd2159c` dùng `no-store` cho lượt đọc ảnh WingsGroup, kể cả hồ sơ cũ có thể được đưa vào quản trị sau này. Test đọc đúng byte khi đã duyệt, thu hồi rồi đọc lại cùng URL nhận 403. Bản sao đã nằm trong cache trước khi phát hành cần kiểm và xử lý riêng.
+- `a9fceb74` truyền mốc thời gian render từ máy chủ cho lần hydration đầu, rồi cập nhật theo giờ trình duyệt. Hai ca giao ngày UTC và giờ Việt Nam đều tái hiện lỗi trước khi sửa. Sau sửa, React giữ nguyên hàng chuyến trên DOM và cập nhật quyền giữ chỗ khi qua ngày kinh doanh. Chạy 37 component, 70 unit, TypeScript và `next build --webpack` trên Windows thành công. Log ở `us086-ac6-20261122/media-lead-isolation/review-*` và `tour-midnight-*`. Đang chờ bản ARM64 chứa hai sửa đổi và kiểm lại theo đúng SHA.
+- Trên production `5be32d77`, hai tệp MP4 WingsGo có dung lượng 2.287.827 byte trên mobile và 4.305.405 byte trên desktop. Tám GET đoạn đầu và giữa tệp qua origin/CDN đều trả 206, đúng Content-Range, 256 byte và cùng SHA-256 cho từng đoạn. CDN báo BYPASS cả bốn lượt. [Kết quả Range](video-range-5be32d77.json)
+- Kiểm kê quan hệ ảnh bìa tour, hero, poster và video của các trang đã xuất bản trong bản sao QA ghi nhận 89 tham chiếu WingsGo và 22 WingsGroup, tất cả đúng site. Trong 65 ảnh WingsGo có 33 thumbnail vượt 50 KiB. Năm ảnh WingsGroup đều đạt ngân sách thumbnail. Với media 1192, Chrome thực tải AVIF 960 px, 125.673 byte cho bìa tour 7C. Thử riêng thumbnail trên cùng nguồn với Sharp 0.34.2 cho PNG 165.074 byte và WebP 22.190 byte, cả hai giải mã thành 300 × 168 px có kênh alpha. Cần kiểm chất lượng và pipeline CMS trước khi backfill. [Danh sách media ID](hero-inventory.json)
+
+WGCORE-223 tiếp tục Đang thực hiện. Bản sửa ở master local, production vẫn chạy `5be32d77`.
