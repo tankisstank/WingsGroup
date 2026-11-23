@@ -3,6 +3,7 @@ import 'dotenv/config'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -1413,6 +1414,18 @@ function runHarnessSql(sql) {
 }
 
 function loadStoriesFromHarness() {
+  const databasePath = path.join(repoRoot, 'harness.db')
+  if (fs.existsSync(databasePath)) {
+    const database = new DatabaseSync(databasePath, { readOnly: true })
+    try {
+      const rows = database.prepare(
+        "SELECT id, title, created_at, risk_lane, status, unit_proof AS unit, integration_proof AS integration, e2e_proof AS e2e, platform_proof AS platform, evidence, notes FROM story WHERE id LIKE 'US-%'",
+      ).all()
+      return rows.sort((left, right) => left.id.localeCompare(right.id, undefined, { numeric: true }))
+    } finally {
+      database.close()
+    }
+  }
   const sql =
     "SELECT json_group_array(json_object('id', id, 'title', title, 'created_at', created_at, 'risk_lane', risk_lane, 'status', status, 'unit', unit_proof, 'integration', integration_proof, 'e2e', e2e_proof, 'platform', platform_proof, 'evidence', evidence, 'notes', notes)) AS data FROM story WHERE id LIKE 'US-%';"
   const raw = runHarnessSql(sql)
