@@ -1,0 +1,119 @@
+{
+  "appSha": "bfc24aa640cdce9fa758b43198072e9e11c3ef6f",
+  "archives": [
+    {
+      "archive": "app.tar",
+      "sha256": "597c2a31ed80e1a3213e26bed4c1b8b5138843d03ebb4e6369e81ca24f2f5f7a",
+      "imageId": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+      "configId": "sha256:70e2c74ceccb85b46d24e230c099fa8893f6eb7ac065c5c4cc8cb97801e7f9be"
+    },
+    {
+      "archive": "ops.tar",
+      "sha256": "f591449dc43dec50837a39563d7a38bb803b0f5f6bad487ffca127661a388aea",
+      "imageId": "sha256:1d85179d3b0f35384dbfc779622442831ed204b1b6aec3315dd5014fa4e5ab33",
+      "configId": "sha256:a3df1c07509b86f4bae80e932d89a69f25cd398e0a99af35560dfe5497170b42"
+    }
+  ],
+  "native": {
+    "at": "2026-11-23T18:36:50.358122+00:00",
+    "images": [
+      {
+        "tag": "wingstravel-app:qa-bfc24aa6",
+        "image": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+        "revision": "bfc24aa640cdce9fa758b43198072e9e11c3ef6f",
+        "native": {
+          "arch": "arm64",
+          "node": "v22.17.0",
+          "sharp": "0.34.2",
+          "avifBytes": 279,
+          "decodedPixels": 192
+        }
+      }
+    ],
+    "liveSource": "5be32d774e1299a4c6ec46c49a1a022279426298",
+    "liveContainer": "b7cb50df6ebb579012aed69b8272209aa5d134f2e1fd01eb741a9cd2476cdb68",
+    "liveStarted": "2026-11-23T06:00:12.743307376Z",
+    "liveRestarts": 0,
+    "ready": {
+      "database": "up",
+      "leadDelivery": "configured",
+      "redis": "up"
+    },
+    "free": 5857878016,
+    "reserve": 5368709120
+  },
+  "origin": [
+    {
+      "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00"
+    },
+    {
+      "readinessAttempt": 1,
+      "result": {
+        "error": "URLError"
+      }
+    },
+    {
+      "readiness": {
+        "code": 503,
+        "checks": {
+          "database": "up",
+          "leadDelivery": "misconfigured",
+          "redis": "up"
+        }
+      }
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/tour/ha-noi-seoul-nami-everland-thu-vien-sach-hai-tao-7c",
+      "status": 200,
+      "bytes": 168425,
+      "cache": "private, max-age=0, must-revalidate",
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "cb0dc72c02d8109220f1a87ecc19b5b86ba8bbab92e2438df294521fffe72788"
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/media/HQt7-03-960.avif",
+      "status": 200,
+      "bytes": 125673,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "contentType": "image/avif",
+      "sha256": "636f966761a1de83bf3919c1d5046f01db97733bd91514e1e73f7d0690858d3b"
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/media/HQt7-03-960.avif",
+      "status": 200,
+      "bytes": 125673,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "contentType": "image/avif",
+      "sha256": "636f966761a1de83bf3919c1d5046f01db97733bd91514e1e73f7d0690858d3b"
+    },
+    {
+      "host": "wingsgroup.vn",
+      "path": "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3.jpg",
+      "status": 200,
+      "bytes": 327744,
+      "cache": "no-store",
+      "contentType": "image/jpeg",
+      "sha256": "5696049e5d95d70c27b460081d52dd0e544cdce189c68ccb6f1911c334b792ff"
+    },
+    {
+      "host": "wingsgroup.vn",
+      "path": "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3.jpg",
+      "status": 200,
+      "bytes": 327744,
+      "cache": "no-store",
+      "contentType": "image/jpeg",
+      "sha256": "5696049e5d95d70c27b460081d52dd0e544cdce189c68ccb6f1911c334b792ff"
+    },
+    {
+      "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+      "cleaned": true,
+      "productionStable": true
+    }
+  ],
+  "operationsPeakBytes": 2977965577,
+  "availableBytes": 488542208,
+  "storageCheckedAt": "2026-11-23T18:42:23.706830+00:00"
+}

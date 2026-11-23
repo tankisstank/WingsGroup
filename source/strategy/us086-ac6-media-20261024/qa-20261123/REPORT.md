@@ -37,3 +37,11 @@ Rà soát độc lập bản `389f745f` so với `5be32d77` phát hiện P2 về
 Kiểm tiếp cả 33 thumbnail vượt ngân sách bằng pixel ảnh đang phục vụ. Ở quality 80, WebP đạt 29/33. Bốn ảnh dọc 300 × 450 px còn vượt ngưỡng là 1208, 1218, 1235 và 1258. Cố định nguồn theo SHA-256 và chỉ hạ quality xuống 72 đưa bốn ảnh về 43.778–48.494 byte. Kích thước và từng byte alpha khớp. Trong 33 nguồn thumbnail có 32 PNG và một JPEG. Chưa nghiệm thu độ rõ của chữ, chưa thay encoder CMS hoặc chạy backfill. [Kết quả hai lượt](hero-inventory.json)
 
 WGCORE-223 tiếp tục Đang thực hiện. Bản sửa ở master local, production vẫn chạy `5be32d77`.
+
+## 24/11 · Kiểm app `bfc24aa6` trên ARM64
+
+Rà soát sau bản `a9fceb74` phát hiện cache Next Image cho ảnh có thể thu hồi, hộp thoại giữ chỗ WingsGo so ngày theo UTC, và dữ liệu chi tiết WingSide thiếu thời hạn xác minh giá. Ba commit `0769aa9f`, `235bb6a5` và `bfc24aa6` sửa các đường này và ảnh dự phòng trên tên miền chính thức. Kiểm ngày Việt Nam, giá thiếu, giá vừa hết hạn trong lúc hydration và năm URL CMS tuyệt đối. Bộ unit chọn lọc đạt 62/62. Bộ component chạy tuần tự đạt 44/44, sau đó hai suite ảnh và giá WingSide đạt 28/28 trên thay đổi cuối. Một ca phản hồi clipboard hết thời gian khi chạy song song, đạt khi chạy riêng và khi chạy tuần tự. [Ba lượt rà soát](review-to-bfc24aa6.md)
+
+Build app và operations từ cùng source, đối chiếu SHA-256, kiến trúc, revision và từng layer. App đã nạp theo digest và kiểm AVIF bằng Sharp 0.34.2 trên CPU ARM64 thật. Origin QA dùng bản sao PostgreSQL loại dữ liệu lead/job, Redis riêng, mount media chỉ đọc. HTML tour 7C có ảnh bìa và khối giữ chỗ. Bốn lần đọc ảnh đã đối chiếu với đúng byte nguồn. Hai lượt WingsGroup đều trả `no-store`. Fixture đã dọn. Production vẫn phục vụ `5be32d77`, readiness đạt và số restart bằng 0. [Receipt artifact và origin](bfc24aa6-arm64.json)
+
+Sau khi nạp app, VPS còn 465,9 MiB ngoài dự phòng. Riêng bước nạp operations ước cần 2.840,0 MiB, thiếu 2.374,1 MiB. Archive operations đang ở máy build. Còn kiểm CMS/US-077, p95, LCP/TBT/CLS đúng SHA, Safari iOS thật và CDN sau phát hành. Chưa chuyển traffic.
