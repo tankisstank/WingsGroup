@@ -1,0 +1,1536 @@
+{
+  "revision": "bfc24aa640cdce9fa758b43198072e9e11c3ef6f",
+  "rawDirectory": "us086-ac6-20261122/tour-cover-background",
+  "hypothesis": "# Tour 7C trên bfc24aa6 · Ảnh nền giữ chỗ\n\nBa trong năm trace trên cùng SHA gán LCP cho ảnh nền SVG của phần tử ảnh bìa. Giả thuyết: tắt riêng background-image ở bìa tour 7C làm ảnh chụp thật xuất hiện sớm hơn sau khi AVIF đã tải xong. Kiểm trên cùng image ARM64, không thay props, URL, kích thước slot, ưu tiên tải, CPU hay JS. A và B qua cùng proxy, cùng stylesheet chặn hiển thị, cùng cách nén. A thêm biến CSS vô hiệu; B thêm duy nhất quy tắc tắt ảnh nền cho đúng phần tử bìa.\n\nĐo trước 5 cặp A/A rồi 5 cặp A/B xen kẽ. Dùng screenshot trong trace so vùng giữa ảnh với ảnh chụp cuối từng lượt (tương quan >0,95 và sai số tuyệt đối trung bình <8/255). Ghi khoảng giữa khung hình cuối chưa thấy ảnh và khung hình đầu có ảnh thật. Chỉ tiếp tục nếu thời gian đến khung hình có ảnh thật giảm quá nhiễu A/A ở trung vị, cùng chiều ít nhất 4/5 cặp, đối chiếu thêm độ rộng khoảng lấy mẫu, LCP quan sát/mô phỏng, CLS, TBT, byte và lỗi. Chỉ đổi tên candidate từ SVG sang AVIF, hoặc chỉ cải thiện Lighthouse, là chưa chứng minh được. Không đưa CSS vào master nếu không đạt.\n",
+  "comparison": {
+    "aa": {
+      "rows": [
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 1,
+          "at": "2026-11-23T20:04:37.946Z",
+          "index": 4502.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3229,
+          "ttfb": 1321,
+          "jsBytes": 397693,
+          "tbt": 370,
+          "lcp": 5810.718,
+          "cls": 0,
+          "fcp": 2921.718,
+          "bytes": 812603,
+          "observed": 3229,
+          "file": "aa/pair-1-attempt-1/tour-mobile-1-A.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "A",
+          "pair": 1,
+          "at": "2026-11-23T20:04:58.654Z",
+          "index": 4475.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3079,
+          "ttfb": 1230,
+          "jsBytes": 397702,
+          "tbt": 440,
+          "lcp": 5430.1095000000005,
+          "cls": 0.0002371291989512008,
+          "fcp": 2880.1095,
+          "bytes": 812646,
+          "observed": 3079,
+          "file": "aa/pair-1-attempt-1/tour-mobile-1-B.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "A",
+          "pair": 2,
+          "at": "2026-11-23T20:05:23.218Z",
+          "index": 4637.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3009,
+          "ttfb": 1245,
+          "jsBytes": 397693,
+          "tbt": 347.5,
+          "lcp": 5755.0755,
+          "cls": 0,
+          "fcp": 2895.0755,
+          "bytes": 812626,
+          "observed": 3009,
+          "file": "aa/pair-2-attempt-1/tour-mobile-2-B.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 2,
+          "at": "2026-11-23T20:05:44.753Z",
+          "index": 4459,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3040,
+          "ttfb": 1237,
+          "jsBytes": 397693,
+          "tbt": 443.00000000000045,
+          "lcp": 5672.627,
+          "cls": 0,
+          "fcp": 2886.627,
+          "bytes": 812608,
+          "observed": 3040,
+          "file": "aa/pair-2-attempt-1/tour-mobile-2-A.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 3,
+          "at": "2026-11-23T20:06:08.980Z",
+          "index": 4545,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2827,
+          "ttfb": 1241,
+          "jsBytes": 397702,
+          "tbt": 375,
+          "lcp": 5674.372,
+          "cls": 0,
+          "fcp": 2891.3720000000003,
+          "bytes": 812615,
+          "observed": 2827,
+          "file": "aa/pair-3-attempt-1/tour-mobile-3-A.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "A",
+          "pair": 3,
+          "at": "2026-11-23T20:06:29.065Z",
+          "index": 4541.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2807,
+          "ttfb": 1243,
+          "jsBytes": 397693,
+          "tbt": 498.5,
+          "lcp": 5443.134,
+          "cls": 0,
+          "fcp": 2893.134,
+          "bytes": 812595,
+          "observed": 2807,
+          "file": "aa/pair-3-attempt-1/tour-mobile-3-B.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "A",
+          "pair": 4,
+          "at": "2026-11-23T20:06:52.699Z",
+          "index": 4584.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2911,
+          "ttfb": 1241,
+          "jsBytes": 397693,
+          "tbt": 362.5,
+          "lcp": 5679.4974999999995,
+          "cls": 0,
+          "fcp": 2891.4975,
+          "bytes": 812607,
+          "observed": 2911,
+          "file": "aa/pair-4-attempt-1/tour-mobile-4-B.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 4,
+          "at": "2026-11-23T20:07:12.371Z",
+          "index": 4558.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2934,
+          "ttfb": 1220,
+          "jsBytes": 397693,
+          "tbt": 457,
+          "lcp": 5420.004,
+          "cls": 0.0002371291989512008,
+          "fcp": 2870.004,
+          "bytes": 812640,
+          "observed": 2934,
+          "file": "aa/pair-4-attempt-1/tour-mobile-4-A.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 5,
+          "at": "2026-11-23T20:07:35.642Z",
+          "index": 4621,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2835,
+          "ttfb": 1240,
+          "jsBytes": 397693,
+          "tbt": 412.99999999999955,
+          "lcp": 5656.6939999999995,
+          "cls": 0,
+          "fcp": 2889.694,
+          "bytes": 812501,
+          "observed": 2835,
+          "file": "aa/pair-5-attempt-1/tour-mobile-5-A.report.json"
+        },
+        {
+          "phase": "aa",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "A",
+          "pair": 5,
+          "at": "2026-11-23T20:07:56.506Z",
+          "index": 4645,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3018,
+          "ttfb": 1228,
+          "jsBytes": 397693,
+          "tbt": 453,
+          "lcp": 5428.1365000000005,
+          "cls": 0.0002371291989512008,
+          "fcp": 2878.1365,
+          "bytes": 812639,
+          "observed": 3018,
+          "file": "aa/pair-5-attempt-1/tour-mobile-5-B.report.json"
+        }
+      ],
+      "stats": {
+        "jsBytes": {
+          "a": 397693,
+          "b": 397693,
+          "delta": 0,
+          "noise": 0,
+          "positive": 1,
+          "perPair": [
+            -9,
+            0,
+            9,
+            0,
+            0
+          ],
+          "maxB": 397702
+        },
+        "bytes": {
+          "a": 812608,
+          "b": 812626,
+          "delta": -18,
+          "noise": 33,
+          "positive": 2,
+          "perPair": [
+            -43,
+            -18,
+            20,
+            33,
+            -138
+          ],
+          "maxB": 812646
+        },
+        "ttfb": {
+          "a": 1240,
+          "b": 1241,
+          "delta": -2,
+          "noise": 12,
+          "positive": 2,
+          "perPair": [
+            91,
+            -8,
+            -2,
+            -21,
+            12
+          ],
+          "maxB": 1245
+        },
+        "tbt": {
+          "a": 412.99999999999955,
+          "b": 440,
+          "delta": -40.000000000000455,
+          "noise": 94.5,
+          "positive": 2,
+          "perPair": [
+            -70,
+            95.50000000000045,
+            -123.5,
+            94.5,
+            -40.000000000000455
+          ],
+          "maxB": 498.5
+        },
+        "cls": {
+          "a": 0,
+          "b": 0,
+          "delta": 0,
+          "noise": 0.0002371291989512008,
+          "positive": 1,
+          "perPair": [
+            -0.0002371291989512008,
+            0,
+            0,
+            0.0002371291989512008,
+            -0.0002371291989512008
+          ],
+          "maxB": 0.0002371291989512008
+        },
+        "observed": {
+          "a": 2934,
+          "b": 3009,
+          "delta": 23,
+          "noise": 31,
+          "positive": 4,
+          "perPair": [
+            150,
+            31,
+            20,
+            23,
+            -183
+          ],
+          "maxB": 3079
+        },
+        "lcp": {
+          "a": 5672.627,
+          "b": 5443.134,
+          "delta": 228.55749999999898,
+          "noise": 231.23800000000028,
+          "positive": 3,
+          "perPair": [
+            380.60849999999937,
+            -82.44849999999951,
+            231.23800000000028,
+            -259.4934999999996,
+            228.55749999999898
+          ],
+          "maxB": 5755.0755
+        }
+      }
+    },
+    "ab": {
+      "rows": [
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 1,
+          "at": "2026-11-23T20:08:20.236Z",
+          "index": 4553,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2746,
+          "ttfb": 1237,
+          "jsBytes": 397693,
+          "tbt": 348.5,
+          "lcp": 5634.636,
+          "cls": 0,
+          "fcp": 2886.636,
+          "bytes": 812606,
+          "observed": 2746,
+          "file": "ab/pair-1-attempt-1/tour-mobile-1-A.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "B",
+          "pair": 1,
+          "at": "2026-11-23T20:08:40.404Z",
+          "index": 4620.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3106,
+          "ttfb": 1265,
+          "jsBytes": 397693,
+          "tbt": 464.5,
+          "lcp": 5464.845,
+          "cls": 0,
+          "fcp": 2914.8450000000003,
+          "bytes": 812639,
+          "observed": 3106,
+          "file": "ab/pair-1-attempt-1/tour-mobile-1-B.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "B",
+          "pair": 2,
+          "at": "2026-11-23T20:09:05.560Z",
+          "index": 4590,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3054,
+          "ttfb": 1235,
+          "jsBytes": 397702,
+          "tbt": 474,
+          "lcp": 5435.4325,
+          "cls": 0.0002371291989512008,
+          "fcp": 2885.4325,
+          "bytes": 812635,
+          "observed": 3054,
+          "file": "ab/pair-2-attempt-1/tour-mobile-2-B.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 2,
+          "at": "2026-11-23T20:09:26.533Z",
+          "index": 4381,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3043,
+          "ttfb": 1242,
+          "jsBytes": 397693,
+          "tbt": 419.5,
+          "lcp": 5657.7805,
+          "cls": 0,
+          "fcp": 2891.7805,
+          "bytes": 812509,
+          "observed": 3043,
+          "file": "ab/pair-2-attempt-1/tour-mobile-2-A.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 3,
+          "at": "2026-11-23T20:09:50.681Z",
+          "index": 4623,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2886,
+          "ttfb": 1238,
+          "jsBytes": 397693,
+          "tbt": 401.5,
+          "lcp": 5659.8175,
+          "cls": 0,
+          "fcp": 2887.8175,
+          "bytes": 812628,
+          "observed": 2886,
+          "file": "ab/pair-3-attempt-1/tour-mobile-3-A.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "B",
+          "pair": 3,
+          "at": "2026-11-23T20:10:11.003Z",
+          "index": 4645.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2986,
+          "ttfb": 1250,
+          "jsBytes": 397693,
+          "tbt": 394.5,
+          "lcp": 5665.503,
+          "cls": 0,
+          "fcp": 2899.5029999999997,
+          "bytes": 812623,
+          "observed": 2986,
+          "file": "ab/pair-3-attempt-1/tour-mobile-3-B.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "B",
+          "pair": 4,
+          "at": "2026-11-23T20:10:35.200Z",
+          "index": 4581,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 2793,
+          "ttfb": 1190,
+          "jsBytes": 397693,
+          "tbt": 421,
+          "lcp": 5389.759,
+          "cls": 0.0002371291989512008,
+          "fcp": 2839.759,
+          "bytes": 812504,
+          "observed": 2793,
+          "file": "ab/pair-4-attempt-1/tour-mobile-4-B.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 4,
+          "at": "2026-11-23T20:10:56.097Z",
+          "index": 4346.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3033,
+          "ttfb": 1243,
+          "jsBytes": 397693,
+          "tbt": 347.99999999999955,
+          "lcp": 5736.157999999999,
+          "cls": 0,
+          "fcp": 2893.158,
+          "bytes": 812478,
+          "observed": 3033,
+          "file": "ab/pair-4-attempt-1/tour-mobile-4-A.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "A",
+          "side": "A",
+          "pair": 5,
+          "at": "2026-11-23T20:15:53.966Z",
+          "index": 4666,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3442,
+          "ttfb": 1366,
+          "jsBytes": 397693,
+          "tbt": 463,
+          "lcp": 5566.299,
+          "cls": 0.0002371291989512008,
+          "fcp": 3016.299,
+          "bytes": 812517,
+          "observed": 3442,
+          "file": "ab/pair-5-attempt-1/tour-mobile-5-A.report.json"
+        },
+        {
+          "phase": "ab",
+          "route": "tour",
+          "profile": "mobile",
+          "label": "B",
+          "side": "B",
+          "pair": 5,
+          "at": "2026-11-23T20:16:14.459Z",
+          "index": 4640.5,
+          "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "warnings": [],
+          "failed": [],
+          "coverRequests": [
+            "https://wingsgo.vn/media/HQt7-03-640.avif?2026-10-01T09%3A31%3A41.525Z"
+          ],
+          "observedLcp": 3365,
+          "ttfb": 1524,
+          "jsBytes": 397702,
+          "tbt": 345.5,
+          "lcp": 5687.2045,
+          "cls": 0,
+          "fcp": 2925.2045,
+          "bytes": 812519,
+          "observed": 3365,
+          "file": "ab/pair-5-attempt-1/tour-mobile-5-B.report.json"
+        }
+      ],
+      "stats": {
+        "jsBytes": {
+          "a": 397693,
+          "b": 397693,
+          "delta": 0,
+          "noise": 0,
+          "positive": 0,
+          "perPair": [
+            0,
+            -9,
+            0,
+            0,
+            -9
+          ],
+          "maxB": 397702
+        },
+        "bytes": {
+          "a": 812517,
+          "b": 812623,
+          "delta": -26,
+          "noise": 26,
+          "positive": 1,
+          "perPair": [
+            -33,
+            -126,
+            5,
+            -26,
+            -2
+          ],
+          "maxB": 812639
+        },
+        "ttfb": {
+          "a": 1242,
+          "b": 1250,
+          "delta": -12,
+          "noise": 28,
+          "positive": 2,
+          "perPair": [
+            -28,
+            7,
+            -12,
+            53,
+            -158
+          ],
+          "maxB": 1524
+        },
+        "tbt": {
+          "a": 401.5,
+          "b": 421,
+          "delta": -54.5,
+          "noise": 73.00000000000045,
+          "positive": 2,
+          "perPair": [
+            -116.0,
+            -54.5,
+            7.0,
+            -73.00000000000045,
+            117.5
+          ],
+          "maxB": 474
+        },
+        "cls": {
+          "a": 0,
+          "b": 0,
+          "delta": 0,
+          "noise": 0.0002371291989512008,
+          "positive": 1,
+          "perPair": [
+            0,
+            -0.0002371291989512008,
+            0,
+            -0.0002371291989512008,
+            0.0002371291989512008
+          ],
+          "maxB": 0.0002371291989512008
+        },
+        "observed": {
+          "a": 3033,
+          "b": 3054,
+          "delta": -11,
+          "noise": 100,
+          "positive": 2,
+          "perPair": [
+            -360,
+            -11,
+            -100,
+            240,
+            77
+          ],
+          "maxB": 3365
+        },
+        "lcp": {
+          "a": 5657.7805,
+          "b": 5464.845,
+          "delta": 169.79100000000017,
+          "noise": 169.79100000000017,
+          "positive": 3,
+          "perPair": [
+            169.79100000000017,
+            222.34799999999996,
+            -5.6854999999995925,
+            346.39899999999943,
+            -120.90549999999985
+          ],
+          "maxB": 5687.2045
+        }
+      }
+    }
+  },
+  "filmstrip": {
+    "summary": {
+      "aaNoiseMs": 153.303,
+      "observedGainsMs": [
+        -39.319999999999936,
+        -179.3900000000001,
+        51.589000000000055,
+        -163.49300000000005,
+        214.44499999999994
+      ],
+      "medianGainMs": -39.319999999999936,
+      "fasterPairs": 2,
+      "nonoverlappingWins": 0
+    },
+    "rows": {
+      "aa": [
+        {
+          "A": {
+            "file": "aa/pair-1-attempt-1/tour-mobile-1-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3236.492,
+            "afterLoadMs": 608.864,
+            "previousFrameAfterLoadMs": 455.038
+          },
+          "B": {
+            "file": "aa/pair-1-attempt-1/tour-mobile-1-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3080.433,
+            "afterLoadMs": 762.167,
+            "previousFrameAfterLoadMs": -2254.663
+          }
+        },
+        {
+          "A": {
+            "file": "aa/pair-2-attempt-1/tour-mobile-2-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3045.439,
+            "afterLoadMs": 639.69,
+            "previousFrameAfterLoadMs": 476.85
+          },
+          "B": {
+            "file": "aa/pair-2-attempt-1/tour-mobile-2-B.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3009.446,
+            "afterLoadMs": 584.939,
+            "previousFrameAfterLoadMs": 507.952
+          }
+        },
+        {
+          "A": {
+            "file": "aa/pair-3-attempt-1/tour-mobile-3-A.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2822.461,
+            "afterLoadMs": 596.982,
+            "previousFrameAfterLoadMs": 516.093
+          },
+          "B": {
+            "file": "aa/pair-3-attempt-1/tour-mobile-3-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2804.379,
+            "afterLoadMs": 613.796,
+            "previousFrameAfterLoadMs": 467.713
+          }
+        },
+        {
+          "A": {
+            "file": "aa/pair-4-attempt-1/tour-mobile-4-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2938.795,
+            "afterLoadMs": 772.284,
+            "previousFrameAfterLoadMs": -2099.273
+          },
+          "B": {
+            "file": "aa/pair-4-attempt-1/tour-mobile-4-B.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2907.474,
+            "afterLoadMs": 599.622,
+            "previousFrameAfterLoadMs": 516.258
+          }
+        },
+        {
+          "A": {
+            "file": "aa/pair-5-attempt-1/tour-mobile-5-A.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2837.155,
+            "afterLoadMs": 616.646,
+            "previousFrameAfterLoadMs": 533.393
+          },
+          "B": {
+            "file": "aa/pair-5-attempt-1/tour-mobile-5-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3018.951,
+            "afterLoadMs": 775.687,
+            "previousFrameAfterLoadMs": -1660.28
+          }
+        }
+      ],
+      "ab": [
+        {
+          "A": {
+            "file": "ab/pair-1-attempt-1/tour-mobile-1-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2746.457,
+            "afterLoadMs": 566.777,
+            "previousFrameAfterLoadMs": 418.066
+          },
+          "B": {
+            "file": "ab/pair-1-attempt-1/tour-mobile-1-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3107.371,
+            "afterLoadMs": 606.097,
+            "previousFrameAfterLoadMs": 464.584
+          }
+        },
+        {
+          "A": {
+            "file": "ab/pair-2-attempt-1/tour-mobile-2-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3039.218,
+            "afterLoadMs": 628.55,
+            "previousFrameAfterLoadMs": 469.263
+          },
+          "B": {
+            "file": "ab/pair-2-attempt-1/tour-mobile-2-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3055.597,
+            "afterLoadMs": 807.94,
+            "previousFrameAfterLoadMs": -2183.154
+          }
+        },
+        {
+          "A": {
+            "file": "ab/pair-3-attempt-1/tour-mobile-3-A.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2881.84,
+            "afterLoadMs": 646.383,
+            "previousFrameAfterLoadMs": 510.656
+          },
+          "B": {
+            "file": "ab/pair-3-attempt-1/tour-mobile-3-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2983.123,
+            "afterLoadMs": 594.794,
+            "previousFrameAfterLoadMs": 442.35
+          }
+        },
+        {
+          "A": {
+            "file": "ab/pair-4-attempt-1/tour-mobile-4-A.report.json",
+            "candidate": "SVG",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3027.257,
+            "afterLoadMs": 614.608,
+            "previousFrameAfterLoadMs": 454.61
+          },
+          "B": {
+            "file": "ab/pair-4-attempt-1/tour-mobile-4-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 2793.427,
+            "afterLoadMs": 778.101,
+            "previousFrameAfterLoadMs": -1951.241
+          }
+        },
+        {
+          "A": {
+            "file": "ab/pair-5-attempt-1/tour-mobile-5-A.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3442.536,
+            "afterLoadMs": 788.515,
+            "previousFrameAfterLoadMs": -2587.507
+          },
+          "B": {
+            "file": "ab/pair-5-attempt-1/tour-mobile-5-B.report.json",
+            "candidate": "AVIF",
+            "rect": [
+              17,
+              489,
+              356,
+              223
+            ],
+            "firstPhotoMs": 3385.603,
+            "afterLoadMs": 574.07,
+            "previousFrameAfterLoadMs": 572.269
+          }
+        }
+      ]
+    }
+  },
+  "replay": [
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-1-attempt-1/tour-mobile-1-A.report.json",
+      "observed": 3229,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5810.718,
+          "tbt": 370
+        }
+      },
+      "label": "A",
+      "pair": 1
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-1-attempt-1/tour-mobile-1-B.report.json",
+      "observed": 3079,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5430.1095000000005,
+          "tbt": 440
+        }
+      },
+      "label": "B",
+      "pair": 1
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-2-attempt-1/tour-mobile-2-B.report.json",
+      "observed": 3009,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5755.0755,
+          "tbt": 347.5
+        }
+      },
+      "label": "B",
+      "pair": 2
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-2-attempt-1/tour-mobile-2-A.report.json",
+      "observed": 3040,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5672.627,
+          "tbt": 443.00000000000045
+        }
+      },
+      "label": "A",
+      "pair": 2
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-3-attempt-1/tour-mobile-3-A.report.json",
+      "observed": 2827,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5674.372,
+          "tbt": 375
+        }
+      },
+      "label": "A",
+      "pair": 3
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-3-attempt-1/tour-mobile-3-B.report.json",
+      "observed": 2807,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5443.134,
+          "tbt": 498.5
+        }
+      },
+      "label": "B",
+      "pair": 3
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-4-attempt-1/tour-mobile-4-B.report.json",
+      "observed": 2911,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5679.4974999999995,
+          "tbt": 362.5
+        }
+      },
+      "label": "B",
+      "pair": 4
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-4-attempt-1/tour-mobile-4-A.report.json",
+      "observed": 2934,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5420.004,
+          "tbt": 457
+        }
+      },
+      "label": "A",
+      "pair": 4
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-5-attempt-1/tour-mobile-5-A.report.json",
+      "observed": 2835,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5656.6939999999995,
+          "tbt": 412.99999999999955
+        }
+      },
+      "label": "A",
+      "pair": 5
+    },
+    {
+      "phase": "aa",
+      "route": "tour",
+      "file": "aa/pair-5-attempt-1/tour-mobile-5-B.report.json",
+      "observed": 3018,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5428.1365000000005,
+          "tbt": 453
+        }
+      },
+      "label": "B",
+      "pair": 5
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-1-attempt-1/tour-mobile-1-A.report.json",
+      "observed": 2746,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5634.636,
+          "tbt": 348.5
+        }
+      },
+      "label": "A",
+      "pair": 1
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-1-attempt-1/tour-mobile-1-B.report.json",
+      "observed": 3106,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5464.845,
+          "tbt": 464.5
+        }
+      },
+      "label": "B",
+      "pair": 1
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-2-attempt-1/tour-mobile-2-B.report.json",
+      "observed": 3054,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5435.4325,
+          "tbt": 474
+        }
+      },
+      "label": "B",
+      "pair": 2
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-2-attempt-1/tour-mobile-2-A.report.json",
+      "observed": 3043,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5657.7805,
+          "tbt": 419.5
+        }
+      },
+      "label": "A",
+      "pair": 2
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-3-attempt-1/tour-mobile-3-A.report.json",
+      "observed": 2886,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5659.8175,
+          "tbt": 401.5
+        }
+      },
+      "label": "A",
+      "pair": 3
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-3-attempt-1/tour-mobile-3-B.report.json",
+      "observed": 2986,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5665.503,
+          "tbt": 394.5
+        }
+      },
+      "label": "B",
+      "pair": 3
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-4-attempt-1/tour-mobile-4-B.report.json",
+      "observed": 2793,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5389.759,
+          "tbt": 421
+        }
+      },
+      "label": "B",
+      "pair": 4
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-4-attempt-1/tour-mobile-4-A.report.json",
+      "observed": 3033,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5736.157999999999,
+          "tbt": 347.99999999999955
+        }
+      },
+      "label": "A",
+      "pair": 4
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-5-attempt-1/tour-mobile-5-A.report.json",
+      "observed": 3442,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5566.299,
+          "tbt": 463
+        }
+      },
+      "label": "A",
+      "pair": 5
+    },
+    {
+      "phase": "ab",
+      "route": "tour",
+      "file": "ab/pair-5-attempt-1/tour-mobile-5-B.report.json",
+      "observed": 3365,
+      "manifestProtocol": "h2",
+      "variants": {
+        "original": {
+          "lcp": 5687.2045,
+          "tbt": 345.5
+        }
+      },
+      "label": "B",
+      "pair": 5
+    }
+  ],
+  "css": [
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "B",
+      "bytes": 431,
+      "rule": "img[src*=\"HQt7-03\"]{background-image:none!important}"
+    },
+    {
+      "side": "B",
+      "bytes": 431,
+      "rule": "img[src*=\"HQt7-03\"]{background-image:none!important}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "B",
+      "bytes": 431,
+      "rule": "img[src*=\"HQt7-03\"]{background-image:none!important}"
+    },
+    {
+      "side": "B",
+      "bytes": 431,
+      "rule": "img[src*=\"HQt7-03\"]{background-image:none!important}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "A",
+      "bytes": 423,
+      "rule": "img[src*=\"HQt7-03\"]{--ac6-paint-trial:0}"
+    },
+    {
+      "side": "B",
+      "bytes": 431,
+      "rule": "img[src*=\"HQt7-03\"]{background-image:none!important}"
+    }
+  ],
+  "rawSHA256": {
+    "aa/pair-1-attempt-1/tour-mobile-1-A.report.json": "a12a15f0532e648b0931966dced3023b92778ce3e84354f8216a7ad307f9c508",
+    "aa/pair-1-attempt-1/tour-mobile-1-A.report.html": "a23fababf3d03278c6960487483e84f48ee93199fc17cd32057bb938c7a6ea4f",
+    "aa/pair-1-attempt-1/tour-mobile-1-A-0.trace.json": "c630b654c792cb6f1c18cb887f7e2b6f43406d3eadc28a414aabe085a77d98b2",
+    "aa/pair-1-attempt-1/tour-mobile-1-A-0.devtoolslog.json": "bf7c55ec1e6c6c78d8623a50ca438dddb2e3f1b61257545ce4b1f4b68a2c3db9",
+    "aa/pair-1-attempt-1/tour-mobile-1-B.report.json": "d010ea7738f373a948982bc7ee236bd6580b69de98f444f1a8d5f2f26e61aa11",
+    "aa/pair-1-attempt-1/tour-mobile-1-B.report.html": "9fb61ea97374f75de61a93126bfb9c68afc823d1792bc6e3de553f698600ca78",
+    "aa/pair-1-attempt-1/tour-mobile-1-B-0.trace.json": "eeccc19b8708fff5e46a2371e0dfdc92c63bda581e0b168609a185beccfa0308",
+    "aa/pair-1-attempt-1/tour-mobile-1-B-0.devtoolslog.json": "40e4b83b9d293890bbad7bf5f931f69c24ca4f694943661be998031adff61f80",
+    "aa/pair-2-attempt-1/tour-mobile-2-B.report.json": "4b4a2ceab87a1ab87ffe3c7fdaf22f72166cb4bf9bc279a8ae37d5dd111949be",
+    "aa/pair-2-attempt-1/tour-mobile-2-B.report.html": "f2cf62f7411b6915085ee3aaeaff89d9119cab8a87b8f155018695899f11e51b",
+    "aa/pair-2-attempt-1/tour-mobile-2-B-0.trace.json": "0948aa451d8ce70b43763e3f874d70e5546aa313dc0846d25d87883826b01c6a",
+    "aa/pair-2-attempt-1/tour-mobile-2-B-0.devtoolslog.json": "e8b0bd4605759df0e5898b7b91b7c8d983a95fc384f67be4f58d26f1c9fef83e",
+    "aa/pair-2-attempt-1/tour-mobile-2-A.report.json": "70867e8cbd3a6e68c76efb13fb29f27cbae631e304f492cd9da24540cde5fc33",
+    "aa/pair-2-attempt-1/tour-mobile-2-A.report.html": "a586e1f63bc4dbd812e95a48ee135d8b6af355667e5fc9c97914365307b0b0fb",
+    "aa/pair-2-attempt-1/tour-mobile-2-A-0.trace.json": "058738ba277083ed661faaee9ddb4a715ed4634909da434a27b50a5d5c916f2b",
+    "aa/pair-2-attempt-1/tour-mobile-2-A-0.devtoolslog.json": "4fa7de349056f90db1146d55923739eb7f9d9fe023eacefd138e907b8047cd7c",
+    "aa/pair-3-attempt-1/tour-mobile-3-A.report.json": "1daccdb5c03a39077709468f7969dc663cf6cd3bfb13e4e35671943ad0162a16",
+    "aa/pair-3-attempt-1/tour-mobile-3-A.report.html": "678cc4f3d5f5e33a2590b131dfa98d1b2146937b2a60b08861844b8c87f61cd4",
+    "aa/pair-3-attempt-1/tour-mobile-3-A-0.trace.json": "eaf1d721e17d94c7fe96053e478d219b78427c58331488f92c9db307cfe70f17",
+    "aa/pair-3-attempt-1/tour-mobile-3-A-0.devtoolslog.json": "deac53efffae8c6fbb4d47128e88b2dc327fc2e95a24c6d66d8647d8d97698e3",
+    "aa/pair-3-attempt-1/tour-mobile-3-B.report.json": "aa724777151a19535c36b08a6fd3081f1bf62fd807cd68bb432118954de8c6cc",
+    "aa/pair-3-attempt-1/tour-mobile-3-B.report.html": "bfde4368d28aab86f696266254c1992dafc68c5d7a06e81250dd11b305a7ffc4",
+    "aa/pair-3-attempt-1/tour-mobile-3-B-0.trace.json": "69b2245de40c7fdbfbcedc5d90df2753e3e9a80577e5e8557982f03dacbba28c",
+    "aa/pair-3-attempt-1/tour-mobile-3-B-0.devtoolslog.json": "0d7c23362548b420e471b7f029444fdc522c923e6241dbd6d1d6108216610c85",
+    "aa/pair-4-attempt-1/tour-mobile-4-B.report.json": "518bd82dc6c7e6cd050b36f32491a4ab35a7430f95be02bcf44dcda7a7a40a2c",
+    "aa/pair-4-attempt-1/tour-mobile-4-B.report.html": "1e3ddba49fe177dd87143fcffc70bf3bf37ced42414368796b2d7859d5cd5115",
+    "aa/pair-4-attempt-1/tour-mobile-4-B-0.trace.json": "3641ba44a471e4ad23189c93d4a66c8ab26b4968eeea634cbd99770def71b606",
+    "aa/pair-4-attempt-1/tour-mobile-4-B-0.devtoolslog.json": "9a1e25a0f351b587c0c7b9fa6a2dd0274373f974a9c1616f6ba92b6a5d9df683",
+    "aa/pair-4-attempt-1/tour-mobile-4-A.report.json": "be33d2a1791fab9ce39ca6c93c313a559f4fcf0f5fd4d1696eb5c476404baf80",
+    "aa/pair-4-attempt-1/tour-mobile-4-A.report.html": "eb5de207b784ad09aa009d6e917f5aea768ab0e08129323f01ec5f73081fa790",
+    "aa/pair-4-attempt-1/tour-mobile-4-A-0.trace.json": "f4d280eed1096a29001991e0134c5f05ad7f53e8f705716f0afaeceef8e2d20d",
+    "aa/pair-4-attempt-1/tour-mobile-4-A-0.devtoolslog.json": "4f2b0534afee5a6c9f611c281ea0b907a4657a3d5983d06cab9e408ff5ec5a36",
+    "aa/pair-5-attempt-1/tour-mobile-5-A.report.json": "1b08e523e0af20344456f4b75bc9be10b9131536287240a106ef4a32c894859b",
+    "aa/pair-5-attempt-1/tour-mobile-5-A.report.html": "e59c2385ecd45ccbe1eec3ca646f3ad1d8612408414391c460782ef08409d797",
+    "aa/pair-5-attempt-1/tour-mobile-5-A-0.trace.json": "f87e814bd40018fe558a8e4e0da189088b4fa8166f72406fd34ab3252b983bf0",
+    "aa/pair-5-attempt-1/tour-mobile-5-A-0.devtoolslog.json": "e51ff39d8ad52fecbd12ca31350f339f35585c9f16023373f636f77fc320a216",
+    "aa/pair-5-attempt-1/tour-mobile-5-B.report.json": "6790878ea205c916ef90ca65c47813774643a49319280d8a385fa69b15280088",
+    "aa/pair-5-attempt-1/tour-mobile-5-B.report.html": "0ab4c14f12f29182ee442132f8eb9139ab28a1aa0699ab7e0b3337c4238a59c9",
+    "aa/pair-5-attempt-1/tour-mobile-5-B-0.trace.json": "b690e8b72ea83ca85a4f31fb5602ebe4f839ad1afd2c9f6deb123cb849e467d6",
+    "aa/pair-5-attempt-1/tour-mobile-5-B-0.devtoolslog.json": "16d2eb65726f30b2fd491d97b77ac63157fc22431da1e9de99e30492efac4f79",
+    "ab/pair-1-attempt-1/tour-mobile-1-A.report.json": "95dd214ebb46af8f4c84388d8ea8afac7f2c7055d62f09982d45dcc64115f489",
+    "ab/pair-1-attempt-1/tour-mobile-1-A.report.html": "b69ca23f727745200c7ec1bac18680ec13589b4b0ef3bfd489ce728ca95b96b6",
+    "ab/pair-1-attempt-1/tour-mobile-1-A-0.trace.json": "ddee8c7eed5ec60bf9b6f3d3cf1fa8bcce659f7c1536919af55eaf369ff85950",
+    "ab/pair-1-attempt-1/tour-mobile-1-A-0.devtoolslog.json": "f503a726b4fe207e3342c3380cef54e6fd65dc65bc92e10e74c9a6a30f4e40b6",
+    "ab/pair-1-attempt-1/tour-mobile-1-B.report.json": "99a78b548605fbc14173d33ae4d0a10257e0eae4b2c1632bb252caaf595fd938",
+    "ab/pair-1-attempt-1/tour-mobile-1-B.report.html": "994e314c02a45bc93b77fa647c573d349205f1bee1d7553f7b67e4b23bcafb44",
+    "ab/pair-1-attempt-1/tour-mobile-1-B-0.trace.json": "1c3aced0542e295a147b5d65ed1e9337d5e3c1e860ab804b7393a3354002b7f4",
+    "ab/pair-1-attempt-1/tour-mobile-1-B-0.devtoolslog.json": "009c10d7045c56c1aedd7ad382c8e78fc13d27f4f66033cad31e889cbb1603ec",
+    "ab/pair-2-attempt-1/tour-mobile-2-B.report.json": "fc2b722d7d0d24f777474d91e85ecce5c768f8ccc0a32e7ad2758d045f5b074b",
+    "ab/pair-2-attempt-1/tour-mobile-2-B.report.html": "4f957ff1094f562d76808d60098312ec88170ee405a2e2652be3697e6011cb76",
+    "ab/pair-2-attempt-1/tour-mobile-2-B-0.trace.json": "555658376896663de1c31fdf7756e76c37b497d0d28619b0c56c419ba37780b1",
+    "ab/pair-2-attempt-1/tour-mobile-2-B-0.devtoolslog.json": "7fb77cd3dcd6f5c698eee3239f3e918a90f6f3eece6f1da14b419d72238c7293",
+    "ab/pair-2-attempt-1/tour-mobile-2-A.report.json": "8c62d4c87654a94d4c44d012ef43724e732c252df73a2d247d992cde7494ba88",
+    "ab/pair-2-attempt-1/tour-mobile-2-A.report.html": "4267fc98191cd5083bd706ad287d1cb7dc726a5ad19b0710e295ea8ba1edf157",
+    "ab/pair-2-attempt-1/tour-mobile-2-A-0.trace.json": "df484f6f7ec3ef39737cb8dd4cb8aa92e59aee01baefe70fde558a2e1cc6ac04",
+    "ab/pair-2-attempt-1/tour-mobile-2-A-0.devtoolslog.json": "5f10b449124a9ca0559b5ec1931accc5755c33801330b0e9d4edfd48d8fa5399",
+    "ab/pair-3-attempt-1/tour-mobile-3-A.report.json": "b1292d931f4d40c544d9889b3035471252aace73a75872b8c739684a8fdf9a27",
+    "ab/pair-3-attempt-1/tour-mobile-3-A.report.html": "7baf7a51da29679a7fb59e53963dcf12a0c29cd9ad598747781a2f66ffd6fcdd",
+    "ab/pair-3-attempt-1/tour-mobile-3-A-0.trace.json": "51fc45cc4c1bc34ed81320c39679bbdff19fef130e7a26e1cf81ba9722d7ffee",
+    "ab/pair-3-attempt-1/tour-mobile-3-A-0.devtoolslog.json": "7d922d1c308cfa9421ea9f2ef4d7ece2feb33f5c641569bc5213b17a6c9ca86c",
+    "ab/pair-3-attempt-1/tour-mobile-3-B.report.json": "3fecf47b3ffa1125bfca9a71185458e3465fdbb50b94297b3d0504174882fcfb",
+    "ab/pair-3-attempt-1/tour-mobile-3-B.report.html": "b1e8d2a9952f1018499278feea4e772e15a151a6db2277e8148852a944ee5a9b",
+    "ab/pair-3-attempt-1/tour-mobile-3-B-0.trace.json": "6ed5fd14b438fa2d87ad8078cc3887691a78f098214ab74f8ac4bda593c06693",
+    "ab/pair-3-attempt-1/tour-mobile-3-B-0.devtoolslog.json": "73c76de5b36df46c1b912466666228db1ff423551ee1d8e9ae3611e6d9ea4a0a",
+    "ab/pair-4-attempt-1/tour-mobile-4-B.report.json": "85ff24fc781535d77aabaaf1771c799dcd5c85420303e293985e26b8743de7e2",
+    "ab/pair-4-attempt-1/tour-mobile-4-B.report.html": "4d0244ba2e8118d1496dc48f38809b81b4ffce73f2538d825f1d377fc3297a37",
+    "ab/pair-4-attempt-1/tour-mobile-4-B-0.trace.json": "041bfb8941e9f430d79c639e6d4b0f86f2a7eb21def29e97ca91cac0f1bd16da",
+    "ab/pair-4-attempt-1/tour-mobile-4-B-0.devtoolslog.json": "2f95f1fb94c2a6b01d33f312928ebb3a6f57f73c75a9e5e6f5d4a03399620101",
+    "ab/pair-4-attempt-1/tour-mobile-4-A.report.json": "80ca6f2be973d11f6b3e4f4dde38e465a634cfae562406932f30827bff7908c4",
+    "ab/pair-4-attempt-1/tour-mobile-4-A.report.html": "e4a8a7ef137278d585aec97e488a34c0a50f8eb32d1ed131c238b3ecef2d79fb",
+    "ab/pair-4-attempt-1/tour-mobile-4-A-0.trace.json": "dadcafcd2d65ae1feec545a7866f96be451b193e35971fe3a1c2fbdc37d293de",
+    "ab/pair-4-attempt-1/tour-mobile-4-A-0.devtoolslog.json": "95bd92335e3048f227be5a19a939c56475cf84275653009f22d0e79ecedc8ca2",
+    "ab/pair-5-attempt-1/tour-mobile-5-A.report.json": "25a548003356c4e82a0ab4e4358f61015e4e27dee8f07a00ed7b61d4929e5d3f",
+    "ab/pair-5-attempt-1/tour-mobile-5-A.report.html": "38089054568561bcb8b148d3441270364d19a7d4786f73db30c6e3c3bc4a3c57",
+    "ab/pair-5-attempt-1/tour-mobile-5-A-0.trace.json": "c82c7162e02d03b923103fbed2bf363517e9854e85722834ca52cf0f49c78610",
+    "ab/pair-5-attempt-1/tour-mobile-5-A-0.devtoolslog.json": "beb79ac0e2e993af4c376f24ce112ac27c032e10192b7cffe46ec809d1688f9e",
+    "ab/pair-5-attempt-1/tour-mobile-5-B.report.json": "55a52269220e2595adf1a151de9aea75977ee5b69813f3627cbb81748de935a4",
+    "ab/pair-5-attempt-1/tour-mobile-5-B.report.html": "fcd94e46752815d6a02d60327fb74b1928de41eb8c35cdd3bc6924c7ac64d75c",
+    "ab/pair-5-attempt-1/tour-mobile-5-B-0.trace.json": "25dc504e4cf20db25cb7030c2744678d44d258cde7cc418115c275f38522df28",
+    "ab/pair-5-attempt-1/tour-mobile-5-B-0.devtoolslog.json": "1d5946d443378b7b8ae736b56e0166a5b7a5aa44dee22fb47b38f508dc3d7a51"
+  }
+}

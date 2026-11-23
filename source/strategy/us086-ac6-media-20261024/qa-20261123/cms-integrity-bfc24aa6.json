@@ -1,0 +1,231 @@
+{
+  "sha": "bfc24aa640cdce9fa758b43198072e9e11c3ef6f",
+  "scope": "Authenticated normal CMS upload and replace on a private clone. The client seeds QA editors using operations 389f745f. The app receiving HTTP is bfc24aa6. Generated solid-color 1600x900 PNG fixtures, eight decoded assets per successful check. Group governance publication/revocation and orphan-file counting are separate checks.",
+  "harnessCorrections": [
+    "Verified tmpfs via HostConfig and statfs.",
+    "Ordinary text/plain is accepted by this Media collection, so it was not a failure fixture. Tested real write failure by changing only the private RAM-backed media directory from 1777 to 0555 and restoring it."
+  ],
+  "events": [
+    {
+      "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00"
+    },
+    {
+      "readinessAttempt": 1,
+      "result": {
+        "error": "URLError"
+      }
+    },
+    {
+      "readiness": {
+        "code": 503,
+        "checks": {
+          "database": "up",
+          "leadDelivery": "misconfigured",
+          "redis": "up"
+        }
+      }
+    },
+    {
+      "appSHA": "bfc24aa6",
+      "clientSeedSHA": "389f745f",
+      "mediaTmpfs": true
+    },
+    {
+      "site": "wings-go",
+      "id": 1570,
+      "phase": "upload",
+      "assets": [
+        {
+          "key": "original",
+          "bytes": 6756,
+          "width": 1600,
+          "height": 900,
+          "format": "png"
+        },
+        {
+          "key": "thumbnail",
+          "bytes": 640,
+          "width": 300,
+          "height": 169,
+          "format": "png"
+        },
+        {
+          "key": "wingsgroup-v3-640-webp",
+          "bytes": 506,
+          "width": 640,
+          "height": 360,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-640-avif",
+          "bytes": 298,
+          "width": 640,
+          "height": 360,
+          "format": "heif"
+        },
+        {
+          "key": "wingsgroup-v3-960-webp",
+          "bytes": 1016,
+          "width": 960,
+          "height": 540,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-960-avif",
+          "bytes": 298,
+          "width": 960,
+          "height": 540,
+          "format": "heif"
+        },
+        {
+          "key": "wingsgroup-v3-1440-webp",
+          "bytes": 2176,
+          "width": 1440,
+          "height": 810,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-1440-avif",
+          "bytes": 306,
+          "width": 1440,
+          "height": 810,
+          "format": "heif"
+        }
+      ]
+    },
+    {
+      "site": "wings-go",
+      "id": 1570,
+      "phase": "replace",
+      "revisionChanged": true
+    },
+    {
+      "site": "wings-go",
+      "id": 1570,
+      "phase": "concurrent-readback",
+      "statuses": [
+        200,
+        200
+      ],
+      "winner": 3
+    },
+    {
+      "site": "wings-go",
+      "id": 1570,
+      "phase": "write-failure",
+      "status": 500,
+      "preservedFilename": true
+    },
+    {
+      "site": "wings-go",
+      "id": 1570,
+      "phase": "integrity-passed",
+      "winner": 3
+    },
+    {
+      "site": "wings-group",
+      "id": 1571,
+      "phase": "upload",
+      "assets": [
+        {
+          "key": "original",
+          "bytes": 6756,
+          "width": 1600,
+          "height": 900,
+          "format": "png"
+        },
+        {
+          "key": "thumbnail",
+          "bytes": 640,
+          "width": 300,
+          "height": 169,
+          "format": "png"
+        },
+        {
+          "key": "wingsgroup-v3-640-webp",
+          "bytes": 506,
+          "width": 640,
+          "height": 360,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-640-avif",
+          "bytes": 298,
+          "width": 640,
+          "height": 360,
+          "format": "heif"
+        },
+        {
+          "key": "wingsgroup-v3-960-webp",
+          "bytes": 1016,
+          "width": 960,
+          "height": 540,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-960-avif",
+          "bytes": 298,
+          "width": 960,
+          "height": 540,
+          "format": "heif"
+        },
+        {
+          "key": "wingsgroup-v3-1440-webp",
+          "bytes": 2176,
+          "width": 1440,
+          "height": 810,
+          "format": "webp"
+        },
+        {
+          "key": "wingsgroup-v3-1440-avif",
+          "bytes": 306,
+          "width": 1440,
+          "height": 810,
+          "format": "heif"
+        }
+      ]
+    },
+    {
+      "site": "wings-group",
+      "id": 1571,
+      "phase": "replace",
+      "revisionChanged": true
+    },
+    {
+      "site": "wings-group",
+      "id": 1571,
+      "phase": "concurrent-readback",
+      "statuses": [
+        200,
+        200
+      ],
+      "winner": 2
+    },
+    {
+      "site": "wings-group",
+      "id": 1571,
+      "phase": "write-failure",
+      "status": 500,
+      "preservedFilename": true
+    },
+    {
+      "site": "wings-group",
+      "id": 1571,
+      "phase": "integrity-passed",
+      "winner": 2
+    },
+    {
+      "clientExit": 0
+    },
+    {
+      "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+      "cleaned": true,
+      "productionStable": true
+    }
+  ],
+  "sha256": {
+    "stage.py": "f0a1dc498a6471a765f37a58a8f3ede2411b61e667ad2321439828e89e4bde38",
+    "client.ts": "9c47d75ddb56c608429399f1f6cccea6c79ab364a31df8c7921c36c5c4c6ba8e",
+    "run3.log": "fa75db6cd2abc7f7f7df223703e87a211fa9c1ca5b7d202596d77784a1756714"
+  }
+}
