@@ -37,8 +37,20 @@ $zipFile = "deploy/oracle/release-clean.zip"
 if (Test-Path $zipFile) { Remove-Item -Force $zipFile }
 if (Get-Command tar.exe -ErrorAction SilentlyContinue) {
     & tar.exe -a -c -f $zipFile -C $tempDir .
+    if ($LASTEXITCODE -ne 0) {
+        throw "Archive creation failed; staging retained at $tempDir"
+    }
 } else {
     Compress-Archive -Path "$tempDir/*" -DestinationPath $zipFile -CompressionLevel Fastest
+}
+
+# Keep staging when archive validation fails.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $zipFile).Path)
+try {
+    if ($archive.Entries.Count -eq 0) { throw "Release archive is empty" }
+} finally {
+    $archive.Dispose()
 }
 
 # Dọn dẹp thư mục tạm

@@ -1,238 +1,261 @@
-# Runbook: Hướng dẫn Deploy Production VPS (Oracle Cloud ARM64 / aarch64)
+# Deploy production Oracle Cloud ARM64
 
-> **Mục tiêu:** Chuẩn hoá quy trình đóng gói và triển khai ứng dụng WingsTravel/WingsGo lên VPS Oracle Cloud (kiến trúc ARM64 Linux), đặc biệt giải quyết triệt để sự khác biệt kiến trúc giữa môi trường build (Windows x64) và runtime production (ARM64 Alpine Musl), tránh lỗi dung lượng ổ đĩa và lỗi thiếu thư viện native C++.
+Chuẩn bắt buộc cho WingsTravel; cập nhật ngày 05/11/2026. Runtime là Linux
+ARM64/aarch64, Alpine musl, PostgreSQL và Redis. Windows x64 chỉ là máy chuẩn bị.
+Không đổi schema, dependency, CDN hoặc nội dung CMS ngoài phạm vi release đã duyệt.
 
----
+Tài liệu đi kèm:
 
-## 1. Bản chất sự cố và Bài học kinh nghiệm
+- [Gate hiệu năng](production-performance-gate.md).
+- [Dọn VPS an toàn](production-vps-cleanup.md).
+- [Retention image: 3 bộ release và archive ngoài VPS](production-image-retention.md).
+- [Media, cache và byte ranges](us086-ac6-media-operations.md).
 
-| Vấn đề | Hiện tượng | Nguyên nhân gốc rễ | Giải pháp chuẩn hoá |
-|---|---|---|---|
-| **Dung lượng đĩa VPS (Disk Full)** | Docker build báo lỗi `no space left on device` trên VPS | Thư mục `public/media` nặng 4.6GB được nén cùng tarball đẩy lên VPS khiến `docker build` tạo layer vượt quá dung lượng ổ đĩa (~45GB). | **Tuyệt đối không đóng gói `public/media` vào release**. Trên VPS, thư mục media được Docker Compose mount bind trực tiếp từ volume chung `/home/ubuntu/wings-travel/shared/data/media`. Gói release sạch chỉ nặng ~45MB. |
-| **Kiến trúc ARM64 vs Windows x64** | Container crash khi start: `Cannot find module '@libsql/linux-arm64-musl'`, `Could not load the "sharp" module using the linuxmusl-arm64 runtime` | Máy dev build trên Windows x64 nên `pnpm` chỉ tải binary native cho Windows (`sharp-win32-x64`, `@libsql/win32-x64-msvc`). Khi giải nén standalone lên VPS Linux ARM64, thiếu các file `.node` tương ứng. | Sử dụng script `deploy/oracle/generate-symlinks.js` và `relink.sh` tự động tải các gói native tarball cho Linux ARM64 Musl từ npm registry (`sharp-linuxmusl-arm64`, `sharp-libvips-linuxmusl-arm64`, `linux-arm64-musl`) và link vào `node_modules`. |
-| **Thư viện động C++ (libvips)** | `Error loading shared library libvips-cpp.so.8.16.1: No such file or directory` | Binary của `sharp` phụ thuộc `libvips-cpp.so`, nhưng đường dẫn thư viện nằm trong `node_modules/.pnpm/@img+sharp-libvips-linuxmusl-arm64@.../lib`, Alpine Linux không tự tìm thấy nếu không cấu hình `LD_LIBRARY_PATH`. | Trong `Dockerfile.standalone`, khai báo biến môi trường:<br>`ENV LD_LIBRARY_PATH /app/node_modules/.pnpm/@img+sharp-libvips-linuxmusl-arm64@1.1.0/node_modules/@img/sharp-libvips-linuxmusl-arm64/lib:$LD_LIBRARY_PATH` |
-| **Symlink pnpm trên Windows** | Lỗi `MODULE_NOT_FOUND` do Windows Zip làm đứt gãy symlink của `pnpm` | Quá trình zip trên Windows thường biến các symlink thành file hoặc thư mục rỗng. | `deploy/oracle/generate-symlinks.js` quét toàn bộ symlink của bản build standalone và sinh script `relink.sh` để tái tạo 100% symlink chính xác trên Linux. |
+## Điều kiện GO
 
----
+Mỗi release phải lưu bằng chứng có thời gian, lệnh, exit code và kết quả thực:
 
-## 2. Cấu trúc công cụ chuẩn bị sẵn trong repo
+| Gate | Bằng chứng bắt buộc |
+|---|---|
+| Nguồn mã | Full SHA, diff, clean candidate, kế thừa source đang production |
+| Build | Lockfile cố định, dependencies riêng, webpack build và postbuild exit 0 |
+| Package | Archive đầy đủ dependencies/static, không chứa secrets hoặc media |
+| ARM64 | App/operations đúng architecture, revision; Sharp chạy thực trong image |
+| Dữ liệu | Backup mã hóa, restore thử; migration và content rehearsal khi có thay đổi |
+| Preview | Đúng tenant/locale, CMS edit, CTA và dữ liệu đúng; không có lỗi mới |
+| Hiệu năng | Baseline và candidate cùng điều kiện, không có regression chưa xử lý |
+| Review | Codex độc lập, tất cả P1/P2/P3 đã giải quyết và lưu biên bản |
+| Rollback | Release + image cũ còn dùng được; rollback được kiểm chứng |
+| Retention | Manifest hot3 + ngoại lệ/WIP, archive/restore proof và dung lượng sau dọn |
 
-Thư mục [`deploy/oracle/`](file:///E:/repo/WingsTravel/deploy/oracle):
-- [`Dockerfile.standalone`](file:///E:/repo/WingsTravel/deploy/oracle/Dockerfile.standalone): Dockerfile tối giản chạy trực tiếp bundle standalone trên nền `node:22.17.0-alpine`, tự động thiết lập `LD_LIBRARY_PATH` và quyền user `nextjs`.
-- [`generate-symlinks.js`](file:///E:/repo/WingsTravel/deploy/oracle/generate-symlinks.js): Script Node.js tự động quét standalone bundle trên Windows, sinh file shell script `relink.sh` chứa lệnh tải binary ARM64 và tái tạo toàn bộ symlink trên Linux.
-- [`package-release.ps1`](file:///E:/repo/WingsTravel/deploy/oracle/package-release.ps1): Script đóng gói tự động một bước.
+Thiếu gate thì chưa cutover. HTTP 200, dung lượng zip hoặc agent báo done không
+thay thế kiểm chứng. Không ghi Full/Đã bàn giao khi còn gate chưa qua.
 
----
+## Bước 1 — Chốt nguồn và baseline production
 
-## 3. Quy trình Đóng gói & Triển khai chuẩn (Step-by-Step)
+1. Ghi `readlink -e current`, `readlink -e previous`, image ID, start time/restarts
+   của `wingstravel-app-1`, app/ops image IDs và full source SHA của current.
+   Đọc `RELEASE_SHA` hoặc `release-sha.txt`; đối chiếu OCI revision nếu có.
+   Nếu provenance mâu thuẫn hoặc thiếu, xác minh trước khi làm tiếp.
+2. Tạo worktree candidate mới từ commit đã chọn, giữ nguyên thay đổi chưa commit
+   của phiên khác. Source candidate phải chứa source production: chạy
+   `git merge-base --is-ancestor PROD_SHA HEAD`, kiểm tra exit 0. Trường hợp đã
+   cherry-pick/rebase cần đối chiếu từng diff và có review chứng minh đủ các bản
+   sửa đã phát hành; không coi branch chính luôn mới nhất. Revert phải được duyệt.
+3. Lưu diff theo US, SHA lockfile, Node/pnpm theo manifest và Dockerfiles của chính
+   candidate. Không lấy `.next`, `node_modules` hoặc operations image của release khác.
+4. Thu baseline public và baseline ARM64 tương đương theo tài liệu hiệu năng,
+   trước bất kỳ thay đổi dữ liệu/config nào; lưu mẫu nội dung cần giữ.
+5. Kiểm tra `df -B1 /`, `df -i /`, Docker disk usage, RAM và tải máy. Sau khi tính
+   đủ upload + giải nén + build layers + backup/restore, phải còn dự phòng ít nhất
+   **max(5 GiB, 10% filesystem)**. Đây là chính sách dự phòng của dự án, không phải
+   ước lượng peak build. Thiếu chỗ: dọn có kiểm soát hoặc build ARM64 ở máy phù hợp
+   rồi chuyển image; không tiếp tục build khi đĩa gần đầy.
 
-### Bước 1: Build standalone trên máy dev (Windows)
-Từ thư mục `app/`:
+Trước build hoặc mutation trên VPS, giữ exclusive lock
+`/home/ubuntu/wings-travel/shared/deploy.lock` bằng `flock -n` cho toàn bộ phiên
+build → cutover → kiểm chứng → cleanup. Mọi deploy/cleanup phải dùng cùng lock;
+không chỉ khóa riêng lúc đổi symlink. Nếu lock đang bận hoặc có build ngoài quy
+trình đang chạy thì dừng. Không xóa lock file để vượt qua phiên đang giữ khóa.
+
+Trước build đọc `shared/image-retention.json`; manifest thiếu/dở/mâu thuẫn thì
+reconcile theo runbook retention. Giữ ba bộ app/ops được chỉ định, mọi image có
+container tham chiếu và hạ tầng. Không giữ vô hạn image chỉ vì còn metadata cũ.
+Dùng >=80% là cảnh báo; >=90% dừng build/deploy, giải phóng có kiểm soát trước.
+Tính peak của WIP + hot3 + cache/backup; vẫn phải đạt dự phòng nêu trên.
+
+Mốc đối chiếu 04/11/2026: production source `8054e258fb9dd622d262c342253457770ee5a864`,
+release `release-us094-8054e258`; chỉ là lịch sử, luôn đọc lại VPS trước release mới.
+
+## Bước 2 — Build sạch trên Windows
+
+Candidate cần `app/node_modules` vật lý riêng. Kiểm tra:
+
 ```powershell
-pnpm run build
+Get-Item app/node_modules | Select-Object FullName, LinkType, Target
 ```
-Đảm bảo thư mục `app/.next/standalone` được tạo đầy đủ.
 
-### Bước 2: Sinh script tái tạo symlink và kéo binary ARM64
-Từ thư mục gốc repo:
+Nếu root này là junction/symlink tới repo khác: dừng; tạo dependencies riêng bằng
+`pnpm install --frozen-lockfile` trong `app/`. Các symlink nội bộ pnpm là bình thường.
+Không xóa junction bằng lệnh recursive hoặc đụng vào cây dependencies của phiên khác.
+Chỉ dọn output cũ thuộc candidate sau khi xác minh absolute path.
+
+Tại `app/`, dùng phiên bản Node/pnpm được repo quy định và build env đã đối chiếu
+production (đặc biệt các biến `NEXT_PUBLIC_*`, tenant URL). Không nhúng production
+credentials vào source, log hoặc Docker build args:
+
 ```powershell
-node deploy/oracle/generate-symlinks.js
+pnpm install --frozen-lockfile
+if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
+pnpm exec next build --webpack
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+pnpm run postbuild
+if ($LASTEXITCODE -ne 0) { throw 'Postbuild failed' }
 ```
-Lệnh này sẽ tạo file `deploy/oracle/relink.sh`.
 
-### Bước 3: Đóng gói Release sạch (Loại trừ media)
-Chạy script PowerShell đóng gói:
+`pnpm exec next build` không tự chạy lifecycle postbuild; bước explicit trên là
+bắt buộc. Không đổi sang Turbopack trong production path này khi chưa kiểm chứng
+lại standalone/packaging. Chạy tests tập trung, typecheck, ESLint file thay đổi và
+regression liên quan theo gate repo; lưu lệnh/exit code, không bỏ qua lỗi có sẵn.
+
+## Bước 3 — Đóng gói và kiểm archive
+
+Từ root **candidate**:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File deploy/oracle/package-release.ps1
+if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+Get-FileHash deploy/oracle/release-clean.zip -Algorithm SHA256
+tar.exe -tf deploy/oracle/release-clean.zip
+if ($LASTEXITCODE -ne 0) { throw 'Archive listing failed' }
 ```
-*(File zip đầu ra `deploy/oracle/release-clean.zip` chỉ nặng ~45MB).*
 
-Build thêm operations image ARM64 từ cùng source candidate. Image này giữ source,
-dependencies và migration để chạy Payload CLI; nó tách biệt với standalone app
-image và không cần chạy lại Next build. Chỉ tiếp tục nếu Docker Buildx hoàn tất
-và image revision gắn đúng commit của candidate:
+Script gọi `generate-symlinks.js`, tạo `relink.sh`, dùng `copy-release-tree.cjs`.
+Copy helper bỏ qua junction: một zip tạo thành công vẫn có thể thiếu dependencies.
+Kiểm manifest archive và giải nén thử vào thư mục mới của phiên này; xác nhận:
+
+- `server.js`, `package.json`, `.next/BUILD_ID`, `.next/static`, traced server files.
+- `node_modules/.pnpm`, package Next và các dependency mà server trace yêu cầu.
+- `relink.sh`, `verify-sharp-arm64.cjs`, các assets public cần dùng.
+- Không có `.env`, database, `public/media`, secret hoặc archive lồng nhau.
+- Archive integrity/giải nén không lỗi; SHA256 trước và sau SCP giống nhau.
+
+Không có kích thước zip cố định để kết luận hợp lệ. `public/media` phải mount từ
+`/home/ubuntu/wings-travel/shared/data/media`, không copy vào image.
+
+## Bước 4 — Tạo app/operations image bất biến
+
+Dùng tên release duy nhất gắn full SHA và timestamp, không dùng `latest`.
+Operations image build từ **cùng source candidate** và frozen lockfile:
 
 ```powershell
-$RELEASE_SHA = (git rev-parse HEAD).Trim()
-$RELEASE_NAME = "release-" + (git rev-parse --short HEAD)
-$OPS_TAG = "wingstravel-ops:$RELEASE_NAME"
-$RELEASE_SHA | Set-Content "$env:TEMP\wingstravel-release-sha.txt" -NoNewline
-docker buildx build --platform linux/arm64 --build-arg WINGSTRAVEL_RELEASE_SHA=$RELEASE_SHA --tag $OPS_TAG --output type=docker,dest=deploy/oracle/operations-image.tar -f deploy/oracle/Dockerfile.operations app
+$releaseSourceSha = (git rev-parse HEAD).Trim()
+$releaseName = 'release-' + $releaseSourceSha.Substring(0, 12) + '-' + (Get-Date -Format yyyyMMddHHmmss)
+$operationsTag = 'wingstravel-ops:' + $releaseName
+docker buildx build --platform linux/arm64 --build-arg WINGSTRAVEL_RELEASE_SHA=$releaseSourceSha --tag $operationsTag --output type=docker,dest=deploy/oracle/operations-image.tar -f deploy/oracle/Dockerfile.operations app
+if ($LASTEXITCODE -ne 0) { throw 'Operations image build failed' }
 ```
 
-### Bước 4: Upload lên VPS qua SCP
-```powershell
-$VPS_KEY = "C:\Users\VIETD\Downloads\ssh-key-2026-06-04.key"
-$VPS_IP = "168.110.212.116"
-
-# Tạo thư mục release mới theo mã commit / timestamp
-$RELEASE_NAME = "release-" + (git rev-parse --short HEAD)
-ssh -i $VPS_KEY ubuntu@$VPS_IP "mkdir -p /home/ubuntu/wings-travel/releases/$RELEASE_NAME"
-
-# Upload release zip, operations image và các file hỗ trợ
-scp -i $VPS_KEY deploy/oracle/release-clean.zip deploy/oracle/operations-image.tar deploy/oracle/Dockerfile.standalone deploy/oracle/relink.sh app/docker-compose.production.yml ubuntu@$VPS_IP:/home/ubuntu/wings-travel/releases/$RELEASE_NAME/
-scp -i $VPS_KEY "$env:TEMP\wingstravel-release-sha.txt" ubuntu@${VPS_IP}:/home/ubuntu/wings-travel/releases/$RELEASE_NAME/release-sha.txt
-```
-
-### Bước 5: Giải nén và Build Docker Image trên VPS
-```bash
-# Thao tác trên VPS (hoặc chạy qua SSH)
-set -eu
-cd /home/ubuntu/wings-travel/releases/$RELEASE_NAME
-unzip -q release-clean.zip && rm release-clean.zip
-sed -i 's/\r$//' relink.sh
-mkdir -p public/media
-
-# Build Docker image
-docker build -f Dockerfile.standalone -t wingstravel-app:latest -t app-app:latest .
-sudo docker image inspect --format='{{.Id}}' wingstravel-app:latest > APP_IMAGE_ID
-
-# Load and bind the candidate's immutable operations image
-sudo docker load -i operations-image.tar
-RELEASE_SHA="$(tr -d '\r\n' < release-sha.txt)"
-OPS_IMAGE_ID="$(sudo docker image inspect --format='{{.Id}}' "wingstravel-ops:$RELEASE_NAME")"
-test "$(sudo docker image inspect --format='{{index .Config.Labels "org.opencontainers.image.revision"}}' "$OPS_IMAGE_ID")" = "$RELEASE_SHA"
-printf '%s\n' "$OPS_IMAGE_ID" > OPS_IMAGE_ID
-rm operations-image.tar
-```
-
-### Bước 6: Backup và áp dụng migration trước cutover
-
-Không chuyển symlink hoặc recreate app trước khi hoàn tất bước này. Candidate
-phải có một operations image ARM64 bất biến, build từ đúng source/release
-candidate và chứa migration đã đăng ký trong `app/src/migrations/index.ts`.
-Ghi digest SHA-256 image vào `OPS_IMAGE_ID` trong thư mục release; không dùng
-image `latest` hoặc image của release khác. Cách tạo và xác minh operations
-image phải theo mẫu immutable tools image trong
-[`wingsgroup-v3-production-media.md`](wingsgroup-v3-production-media.md).
-
-Trước khi ghi schema, cần có backup PostgreSQL mã hóa và bằng chứng restore
-thử nghiệm thành công cho cùng database production, gắn với release candidate.
-Nếu thiếu một trong hai bằng chứng, dừng tại đây.
-
-Chạy hai lệnh dưới đây trên VPS bằng protected environment file; không in nội
-dung file môi trường hoặc credentials ra terminal/log:
-
-```bash
-cd /home/ubuntu/wings-travel/releases/$RELEASE_NAME
-OPS_IMAGE_ID="$(tr -d '\r\n' < OPS_IMAGE_ID)"
-case "$OPS_IMAGE_ID" in
-  sha256:*) ;;
-  *) echo 'OPS_IMAGE_ID must be an immutable sha256 digest' >&2; exit 1 ;;
-esac
-
-sudo docker run --rm \
-  --network wingstravel_default \
-  --env-file /home/ubuntu/wings-travel/shared/.env \
-  -e NODE_ENV=production \
-  -e PAYLOAD_DB_PUSH=false \
-  "$OPS_IMAGE_ID" \
-  pnpm payload migrate
-
-sudo docker run --rm \
-  --network wingstravel_default \
-  --env-file /home/ubuntu/wings-travel/shared/.env \
-  -e NODE_ENV=production \
-  -e PAYLOAD_DB_PUSH=false \
-  "$OPS_IMAGE_ID" \
-  pnpm payload migrate:status
-```
-
-Chỉ tiếp tục khi output xác nhận migration của candidate đã applied và không
-còn migration pending. Nếu command lỗi, trạng thái không rõ, image digest không
-khớp candidate, hoặc backup/restore evidence không hợp lệ, dừng và giữ nguyên
-release đang chạy. Migration rollback có thể xóa dữ liệu badge; khi rollback
-ứng dụng, ưu tiên khôi phục image cũ và giữ schema additive.
-
-### Bước 7: Chuyển symlink Current & Recreate Container
-
-Ghi nhận release và image đang chạy trước khi chuyển. `previous` phải trỏ đến
-release tồn tại, có cả app image và ops image phục vụ rollback. Không dùng một
-symlink `previous` cũ làm nguồn xác định rollback. Không xóa release/image được
-`current`, `previous`, `PREVIOUS_RELEASE` hoặc `PREVIOUS_IMAGE_ID` tham chiếu.
+Upload vào thư mục release mới đã xác minh dưới `releases/`: zip, operations tar,
+Dockerfile.standalone, compose và full SHA. Kiểm SHA256, giải nén, chuẩn hóa CRLF
+của shell script. Không ghi đè release đã tồn tại. Trong release directory trên VPS,
+đặt `releaseName` và `releaseSourceSha` bằng giá trị đã xác minh, rồi:
 
 ```bash
 set -eu
-base=/home/ubuntu/wings-travel
-candidate="$base/releases/$RELEASE_NAME"
-previous_release="$(readlink -e "$base/current")"
-previous_image="$(sudo docker inspect wingstravel-app-1 --format '{{.Image}}')"
-test -d "$candidate"
-test "$(readlink -e "$candidate")" = "$candidate"
-test "$previous_release" != "$candidate"
-test "$(dirname "$previous_release")" = "$base/releases"
-test -f "$previous_release/docker-compose.production.yml"
-test "$previous_image" = "$(tr -d '\r\n' < "$previous_release/APP_IMAGE_ID")"
-candidate_image="$(tr -d '\r\n' < "$candidate/APP_IMAGE_ID")"
-previous_ops="$(tr -d '\r\n' < "$previous_release/OPS_IMAGE_ID")"
-for image in "$previous_image" "$candidate_image" "$previous_ops"; do
-  case "$image" in sha256:*) ;; *) exit 1 ;; esac
-  test "$(sudo docker image inspect --format '{{.Id}}' "$image")" = "$image"
-done
-printf '%s\n' "$previous_release" > "$candidate/PREVIOUS_RELEASE"
-printf '%s\n' "$previous_image" > "$candidate/PREVIOUS_IMAGE_ID"
-printf 'services:\n  app:\n    image: %s\n' "$candidate_image" > "$candidate/pinned-compose.yml"
-printf 'services:\n  app:\n    image: %s\n' "$previous_image" > "$candidate/rollback-compose.yml"
-
-# Replace symlinks atomically; never leave an unlink/create gap.
-point_link() {
-  test -L "$1" || test ! -e "$1"
-  ln -s "$2" "$1.$RELEASE_NAME.$$"
-  mv -Tf "$1.$RELEASE_NAME.$$" "$1"
-}
-activate() {
-  sudo docker compose -f "$1/docker-compose.production.yml" -f "$2" \
-    -p wingstravel --env-file "$base/shared/.env" \
-    up -d --no-deps --no-build --pull never --force-recreate app
-}
-cutover_started=false
-restore_on_failure() {
-  status=$?
-  trap - EXIT HUP INT TERM
-  if test "$status" -ne 0 && test "$cutover_started" = true; then
-    point_link "$base/current" "$previous_release"
-    if ! activate "$previous_release" "$candidate/rollback-compose.yml"; then
-      echo 'Rollback activation failed: manual recovery required.' >&2
-      exit 1
-    fi
-    test "$(sudo docker inspect wingstravel-app-1 --format '{{.Image}}')" = "$previous_image"
-    echo 'Restored previous release and immutable image; verify readiness.' >&2
-  fi
-  exit "$status"
-}
-trap restore_on_failure EXIT
-trap 'exit 1' HUP INT TERM
-point_link "$base/previous" "$previous_release"
-cutover_started=true
-point_link "$base/current" "$candidate"
-activate "$candidate" "$candidate/pinned-compose.yml"
-ready=false
-for attempt in $(seq 1 25); do
-  if curl -fsS http://127.0.0.1:3000/api/health/ready > "$candidate/active-ready.json"; then
-    if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="ready"; assert d["checks"]["database"]==d["checks"]["redis"]=="up"; assert d["checks"]["leadDelivery"]=="configured"' "$candidate/active-ready.json"; then
-      ready=true
-      break
-    fi
-  fi
-  sleep 2
-done
-test "$ready" = true
-test "$(sudo docker inspect wingstravel-app-1 --format '{{.Image}}')" = "$candidate_image"
-test "$(readlink -e "$base/previous")" = "$previous_release"
-cutover_started=false
-trap - EXIT HUP INT TERM
+docker build --platform linux/arm64 \
+  --label "org.opencontainers.image.revision=$releaseSourceSha" \
+  -f Dockerfile.standalone -t "wingstravel-app:$releaseName" .
+docker image inspect --format '{{.Id}}' "wingstravel-app:$releaseName" > APP_IMAGE_ID
+docker load -i operations-image.tar
+docker image inspect --format '{{.Id}}' "wingstravel-ops:$releaseName" > OPS_IMAGE_ID
 ```
 
-### Bước 8: Kiểm tra Health Check & Xác nhận UI
-```bash
-# Kiểm tra healthcheck
-curl -s http://127.0.0.1:3000/api/health/ready
-# Kết quả mong muốn: {"checks":{"database":"up","leadDelivery":"configured","redis":"up"},"status":"ready"}
-```
+Lưu immutable `sha256:...` IDs, source SHA và archive checksum. Kiểm **cả hai** image
+bằng `docker image inspect`: OS=linux, Architecture=arm64, OCI revision=source SHA.
+App image cần verifier lúc build và kiểm trong final image bằng cách bind read-only
+`verify-sharp-arm64.cjs` vào `/app/verify-sharp-arm64.cjs` rồi chạy
+`node /app/verify-sharp-arm64.cjs` với chính immutable ID. Script bị xóa sau build
+nên không giả định còn sẵn trong final image. Kiểm Node platform/arch/libc và
+`@libsql/linux-arm64-musl` nếu dependency/runtime path sử dụng libsql.
 
-Sau đó sử dụng `agent-browser open https://wingsgo.vn` để chụp màn hình và đo đạc visual.
+Verifier kiểm Sharp của root và Next context, phiên bản native theo manifest,
+encode/decode ảnh thật. `generate-symlinks.js` cung cấp binary musl và tái lập link;
+không ghim libvips `1.1.0` hay thêm `LD_LIBRARY_PATH` theo một bản cũ. Không sửa bằng
+chmod 777. Kiểm ảnh thật qua handler và quyền media của uid runtime 1001.
 
-Kiểm tra thêm `readlink -e /home/ubuntu/wings-travel/previous` khớp với
-`current/PREVIOUS_RELEASE`. Nếu readiness hoặc xác minh image thất bại, dùng
-`PREVIOUS_RELEASE` và image bất biến trong `PREVIOUS_IMAGE_ID` để rollback;
-không suy đoán image bằng tag `latest`. Giữ nguyên schema additive.
+## Bước 5 — Backup, migration và content
+
+Trước thay đổi DB: backup PostgreSQL mã hóa, checksum, quyền hạn chế, restore vào
+PostgreSQL riêng rồi xác minh schema/data. Giữ backup và key theo chính sách bảo mật;
+không đưa key vào Git/log. Dùng operations image ID của candidate, mạng production,
+protected env, `NODE_ENV=production`, `PAYLOAD_DB_PUSH=false`.
+
+`shared/.env` có thể chỉ chứa `POSTGRES_*`: `--env-file` một mình không bảo đảm có
+`DATABASE_URL`. Wrapper phải xác minh đúng DB/host, dựng DSN với credentials đã URL
+encode mà không in ra log, và fail nếu thiếu env; không dùng SQLite fallback.
+Theo wrapper đã review của release, chạy `pnpm payload migrate` rồi
+`pnpm payload migrate:status`; đòi exit 0 và không còn pending. CLI có thể giữ Redis
+connection: wrapper cần timeout hữu hạn và đóng kết nối/thoát rõ ràng; timeout là
+trạng thái chưa rõ, không tự chạy lại mutation. Đọc log và DB status trước.
+
+Thay đổi nội dung phải dry-run/snapshot, rehearsal apply → verify → noop → targeted
+rollback trên DB riêng; production apply có guard giá trị cũ/updatedAt, dừng khi
+editor thay đổi draft. Đúng site/locale, giữ tenant khác và invalidate cache theo
+code. Không replace toàn document. Schema phải tương thích app cũ trong cutover;
+không tự chạy down migration hoặc restore DB để rollback code.
+
+## Bước 6 — Preview và review độc lập
+
+Chạy exact app image trên cổng loopback riêng, không public port. Dùng Host/domain
+thật cho tenant và locale VI/EN; `localhost` có thể render sai site. DB clone là mặc
+định; nếu dùng DB production thì chỉ đọc, không cron/job/notification và không ghi
+cache namespace chung. Dữ liệu preview phải tương đương baseline hiệu năng.
+
+Dùng agent-browser: desktop và mobile 390px, ảnh load/decode, video/poster/range khi
+liên quan, CTA bằng chuột/bàn phím, ngày/giá/tour đúng, không tràn ngang và không có
+JS errors mới. Kiểm CMS native form tour 181, tab lịch, settings liên quan bằng
+phiên được đăng nhập; không publish hoặc ghi dữ liệu để smoke test.
+
+Chạy [gate hiệu năng](production-performance-gate.md) và Codex consultation theo
+AGENTS.md. Lưu findings và bằng chứng mới sau sửa. Các bản ghi cũ chỉ là tham khảo.
+
+## Bước 7 — Cutover và rollback
+
+Dùng script release cụ thể đã được Codex review, không copy nguyên hằng số từ
+release cũ. Mẫu đã dùng: `us094-implementation-20261104/production-final/cutover.sh`;
+đây là artefact lịch sử, không phải script generic để chạy trực tiếp.
+
+Sau khi hoàn tất preview/review, đăng ký một WIP đã validated/proof trong manifest.
+Chạy activation qua `shared/with-retained-release.py --allow-validated-wip` theo
+[entry point retention](production-image-retention.md#7-entry-point-có-kiểm-tra-ranh-giới),
+khai báo đầy đủ target rollback còn hot. Wrapper giữ deploy.lock suốt child command;
+không lấy lại cùng khóa trong child. Script lịch sử chỉ để tham khảo, không chạy
+trực tiếp nếu tự lần tiếp PREVIOUS_RELEASE hoặc pull/build image ngoài boundary.
+
+Script bắt buộc thực hiện trong một context đã xác minh:
+
+1. Giữ deployment lock; đọc lại current/previous và running image ngay trước ghi.
+   Nếu khác snapshot thì dừng. Xác minh release path thật nằm dưới `releases/`,
+   compose tồn tại; image cũ đúng `APP_IMAGE_ID`, cả app/ops rollback inspect được.
+2. Lưu `PREVIOUS_RELEASE`, `PREVIOUS_IMAGE_ID`, original current **và original
+   previous**. Tạo pinned-compose và rollback-compose dùng immutable image ID.
+3. Cài trap rollback, đặt cờ cutover **trước mutation đầu tiên**. Thay link nguyên tử
+   (`ln -s` link tạm rồi `mv -T`); không unlink rồi tạo lại.
+4. Compose project `wingstravel`, protected env, đúng compose + pinned override;
+   chỉ `up -d --no-deps --no-build --pull never --force-recreate app`.
+5. Trong cửa sổ rollback, kiểm image thật, readiness JSON status=ready,
+   database/redis=up, leadDelivery=configured; kiểm semantic UI/public/CMS và
+   hiệu năng sau cutover theo protocol. Chỉ hạ cờ khi tất cả gate đạt.
+6. Nếu lỗi: khôi phục original current **và previous**, activate paired old release
+   bằng rollback-compose, xác minh immutable image, readiness và semantic UI.
+   Giữ schema additive; không restore DB làm mất lead vừa phát sinh. Rollback thất
+   bại phải báo rõ và phục hồi thủ công có kiểm soát; không tuyên bố thành công.
+
+## Bước 8 — Bàn giao và dọn sau phát hành
+
+Ghi release/app/ops IDs, SHA, backup/restore, migration/content proofs, so sánh hiệu
+năng, browser/console, rollback proof và Codex review. Đồng bộ Harness/Plane nếu có
+thay đổi tracking; đọc lại API, không kế thừa Full từ lịch sử.
+
+Sau khi các gate đạt mới [dọn VPS theo allowlist](production-vps-cleanup.md).
+Áp dụng [retention image](production-image-retention.md): giữ ba bộ app/ops
+được chỉ định (current, previous và một mốc phục hồi mã), mọi container reference
+và hạ tầng. Mốc thứ ba chỉ được gọi rollback tương thích sau rehearsal riêng.
+Release ngoài hot3 phải archive mã hóa ngoài VPS, kiểm digest/load và có review
+trước khi gỡ exact ID/tag; giữ nguyên metadata/compose và lịch sử PREVIOUS_RELEASE.
+Manifest xác định boundary hữu hạn; ref cold không tạo nghĩa vụ giữ image local
+vô hạn, nhưng thiếu phân loại/proof thì dừng, không suy từ tuổi/tag.
+
+Mỗi release bắt buộc ghi inventory trước/sau, image count, archive proof, dung lượng
+`df` thực, cache usage và revision manifest. Cache VPS có ngân sách mặc định 2 GiB;
+dọn đúng builder/ID khi không build theo runbook. Chỉ kết thúc retention sau khi
+WIP đã chốt và release dư được archive/evict hoặc có ngoại lệ rõ owner/lý do.
+Không global prune; không xóa image rollback trước khi candidate qua gate.
+Archive và key có vòng đời backup riêng, không tự xóa khi đủ ba release.
+
+## Tham chiếu kỹ thuật
+
+- Next standalone: https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+- Sharp platform/libc: https://sharp.pixelplumbing.com/install/
+- Docker cache: https://docs.docker.com/reference/cli/docker/buildx/prune/
