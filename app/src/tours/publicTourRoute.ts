@@ -203,11 +203,12 @@ const resolveInSnapshot = async (
   if (!isPublicLocale(locale) || !site.supportedLocales?.includes(locale)) return missing
   const reads = reader(payload, req, locale)
   const scope: Where = { site: { equals: site.id } }
-  const pathWhere: Where = { pathname: { equals: identity.path } }
+  const sourcePath = getWingsGoSourcePath(site.code, identity.path)
+  const pathWhere: Where = { pathname: { equals: sourcePath } }
   const pages = await reads.find('pages', { and: [scope, pathWhere, published] }, pageSelect)
   if (pages.length > 1) return missing
   const page = pages[0]
-  req.context.publicTourPage = { siteID: site.id, pageID: page?.id, locale, pathname: identity.path }
+  req.context.publicTourPage = { siteID: site.id, pageID: page?.id, locale, pathname: sourcePath }
 
   const token = previewCookie(headers).slice(PREVIEW_HANDOFF_COOKIE.length + 1)
   const preview = await verifyPreviewHandoff(token)
@@ -238,7 +239,7 @@ const resolveInSnapshot = async (
         document &&
         (preview.mode === 'draft' || document._status === 'published') &&
         (collection === 'pages'
-          ? document.pathname === getWingsGoSourcePath(site.code, identity.path)
+          ? document.pathname === sourcePath
           : `/${collection === 'posts' ? 'posts' : 'tour'}/${document.slug}` === identity.path)
       ) return none
     }

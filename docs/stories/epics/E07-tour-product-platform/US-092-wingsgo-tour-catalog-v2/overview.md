@@ -47,3 +47,7 @@ Kiểm tra chi tiết cho từng tiêu chí nằm trong `validation.md`.
 - Không booking/payment, không collection curation mới, không migration schema, không thêm key vào hero registry.
 - Không seed demo trên production, không đổi giao diện site khác, không đổi font WingsGo.
 - Không thêm kênh liên hệ chưa được xác nhận; hiện chỉ dùng Zalo OA và hotline.
+
+## Engineering status — 2026-11-05
+
+Implemented: Phase5 simulator and Phase6 E2E complete. Shared public eligibility/order/fallback and card components, fitted1440/768/390 viewport, VI/EN, unsaved reorder, exact saved Hero/featured order, sparse Hero, filters, pagination, keyboard and reduced motion are verified. Final acceptance7/7; independent Codex GO. All four Harness proof flags1; Plane engineering delivery. Existing production phases0–4 remain deployed; new simulator has not been deployed in this task. Details: validation.md and `us092-us087-completion-20261105/completion-report.md`.

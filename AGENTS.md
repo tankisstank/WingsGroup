@@ -22,6 +22,10 @@ Project rules:
   - `Redis` as cache / KV support for production scale
 - For deploying to Oracle Cloud VPS (ARM64 / aarch64 from Windows x64):
   - Always follow `docs/runbooks/oracle-vps-arm64-deployment.md`.
+  - Require source provenance, immutable app/operations images, native runtime checks,
+    and the before/after performance gate in `docs/runbooks/production-performance-gate.md`.
+  - Clean VPS resources only with an inspected allowlist and rollback protection;
+    follow `docs/runbooks/production-vps-cleanup.md`. Never use global volume prune.
   - Use `deploy/oracle/package-release.ps1` to package clean releases (exclude `public/media` to avoid disk full).
   - Use `deploy/oracle/generate-symlinks.js` to ensure Linux ARM64 native binaries (`sharp`, `libvips`, `@libsql`) are provisioned.
 

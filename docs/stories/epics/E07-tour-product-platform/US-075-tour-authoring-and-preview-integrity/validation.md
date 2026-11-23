@@ -623,3 +623,41 @@ Redis operation, or Plane-date repair occurred during this UAT.
 - US-075 vẫn Partial / in_progress / Chờ xác nhận, không đóng task con. Chưa deploy/push/ghi CMS production đợt này; full preview/publish/gallery/freshness/mobile/role/rollback UAT còn mở. Không đổi các US005/081/088/095 đã accepted.
 - Report: `docs/releases/us075-remediation-20261104.md`; artefact: `us075-remediation-20261104/`.
 - Gate cuối: scoped ESLint, production webpack build (gồm TypeScript/static generation) và postbuild standalone đều exit0. Recovery tests chạy lại sau sửa lint mock: 9/9 pass. Build Windows x64; ARM64/production chưa kiểm trong đợt này.
+# Continuation and fresh PostgreSQL/browser evidence — 2026-11-06
+
+- Fixed two wrapper relationship writes (`provisionAuthoring`, `relinkAuthoring`) to save with `draft:true`. Previously preparing a replacement wrapper could overwrite the published snapshot with pending slug/content. Existing transactions/access checks remain unchanged.
+- Fixed readiness Preview to initialize the TourProduct draft rather than its published Page wrapper. Regression component test1/1 passed; actual browser now shows latest saved draft and anonymous browser retains the published title.
+- Fresh disposable PostgreSQL prefix `us075-20261105-08d1f354`:6/6 gates passed, including rollback/version preservation, idempotent wrapper creation, relink and published-old-slug/saved-draft preservation after injected publication failure. Evidence `us-remaining-20261105/us075-final-postgres.log` and candidate app/artifacts/us075-postgres-proof.json.
+- Main-workspace focused unit suites:5 files/33 tests passed, including17 authoring tests; component1/1; TypeScript exit0. Candidate webpack production build/postbuild exit0. Explicit browser suite on production standalone:16 passed/1 failed. Passes include four creation roles/sites, gallery add/remove/save/reload, quick-add and freshness on Go VI/Side EN, selected publication, saved-draft preview/public isolation, failclosed preview, assigned-site editor publish per US090, and390/768/1440 controls with loaded gallery images.
+- First redirect case was blocked by a legitimate document lock left by the editor test. Repeated using the same authorized editor, without lock bypass: slug save, replacement wrapper, publish and exactly one301 redirect record all succeeded; actual old URL still returns200 instead of301. This is an OPEN product defect, not a passing HTTP redirect gate. Evidence `us-remaining-20261105/us075-parent-final.log` and `us075-redirect-final.log`.
+- Independent Codex review approved retaining the two draft-write fixes only (`us-remaining-20261105/us075-fix-review.md`). Its editor-publish finding is superseded by implemented US090, which explicitly permits assigned-site editor publication; no role restriction was introduced. Its concurrency finding remains open: ordinary CMS autosave does not share the authoring lock after revision checking. No claim of deterministic race safety or full relink published/draft regression coverage.
+- Keep Partial / in_progress / Chờ xác nhận; no deployment, push or production CMS write. Remaining: actual HTTP301 delivery, concurrency proof/remediation, linked-variant/full UAT matrix and final release review. Existing production data was not repaired by the local fix.
+
+
+## Fresh integrated evidence — 2026-11-06
+
+This section supersedes the earlier local16/17 redirect and open concurrency findings; historical production failures remain historical.
+
+- Actual PostgreSQL concurrency33/33 and fresh fixture6/6 passed. Shared transaction/site lock now covers ordinary CMS saves/restores and authoring, pinned bulk membership, delete role/site enforcement, selected departure checks and timeout recovery. Versions remain enabled; variants retain their existing unversioned behavior.
+- Fresh browser17/17 passed including Save/Preview/publish, gallery remove/add/save/reload, quick-add/freshness Go VI/Side EN, roles,390/768/1440 and actual old-slug301 to a200 target. Log: `us-closure-20261106/us075-browser-fixed.log`.
+- Separate own fixture proves published wrapper + draft product GET/HEAD404 before HTML, actual publish200/warm200, revoke immediately404 without explicit cache invalidation. Four gates passed. `us075-draft-boundary-result.md` does not claim internal cache HIT or CDN coverage.
+- Main integrated routing/authoring8 unit files185/185 passed. Native HTTP16/16, cold CMS login200/authenticated860ms and actual Payload pool acquire5003ms/recovery passed; pool timeout is not hard cancellation of an entire request.
+- Independent `us075-release-review-final.md` and `routing-runtime-review.md`: P3 limits recorded (site serialization, unversioned variants, narrower provision/relink path and partial cache warning). No new P1/P2 security delta in reviewed source. Tenant-proven historical redirects are supported; unsafe global fallback was not reintroduced.
+- Source/build and evidence are local Windows/PostgreSQL; production ARM64/performance/release/UAT remain open. Current image followup must pass fresh build before release. In_progress/Partial retained. Full ledger: `docs/releases/us-closure-20261106.md`. No production deploy or CMS write in this pass.
+
+## Fresh integrated redirect and shared-lock proof — 2026-11-06
+
+Main integrated routing/locale/authoring unit233/233 plus final render redirect exclusion11/11 passed. Unknown uppercase/double-hyphen raw single-slug tour paths cannot fall through to global redirects; nested marketing paths retain the existing behavior. Finite SQL-backed legacy registry actual PG proof:22 mappings,18 redirect/4 draft deny,10 ambiguity/foreign/revocation negatives; original database writes0. Sources/proof independently checked (`legacy-pg-proof.json`, `legacy-pg-verify.py`).
+
+Actual CMS-versus-version-repair concurrency proof passed01:08:05Z: waiter observed, stale repair rejects after CMS commit, independent tenant progresses, timeout5040ms503 preserves ledger and session/pool recovery succeeds. Existing17/17 browser and33 PG gates retain their scopes. Final raw-guard HTTP/build evidence and production ARM64 release gate are recorded centrally in docs/releases/us-closure-20261106.md; no production deploy/write or story closure inferred.
+
+
+## Clean release regression — November 6, 2026
+
+Independent clean8054e258-based checkout: full unit1786/1786 and component541/541 exit0; scoped lint0errors/148warnings. Independent integration review confirms productionUS094 calendar/departure fields, strict EN publication, routing and locks retained. Actual preview10/10 now includes noindex/private-no-store. Earlier PG33 and browser17/17 retain their scopes. Initial localhost-public-env package is superseded; corrected production-public-env rebuild/package/fresh HTTP tracked centrally. Exact-image ARM64/performance and production UAT remain open; in_progress/Partial, no deploy/write. docs/releases/us-closure-20261106.md; us-closure-20261106/release-candidate-review.md.
+# Final package follow-up — 2026-11-06
+
+Final source `f98fb3f7ee5d0e14e262af377a9839bf95ed60ef`, Build ID `n8f2YRHKn99KLGfW2OwlU`, archive SHA256 `7fb7cf961fbe0214472248791ec7ed44209d53b7b99886ab0b57a250268efd9a`. Actual CRC/extraction/public build environment checks pass. Exact-build native boundary16/16, raw tour GET/HEAD12/12, EN26/26 and CMS mint/cross-domain/authorization preview10/10 pass; preview includes noindex/private-no-store. Initial stopped-proxy ECONNREFUSED is retained; fresh retry passes after proxy restart without code changes.
+
+Full1786 unit/541 component suites precede the final two-file projection delta. Focused71 tests and fresh actual read-only PG10 resolutions23.66–43.47ms cover that delta; default750ms remains. Independent review for this delta returned quota error and supplies no approval. No production authoring/content mutation or deployment occurred. ARM64/release and actual production authoring acceptance remain open. Story remains in progress; see `docs/releases/us-closure-20261106.md` for exact logs and limits.
+

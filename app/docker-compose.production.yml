@@ -34,6 +34,7 @@ services:
       TURNSTILE_ALWAYS_REQUIRED: ${TURNSTILE_ALWAYS_REQUIRED:-false}
       NODE_ENV: production
       PORT: 3000
+      HOSTNAME: 0.0.0.0
     depends_on:
       postgres:
         condition: service_healthy

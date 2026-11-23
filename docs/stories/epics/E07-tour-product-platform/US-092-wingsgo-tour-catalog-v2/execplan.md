@@ -120,3 +120,7 @@ Dừng để người dùng chốt nếu:
 - xuất hiện yêu cầu thêm nhà cung cấp liên hệ chưa xác nhận.
 
 Thay đổi bất kỳ quyết định D1–D9 nào phải có decision record mới. Không tự sửa dữ liệu production hay mở rộng phạm vi.
+
+## Completion — 2026-11-05
+
+Phase5 and6 completed and verified; see validation.md and `us092-us087-completion-20261105/completion-report.md`. Independent closure review GO, actual acceptance7/7 and build/typecheck exit0. Full integration baseline exceptions remain explicit. Engineering closure only; simulator release to production is a separate action and was not performed.

@@ -26,7 +26,9 @@
 - Context được lưu trong `form-submissions` hiện tại và đưa qua queue/email
   hiện tại nếu task queue hỗ trợ; không đổi người nhận hoặc tự thêm webhook,
   Google Sheets hay SaaS mới.
-- Giữ nguyên form cũ. Chỉ WingsGo contact form bổ sung tour/departure context.
+- Form liên hệ hiện hữu và form ngắn trên trang tour WingsGo dùng chung API
+  lưu tour/departure context. Chỉ hiển thị trường cần để liên hệ lại và consent
+  nếu bắt buộc trên form ngắn. Tour và ngày được điền từ departure đã chọn.
 
 ## Rendering
 
@@ -52,9 +54,9 @@
   "Chưa publish".
 - Trang tour hiển thị giá theo tháng năm, không trộn các năm. Departure quá
   hạn/không xác minh sẽ không công bố giá hoặc chỗ.
-- Nút của departure mở native `<dialog>` và truyền ID/ngữ cảnh đã chọn; sold
-  out dùng “Gửi yêu cầu”, tình trạng có thể nhận tư vấn dùng “Giữ chỗ ngay”.
-  Submit vẫn là yêu cầu tư vấn, không phải xác nhận booking.
+- Nút “Giữ chỗ ngay” mở native `<dialog>` trên trang chi tiết khi khách bấm và
+  truyền ID/ngữ cảnh đã chọn. Đóng dialog trả focus về CTA. Trạng thái thành
+  công xác nhận đã nhận yêu cầu tư vấn và đội WingsGo sẽ liên hệ xác nhận chỗ.
 - PDF button chỉ xuất hiện khi có PDF hợp lệ; thiếu file không chặn xuất bản
   tour hay nghiệm thu kỹ thuật.
 

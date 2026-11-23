@@ -182,3 +182,15 @@ Giữ nguyên ràng buộc: không chip "Tour hot" (hot vẫn là viền cầu v
 Kiểm tra: component 422/422, unit 1370/1371 (lỗi có sẵn `wingsGroupV3Shell`), tsc chỉ còn 2 lỗi có sẵn, eslint sạch; dev server 1440/390 không tràn ngang, không lỗi console.
 
 Release `release-us092-35d85d6` (2026-10-30 08:19 ICT): app image `sha256:47a23a4c…`, ops `sha256:a48dfffa…`, không migration. `previous` = `release-us092-cd58ca0`, rollback image `sha256:d787de72…` trong `rollback-compose.yml`. Readiness `ready`; wingsgo/wingside/wingsgroup trả 200; font `/fonts/wingsgo/*.woff2` 200; `/tour?market=japan` vẫn `noindex, follow` và ẩn mosaic. Ảnh production 1440/390: không tràn ngang, không lỗi console. `package-release.ps1` nay copy `app/public/fonts`.
+
+## Engineering completion — 2026-11-05
+
+Phase5 simulator and Phase6 browser acceptance are complete in repository source. See [completion report](../../../../../us092-us087-completion-20261105/completion-report.md) and independent [closure review](../../../../../us092-us087-completion-20261105/codex-closure-review.md), GO with no remaining P1/P2/P3. This entry supersedes the earlier open simulator/E2E statements; existing production phases0–4 remain the previous deployment.
+
+- `pnpm exec playwright test --config playwright.acceptance.config.ts`: exit0, **7/7**, final log `us092-us087-completion-20261105/acceptance-final-r3.log`. VI/EN1440/390, filters/month/seasons/AND/pagination, empty recovery, keyboard/focus, actual reduced motion, unsaved/saved curation and exact Hero/featured ordering, EN simulator and sparse1/2 card geometry/viewport fit.
+- `pnpm run test:unit`: exit0,1498/1498; `pnpm run test:component`: exit0,527/527. Final fit component12/12 and preview unit8/8 also pass. `pnpm run build --webpack`, `pnpm exec tsc --noEmit --incremental false` exit0. Lint exit0, zero errors/501 existing warnings.
+- Scoped integration foundation11/11; full integration remains red on unchanged baseline governance expectations, recorded in completion report; no permission relaxation made. Ordinary E2E discovery succeeds with tsx loader:95 tests/15files, exit0.
+- `agent-browser` read-only production `/tour` and `/en/tour`1440/390: three Hero links, no horizontal overflow or reported browser errors; screenshots in the completion directory.
+- Simulator uses public card builder/components and shared eligibility/order/fallback. Same-site/locale cache, stale-request cancellation, visible failed/truncated loads, invalid-selection board warnings and three fitted viewports are covered. Browser seed image binaries are supplied by an explicit fixture route; production media storage is outside that test.
+
+Engineering status: implemented, all four scoped proof flags1. Newly completed simulator is **not deployed** by this task; no push, migration, production data change or customer acceptance claimed. Historical planning dates remain unchanged; completion evidence date is November5,2026. Harness and Plane sync/read-back follow source update.
