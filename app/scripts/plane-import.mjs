@@ -251,6 +251,7 @@ const CHILD_TASK_TEXT = {
     5: {
       title: 'Tối ưu tốc độ tải, ảnh và kiểm chứng sau phát hành.',
       description: [
+        "QA ARM64 777ff758: 20 cặp, p95 giữ chỗ 556 → 2.774 ms khi xử lý ảnh (+398,87%, trượt ngưỡng +20%). Trên 389f745f, pilot tách lead/CMS giảm lead chịu tải 2.468 → 551 ms nhưng idle tăng 557 → 1.405 ms; chưa đủ p95. Tour 7C: tách riêng module lịch chỉ giảm 75 ms mô phỏng, dưới nhiễu 204 ms. Production vẫn 5be32d77. Evidence: source/strategy/us086-ac6-media-20261024/qa-20261123/REPORT.md.",
         'AC6 bao gồm tối ưu hiện tại và ngăn tái phát trong CMS. Đặc tả nguồn: source/strategy/us086-ac6-media-20261024/AC6.md; giải pháp: CMS-DESIGN.md; vận hành: OPERATIONS.md; phản biện: review-resolution.md cùng thư mục.',
         'AC6.1–3: freeze sáu cấu hình x ba lượt theo baseline18 Lighthouse; Go dùng biến thể/srcset/sizes đúng slot/DPR và width thật; Group không tải kép JPEG/AVIF, không high-priority dưới fold, không dùng output1440px cho yêu cầu640; xử lý CLS ecosystem và JS/TTFB còn chậm.',
         'AC6.4: poster trong HTML đầu, không URL video tải được trước gate DOM/poster/visible/idle; một nguồn active, fallback reduced-motion/SaveData/play error, keyboard/pause; MIME video/mp4 và GET200/range206/416/seek thực tại origin và CDN. Dùng MP4 chuẩn bị sẵn nếu chưa có encoder, không hứa tự transcode.',

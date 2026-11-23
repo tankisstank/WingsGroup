@@ -1,0 +1,177 @@
+{
+  "stats": {
+    "reproduced": 20,
+    "noise": 204.38450000000012,
+    "improvement": 300,
+    "advance": true,
+    "improvements": [
+      300,
+      225,
+      300,
+      300,
+      225
+    ]
+  },
+  "output": [
+    {
+      "file": "aa/pair-1-attempt-1/tour-mobile-1-A.report.json",
+      "original": 5415.4695,
+      "chromeLcp": 2719,
+      "cls": 0.0002371291989512008,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-1-attempt-1/tour-mobile-1-B.report.json",
+      "original": 5754.522,
+      "chromeLcp": 2522,
+      "cls": 0.0002371291989512008,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-2-attempt-1/tour-mobile-2-B.report.json",
+      "original": 4429.781,
+      "chromeLcp": 1502,
+      "cls": 0.0002371291989512008,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-2-attempt-1/tour-mobile-2-A.report.json",
+      "original": 5374.933,
+      "chromeLcp": 1678,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-3-attempt-1/tour-mobile-3-A.report.json",
+      "original": 5213.0470000000005,
+      "chromeLcp": 1609,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-3-attempt-1/tour-mobile-3-B.report.json",
+      "original": 5417.431500000001,
+      "chromeLcp": 1812,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-4-attempt-1/tour-mobile-4-B.report.json",
+      "original": 5233.1494999999995,
+      "chromeLcp": 1690,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-4-attempt-1/tour-mobile-4-A.report.json",
+      "original": 5338.119,
+      "chromeLcp": 1598,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-5-attempt-1/tour-mobile-5-A.report.json",
+      "original": 5357.222,
+      "chromeLcp": 1664,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "aa/pair-5-attempt-1/tour-mobile-5-B.report.json",
+      "original": 5350.327,
+      "chromeLcp": 1610,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-1-attempt-1/tour-mobile-1-A.report.json",
+      "original": 5230.318,
+      "chromeLcp": 1766,
+      "cls": 0.0002371291989512008,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-1-attempt-1/tour-mobile-1-B.report.json",
+      "original": 5220.459,
+      "chromeLcp": 1931,
+      "cls": 0,
+      "candidate": true,
+      "bytes": 96727,
+      "removed": 50712,
+      "altered": 4920.459,
+      "improvement": 300
+    },
+    {
+      "file": "ab/pair-2-attempt-1/tour-mobile-2-B.report.json",
+      "original": 5181.045,
+      "chromeLcp": 1934,
+      "cls": 0.0002371291989512008,
+      "candidate": true,
+      "bytes": 96727,
+      "removed": 50712,
+      "altered": 4956.045,
+      "improvement": 225
+    },
+    {
+      "file": "ab/pair-2-attempt-1/tour-mobile-2-A.report.json",
+      "original": 5269.0395,
+      "chromeLcp": 1979,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-3-attempt-1/tour-mobile-3-A.report.json",
+      "original": 5393.287,
+      "chromeLcp": 1622,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-3-attempt-1/tour-mobile-3-B.report.json",
+      "original": 5258.052,
+      "chromeLcp": 1777,
+      "cls": 0,
+      "candidate": true,
+      "bytes": 96727,
+      "removed": 50712,
+      "altered": 4958.052,
+      "improvement": 300
+    },
+    {
+      "file": "ab/pair-4-attempt-1/tour-mobile-4-B.report.json",
+      "original": 5299.0895,
+      "chromeLcp": 1518,
+      "cls": 0,
+      "candidate": true,
+      "bytes": 96727,
+      "removed": 50712,
+      "altered": 4999.0895,
+      "improvement": 300
+    },
+    {
+      "file": "ab/pair-4-attempt-1/tour-mobile-4-A.report.json",
+      "original": 5176.945,
+      "chromeLcp": 1989,
+      "cls": 0,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-5-attempt-1/tour-mobile-5-A.report.json",
+      "original": 5266.9,
+      "chromeLcp": 1772,
+      "cls": 0.0002371291989512008,
+      "candidate": false
+    },
+    {
+      "file": "ab/pair-5-attempt-1/tour-mobile-5-B.report.json",
+      "original": 5202.8189999999995,
+      "chromeLcp": 2078,
+      "cls": 0.0002371291989512008,
+      "candidate": true,
+      "bytes": 96727,
+      "removed": 42117,
+      "altered": 4977.8189999999995,
+      "improvement": 225
+    }
+  ]
+}
