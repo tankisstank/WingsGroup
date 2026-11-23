@@ -515,6 +515,21 @@ describe('US-093 Phase 1A - F3 Media Fail-Closed Scope', () => {
 })
 
 describe('US-093 Phase 1A - F5 Locale propagation to normalizeTourProductCard', () => {
+  it('keeps the verified per-person price until its expiry on the public departure card', () => {
+    const departure = {
+      availabilityStatus: 'open',
+      currency: 'USD',
+      expiresAt: '2026-11-24T10:00:00Z',
+      priceBasis: 'per-person',
+      priceFrom: 180,
+      verifiedAt: '2026-11-23T10:00:00Z',
+    }
+    const valid = normalizeDepartureCard(departure, false, new Date('2026-11-24T09:59:59Z'))
+    expect(valid).toMatchObject({ ...departure, commerceVerified: true })
+    const expired = normalizeDepartureCard(departure, false, new Date(departure.expiresAt))
+    expect(expired).toMatchObject({ commerceVerified: false, priceFrom: null })
+  })
+
   it('normalizeDepartureCard with locale=en drops VI-only badge and does not leak Vietnamese', () => {
     const rawDeparture = {
       id: 99,

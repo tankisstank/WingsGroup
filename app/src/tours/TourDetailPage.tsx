@@ -193,7 +193,7 @@ const resolveTourSiteCode = (siteCode?: null | string, presentation?: TourDetail
   return presentation === 'consultative' ? 'wing-side' : undefined
 }
 
-const getGovernedPricePostureInput = ({
+const useGovernedPricePostureInput = ({
   nextDeparture,
   tour,
 }: {
@@ -207,13 +207,14 @@ const getGovernedPricePostureInput = ({
   }
   tour: { tourType?: unknown }
 }) => {
+  const { hydrationTime } = useTourDepartureSelection()
   // WingSide never turns a product-level price into a per-person claim.
   // Commerce is reserved for a group product with an explicit verified
   // departure capability; every other posture remains consultative.
   if (
     !['group', 'hybrid'].includes(String(tour.tourType || '')) ||
     !nextDeparture ||
-    !isDepartureVerificationCurrent(nextDeparture) ||
+    !isDepartureVerificationCurrent(nextDeparture, hydrationTime) ||
     nextDeparture?.priceBasis !== 'per-person' ||
     !['open', 'limited'].includes(String(nextDeparture?.availabilityStatus || ''))
   ) return {}
@@ -2465,7 +2466,7 @@ const TourPricePostureSection = ({
   const chrome = getConsultativeChrome(locale)
   const pricePosture = getTourPricePosture({
     locale,
-    ...getGovernedPricePostureInput({ nextDeparture, tour }),
+    ...useGovernedPricePostureInput({ nextDeparture, tour }),
   })
   const seasonNotes = [
     tour.factSummary?.seasonNote,
@@ -2533,7 +2534,7 @@ const TourDecisionRail = ({
   const siteCode = resolveTourSiteCode(siteCodeProp, 'consultative')
   const pricePosture = getTourPricePosture({
     locale,
-    ...getGovernedPricePostureInput({ nextDeparture, tour }),
+    ...useGovernedPricePostureInput({ nextDeparture, tour }),
   })
   const durationLabel = getDurationLabel(tour.durationDays, tour.durationNights, locale)
   const primaryLabel = getConsultativePrimaryLabel({
@@ -2856,7 +2857,7 @@ const StickyBookingCTASection = ({
   const siteCode = isConsultative ? resolveTourSiteCode(siteCodeProp, presentation) : undefined
   const pricePosture = getTourPricePosture({
     locale,
-    ...getGovernedPricePostureInput({ nextDeparture, tour }),
+    ...useGovernedPricePostureInput({ nextDeparture, tour }),
   })
 
   if (isConsultative) {

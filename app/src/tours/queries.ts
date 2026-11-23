@@ -307,11 +307,14 @@ export const normalizeDepartureCard = (
     loyaltyPoints: commerceVerified ? departure.loyaltyPoints : null,
     note: departure.note,
     originalPrice,
+    priceBasis: departure.priceBasis,
     priceFrom: commerceVerified ? departure.priceFrom : null,
     promoLabel: canPromote ? departure.promoLabel : null,
     returnDate: departure.returnDate,
     tourProduct: normalizeTourProductCard(departure.tourProduct, locale),
     urgencyLabel: commerceVerified ? departure.urgencyLabel : null,
+    verifiedAt: departure.verifiedAt,
+    expiresAt: departure.expiresAt,
     variantRef: normalizeVariantCard(departure.variantRef, draft),
   }
 }
