@@ -57,6 +57,29 @@ const sampleDeparture = {
 }
 
 describe('RetailTourConsultationDialog Component (Phase 4)', () => {
+  it.each([
+    ['2026-11-20T16:59:59Z', 12000000, 'hold-seat'],
+    ['2026-11-20T17:00:00Z', 12000000, 'inquiry'],
+    ['2026-11-20T16:59:59Z', 0, 'inquiry'],
+  ] as const)('uses the WingsGo booking rule at %s with price %i', async (now, priceFrom, intent) => {
+    vi.setSystemTime(new Date(now))
+    const departure = { ...sampleDeparture, priceFrom }
+    render(
+      <TourDepartureSelectionProvider initialDeparture={departure}>
+        <RetailTourConsultationDialog
+          isOpen
+          nextDeparture={departure}
+          onClose={vi.fn()}
+          siteCode="wings-go"
+          tour={baseTour}
+        />
+      </TourDepartureSelectionProvider>,
+    )
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy())
+    const href = document.querySelector<HTMLAnchorElement>('[data-od-id="consultation-form-cta"]')!.href
+    expect(new URL(href).searchParams.get('intent')).toBe(intent)
+  })
+
   it('renders snapshot card with tour details, departure info, and pax count', async () => {
     const handleClose = vi.fn()
     render(

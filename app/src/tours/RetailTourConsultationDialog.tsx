@@ -9,7 +9,7 @@ import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
 import { SiteLink } from '@/components/SiteLink'
 import type { TourEnquiryIntent } from './enquiryContext'
 import { useTourDepartureSelection } from './TourDepartureSelectionContext'
-import { getTourInquiryPath } from './utils'
+import { canHoldSeat, getTourInquiryPath } from './utils'
 import type { RetailTourConsultationContentProps } from './RetailTourConsultationContent'
 
 export type RetailTourConsultationDialogProps = {
@@ -68,7 +68,10 @@ export const RetailTourConsultationDialog: React.FC<RetailTourConsultationDialog
   )
   const isSoldOut = selectedDeparture?.availabilityStatus === 'sold-out'
   const commerceVerified = Boolean(selectedDeparture?.commerceVerified)
-  const isSellable = !isPrivateTour && hasFutureDeparture && !isSoldOut && commerceVerified
+  const isWingsGo = !siteCode || siteCode === 'wings-go' || siteCode === 'wingsgo'
+  const isSellable = !isPrivateTour && (isWingsGo
+    ? canHoldSeat(selectedDeparture, now)
+    : hasFutureDeparture && !isSoldOut && commerceVerified)
 
   // Preserve configured commerce intent instead of unconditionally upgrading to hold-seat
   const configuredIntent: TourEnquiryIntent =

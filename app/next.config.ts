@@ -30,6 +30,7 @@ const remoteImagePatterns = configuredServerURL
       return [
         {
           hostname: url.hostname,
+          pathname: '/brand/**',
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         },
       ]
@@ -67,9 +68,6 @@ const nextConfig: NextConfig = {
   },
   images: {
     localPatterns: [
-      {
-        pathname: '/media/**',
-      },
       {
         pathname: '/brand/**',
       },

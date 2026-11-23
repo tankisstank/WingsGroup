@@ -36,14 +36,9 @@ vi.mock('@/components/SiteLink', () => ({
   ),
 }))
 
-const RealDate = Date
-
 beforeEach(() => {
-  vi.stubGlobal('Date', new Proxy(RealDate, {
-    construct(target, args, newTarget) {
-      return Reflect.construct(target, args.length ? args : ['2026-11-19T12:00:00.000Z'], newTarget)
-    },
-  }))
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-19T12:00:00.000Z'))
   HTMLDialogElement.prototype.showModal = vi.fn(function mockShowModal(this: HTMLDialogElement) {
     this.open = true
   })
@@ -56,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   mockMode = 'real'
