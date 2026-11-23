@@ -103,7 +103,9 @@ test.describe('Hero visual regression', () => {
       const visualSurface =
         target.name === 'video-desktop'
           ? page.locator('.hero-presentation--video')
-          : page.locator('[data-hero-presentation]')
+          : target.name.startsWith('wingsside-planner')
+            ? page.getByTestId('wingsside-hifi-home-hero')
+            : page.locator('[data-hero-presentation]')
 
       await expect(visualSurface).toHaveScreenshot(
         `${target.name}.png`,

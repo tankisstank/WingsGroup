@@ -64,6 +64,7 @@ export default defineConfig({
     ? undefined
     : {
         command: `cross-env PAYLOAD_DB_PUSH=false pnpm exec next dev --hostname 127.0.0.1 --port ${e2ePort}`,
+        env: { PORT: e2ePort },
         reuseExistingServer,
         timeout: 120 * 1000,
         url: e2eBaseURL,

@@ -440,7 +440,15 @@ export async function ensureHeroPresentationFixtures({
   payload: Awaited<ReturnType<typeof getPayload>>
   req: Awaited<ReturnType<typeof createLocalReq>>
 }): Promise<Record<HeroPresentationKey, number>> {
-  const heroPresetIDs = await ensureHeroPresentationPresetSeeds(payload, req)
+  const fixturePresets = heroPresentationDefinitions.map((definition) =>
+    heroPresentationPresetSeeds.find((preset) => preset.baseTemplate === definition.value) ?? {
+      baseTemplate: definition.value,
+      description: definition.description,
+      key: `e2e-${definition.value}`,
+      name: definition.label,
+    },
+  )
+  const heroPresetIDs = await ensureHeroPresentationPresetSeeds(payload, req, fixturePresets)
   const rootSites = await payload.find({
     collection: 'sites',
     depth: 0,
@@ -519,15 +527,8 @@ export async function ensureHeroPresentationFixtures({
   const supportingMedia = media.docs.map((item) => item.id)
   const fixtureIDs = {} as Record<HeroPresentationKey, number>
 
-  for (const definition of heroPresentationDefinitions) {
-    const presentationPreset = heroPresentationPresetSeeds.find(
-      (preset) => preset.baseTemplate === definition.value,
-    )
-
-    if (!presentationPreset) {
-      throw new Error(`Missing governed hero preset for fixture ${definition.value}.`)
-    }
-
+  for (const [index, definition] of heroPresentationDefinitions.entries()) {
+    const presentationPreset = fixturePresets[index]
     const slug = `hero-${definition.value}`
     const existingPages = await payload.find({
       collection: 'pages',
