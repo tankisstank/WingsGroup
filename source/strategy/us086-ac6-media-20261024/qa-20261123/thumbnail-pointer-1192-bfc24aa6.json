@@ -1,0 +1,77 @@
+{
+  "scope": "QA origin, private PostgreSQL and media tmpfs",
+  "id": 1192,
+  "revision": "bfc24aa6",
+  "owner": "wingsgo.vn",
+  "refs": [
+    121
+  ],
+  "localesHash": "29705b01f3ac44fc4d0e583eb90deefd",
+  "wholeRowRestored": true,
+  "secondApplyRows": 0,
+  "warm": [
+    {
+      "status": 200,
+      "bytes": 165074,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "mime": "image/png",
+      "sha256": "0647a99220c8aea71b86f2b20f9294ececa4a51116c7dbf1bcfba96b726264df"
+    },
+    {
+      "status": 200,
+      "bytes": 165074,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "mime": "image/png",
+      "sha256": "0647a99220c8aea71b86f2b20f9294ececa4a51116c7dbf1bcfba96b726264df"
+    }
+  ],
+  "promoted": [
+    {
+      "status": 200,
+      "bytes": 22190,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "mime": "image/webp",
+      "sha256": "441ab25471f2106c8e0f9e770a5e82bd9dc6e1bfe488ccd3b6fcb5191c1e708e"
+    },
+    {
+      "status": 200,
+      "bytes": 22190,
+      "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "mime": "image/webp",
+      "sha256": "441ab25471f2106c8e0f9e770a5e82bd9dc6e1bfe488ccd3b6fcb5191c1e708e"
+    }
+  ],
+  "oldAfterPromotion": {
+    "status": 404,
+    "bytes": 37,
+    "cache": "no-store",
+    "mime": "application/json",
+    "sha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f"
+  },
+  "otherHost": {
+    "status": 404,
+    "bytes": 37,
+    "cache": "no-store",
+    "mime": "application/json",
+    "sha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f"
+  },
+  "restored": {
+    "status": 200,
+    "bytes": 165074,
+    "cache": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+    "mime": "image/png",
+    "sha256": "0647a99220c8aea71b86f2b20f9294ececa4a51116c7dbf1bcfba96b726264df"
+  },
+  "newAfterRollback": {
+    "status": 404,
+    "bytes": 37,
+    "cache": "no-store",
+    "mime": "application/json",
+    "sha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f"
+  },
+  "environment": {
+    "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+    "cleaned": true,
+    "productionStable": true
+  }
+}
