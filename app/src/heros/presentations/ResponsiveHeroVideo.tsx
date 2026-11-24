@@ -8,6 +8,13 @@ import type { Media as MediaDocument } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import type { HeroPresentationProps, HeroVideoConfig } from './types'
 
+const hasVisibleArea = (el: HTMLElement | null) => {
+  if (!el) return false
+  const rect = el.getBoundingClientRect()
+  return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight &&
+    rect.right > 0 && rect.left < window.innerWidth
+}
+
 export const asMediaDocument = (value: unknown): MediaDocument | null =>
   value && typeof value === 'object' && ('url' in value || 'filename' in value || 'id' in value)
     ? (value as MediaDocument)
@@ -92,7 +99,6 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const [hasFatalError, setHasFatalError] = useState(false)
   const [hasRenderableFrame, setHasRenderableFrame] = useState(false)
   const [isPlaying, setIsPlaying] = useState(true)
-  const [isUserPaused, setIsUserPaused] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -185,11 +191,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     const el = containerRef.current
     if (!el) return
     if (typeof IntersectionObserver === 'undefined') {
-      const update = () => {
-        const rect = el.getBoundingClientRect()
-        setIsIntersecting(rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight &&
-          rect.right > 0 && rect.left < window.innerWidth)
-      }
+      const update = () => setIsIntersecting(hasVisibleArea(el))
       update()
       window.addEventListener('scroll', update, { capture: true, passive: true })
       window.addEventListener('resize', update)
@@ -199,50 +201,32 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       }
     }
 
+    let wasEmpty = false
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0]
         if (!entry) return
-        const inView = entry.isIntersecting && entry.intersectionRatio >= 0.001
+        wasEmpty = entry.boundingClientRect.width === 0 || entry.boundingClientRect.height === 0
+        const inView = entry.isIntersecting && entry.intersectionRatio >= 0.001 &&
+          entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0
         setIsIntersecting(inView)
 
-        if (inView) {
-          const videoEl = videoRef.current
-          if (videoEl && !isUserPausedRef.current) {
-            const generation = ++playControllerRef.current.generation
-            const playPromise = videoEl.play()
-            if (playPromise !== undefined) {
-              playPromise
-                .then(() => {
-                  if (playControllerRef.current.generation === generation && playControllerRef.current.isMounted) {
-                    setIsPlaying(true)
-                  }
-                })
-                .catch(() => {
-                  if (playControllerRef.current.generation === generation && playControllerRef.current.isMounted) {
-                    setIsPlaying(false)
-                  }
-                })
-            } else {
-              setIsPlaying(true)
-            }
-          }
-        } else {
-          // Offscreen: invalidate any pending play promises, pause playback, preserve user pause preference
-          playControllerRef.current.generation++
-          const videoEl = videoRef.current
-          if (videoEl) {
-            videoEl.pause()
-            setIsPlaying(false)
-          }
-        }
       },
       { threshold: 0.001 },
     )
     observer.observe(el)
+    // A collapsed intersecting target can have ratio 1 both before and after expansion.
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+      if (wasEmpty && hasVisibleArea(el)) {
+        observer.unobserve(el)
+        observer.observe(el)
+      }
+    })
+    resize?.observe(el)
 
     return () => {
       observer.disconnect()
+      resize?.disconnect()
     }
   }, [])
 
@@ -308,7 +292,10 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     let timer: number | undefined
     const schedule = () => {
       frame = window.requestAnimationFrame(() => {
-        const ready = () => setIdleUrl(activeUrl)
+        const ready = () => {
+          if (hasVisibleArea(containerRef.current)) setIdleUrl(activeUrl)
+          else setIsIntersecting(false)
+        }
         if (typeof window.requestIdleCallback === 'function') {
           idle = window.requestIdleCallback(ready, { timeout: 1000 })
         } else {
@@ -333,7 +320,11 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     let isCancelled = false
     const controller = playControllerRef.current
     const generation = ++controller.generation
-    if (!shouldAttachSource || !activeUrl) return
+    if (!shouldAttachSource || !activeUrl) {
+      setHasRenderableFrame(false)
+      setIsPlaying(false)
+      return
+    }
 
     // If user explicitly paused, preserve user pause preference across source/viewport swaps
     if (isUserPausedRef.current) {
@@ -377,21 +368,18 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     const videoEl = videoRef.current
     if (!shouldAttachSource && canPrepare && activeUrl) {
       isUserPausedRef.current = false
-      setIsUserPaused(false)
       setManualRequest({ url: activeUrl, reduceMotion, saveData })
       return
     }
 
     if (isPlaying) {
       isUserPausedRef.current = true
-      setIsUserPaused(true)
       if (videoEl) {
         videoEl.pause()
       }
       setIsPlaying(false)
     } else {
       isUserPausedRef.current = false
-      setIsUserPaused(false)
       if (videoEl) {
         const generation = ++playControllerRef.current.generation
         const playPromise = videoEl.play()
@@ -479,7 +467,6 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       {shouldAttachSource ? (
         <video
           aria-hidden="true"
-          autoPlay={!isUserPaused}
           className={`relative z-10 h-full w-full ${fitClass} ${isPosterCovered ? 'opacity-100' : 'opacity-0'} ${videoClassName}`}
           key={activeUrl}
           loop

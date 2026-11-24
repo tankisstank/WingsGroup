@@ -25,7 +25,8 @@ class ControlledIntersectionObserver {
   observe(target: Element) {
     this.target = target
     this.callback(
-      [{ isIntersecting: true, intersectionRatio: 1, target } as IntersectionObserverEntry],
+      [{ isIntersecting: true, intersectionRatio: 1, target, boundingClientRect: target.getBoundingClientRect(),
+        intersectionRect: target.getBoundingClientRect() } as IntersectionObserverEntry],
       this as unknown as IntersectionObserver,
     )
   }
@@ -33,7 +34,8 @@ class ControlledIntersectionObserver {
   trigger(isIntersecting: boolean, intersectionRatio = isIntersecting ? 1 : 0) {
     if (this.target) {
       this.callback(
-        [{ isIntersecting, intersectionRatio, target: this.target } as IntersectionObserverEntry],
+        [{ isIntersecting, intersectionRatio, target: this.target, boundingClientRect: this.target.getBoundingClientRect(),
+          intersectionRect: this.target.getBoundingClientRect() } as IntersectionObserverEntry],
         this as unknown as IntersectionObserver,
       )
     }
@@ -105,6 +107,7 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
 
   beforeEach(() => {
     originalMatchMedia = window.matchMedia
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 220))
     originalNavigatorConnection = (navigator as { connection?: unknown }).connection
     originalIntersectionObserver = window.IntersectionObserver
     ControlledIntersectionObserver.instances = []
@@ -117,6 +120,7 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore()
     window.matchMedia = originalMatchMedia
     window.IntersectionObserver = originalIntersectionObserver
     if (originalNavigatorConnection !== undefined) {
@@ -322,11 +326,26 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
     act(() => observer.trigger(true, 0))
     expect(idle).toBeUndefined()
     expect(document.querySelector('video source')).toBeNull()
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(new DOMRect(0, 0, 390, 0))
+    act(() => observer.trigger(true, 1))
+    expect(idle).toBeUndefined()
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(new DOMRect(0, 0, 390, 220))
     act(() => observer.trigger(true, 0.1))
     expect(idle).toBeTypeOf('function')
     expect(document.querySelector('video source')).toBeNull()
     act(() => idle?.())
     expect(document.querySelector('video source')?.getAttribute('src')).toContain('gate.mp4')
+  })
+
+  it('rechecks the viewport at idle when IntersectionObserver is unavailable', () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    let idle: (() => void) | undefined
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => { idle = callback; return 1 })
+    render(<ResponsiveHeroVideo video={{ desktopVideo: mockMedia(503, 'Video', 'gate.mp4') }} />)
+    expect(idle).toBeTypeOf('function')
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockReturnValue(new DOMRect(0, 1500, 390, 220))
+    act(() => idle?.())
+    expect(document.querySelector('video source')).toBeNull()
   })
 
   it('suppresses video element and retains poster when SaveData is enabled', () => {
@@ -407,8 +426,7 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
       const video = document.querySelector('video')
       expect(video).toBeTruthy()
 
-      // Trigger loadeddata
-      act(() => {
+      await act(async () => {
         fireEvent.loadedData(video as HTMLVideoElement)
       })
 
