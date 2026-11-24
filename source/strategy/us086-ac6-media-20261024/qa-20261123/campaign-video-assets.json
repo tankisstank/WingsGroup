@@ -1,0 +1,58 @@
+{
+  "115": {
+    "file": "video webs.mp4",
+    "bytes": 11546189,
+    "sha256": "d76568d04e14771b4050cb4e6c91c26b1763d8fead61831a5acb2757e41d810d",
+    "width": 720,
+    "height": 1280,
+    "fps": 19.99222395023328,
+    "seconds": 42.86666666666667
+  },
+  "1385": {
+    "file": "us086-e64c51a2c9ce53d4-hero-desktop-optimized.mp4",
+    "bytes": 4305405,
+    "sha256": "e64c51a2c9ce53d43f49fd858a814cd986f4ad41f72df708f789b9836a6a3298",
+    "width": 720,
+    "height": 1280,
+    "fps": 24.0,
+    "seconds": 42.875,
+    "frameMeanAbsDiffRGB_0_255": [
+      0.06,
+      2.44,
+      1.73,
+      4.45,
+      3.65,
+      4.17
+    ]
+  },
+  "1386": {
+    "file": "us086-1af3ef176c3ff31c-hero-mobile-optimized.mp4",
+    "bytes": 2287827,
+    "sha256": "1af3ef176c3ff31c126809cb744562f8208f08934e557fa67efd16857ca9ceba",
+    "width": 480,
+    "height": 854,
+    "fps": 24.0,
+    "seconds": 42.875,
+    "frameMeanAbsDiffRGB_0_255": [
+      0.1,
+      3.41,
+      2.45,
+      4.82,
+      3.96,
+      4.61
+    ]
+  },
+  "1387": {
+    "file": "us086-8be7b94c84e1672c-hero-poster.webp",
+    "bytes": 18594,
+    "sha256": "74a25ca09c0378fe6e1b72372064c2b8058ee7ac8a0213982569743c97d18ae4",
+    "width": 720,
+    "height": 1280,
+    "closestFrameOf115": {
+      "index": 20,
+      "seconds": 1.0,
+      "meanAbsDiffRGB_0_255": 1.475,
+      "sampled": 857
+    }
+  }
+}

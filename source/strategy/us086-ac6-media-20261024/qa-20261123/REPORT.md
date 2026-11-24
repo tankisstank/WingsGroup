@@ -105,3 +105,46 @@ Trong thí nghiệm thứ nhất LCP giảm ở 5/5 cặp, nhưng kiểm thêm t
 Canary thumbnail 1192 dùng PostgreSQL riêng, media trên RAM và endpoint /media của image bfc24aa6. Đổi đúng bốn trường thumbnail sang WebP 22.190 byte: URL mới đọc đúng hai lượt, host khác trả 404, tour 121 giữ nguyên liên kết và locale/alt giữ nguyên. Chạy lại cùng điều kiện cập nhật tác động 0 dòng. URL PNG cũ trả 404 ngay cả khi tệp vẫn còn. Khôi phục theo từng mục đưa nguyên bản ghi về trạng thái đầu, URL cũ trả 200 đúng SHA-256 và URL mới trả 404. Chặn backfill kiểu đổi con trỏ cho đến khi bảo toàn được URL cũ. [Canary và rollback](thumbnail-pointer-1192-bfc24aa6.json)
 
 WingsGroup 1098 trong bản sao QA có trạng thái published. Hai lượt đọc ở mỗi URL đều nhận 200/no-store. Sau khi super-admin thu hồi qua CMS, ảnh gốc, thumbnail và sáu biến thể đều trả 403/no-store. Bản bfc24aa6 từ chối thay đổi của editor nhưng trả nhầm 500. Sửa ở 00b1a46d và kiểm trên ARM64 với REST dispatcher của Payload: editor nhận 403, dữ liệu giữ nguyên; super-admin nhận 200 và tám URL bị chặn. Phép kiểm bản sửa dùng module đúng source trên operations 389f745f, các GET chạy trên app bfc24aa6. Hai bộ unit/integration liên quan đạt 20 và 11 ca. Còn kiểm quy trình publish lại, CDN và image bất biến đúng SHA phát hành. [Receipt trước và sau](cms-withdraw-1098.json)
+
+## 24/11 · Khởi tạo JavaScript ở tour 7C
+
+Trong năm trace tham chiếu, trung vị 89% thời gian của tác vụ mang tên chunk 3841 nằm trong RunMicrotasks. Năm lượt lấy mẫu CPU riêng cho thấy module hero HighImpact khởi tạo bộ định dạng ngày ngay cả khi hero đó vắng trong Flight của tour. Ở một lượt, cùng bộ định dạng khởi tạo trong tác vụ mang tên chunk 8168. Tên tệp của tác vụ không đủ để quy chi phí cho riêng component TourDetailPage.
+
+Đối chứng tại origin bfc24aa6 chỉ đổi cách khởi tạo sớm 26 client reference vắng trong Flight. Các factory và quan hệ import vẫn có sẵn. Entry gzip là 373 byte ở A, 391 byte ở B. Đủ 5 cặp A/A và 5 cặp A/B, phát lại đúng cả 20 trace, kiểm cuộn tới lịch trình và mở giữ chỗ đợt 198 đạt ở hai bên. Lần đầu tunnel chưa sẵn sàng nên lỗi xảy ra trước HTML; sau khi hai cổng qua kiểm readiness mới bắt đầu đo.
+
+| Tour 7C tại 390 px | A | B | Mức giảm trung vị theo cặp | Nhiễu A/A |
+| --- | ---: | ---: | ---: | ---: |
+| LCP Chrome | 2.903 ms | 2.982 ms | −249 ms | 129 ms |
+| LCP Lighthouse | 5.681 ms | 5.610 ms | 137 ms | 131 ms |
+| TBT | 423,5 ms | 407 ms | 2,5 ms | 129,5 ms |
+
+TBT nhanh hơn ở 3/5 cặp và LCP Chrome nhanh hơn ở 2/5. CLS cao nhất ở B là 0,000237. **Chưa chứng minh được lợi ích thực tế.** Kết thúc giả thuyết này; chưa thay đổi entry của ứng dụng. [Profile, module, lượt đo và kiểm chức năng](tour-entry-init-bfc24aa6.json) · [SHA-256 của raw JSON/HTML/trace/DevTools log](tour-entry-init-raw-sha256.json)
+
+## 24/11 · Video ở trang chiến dịch WingsGo
+
+HTML production của /campaign tại 5be32d77 chứa thẻ video autoplay và source trỏ thẳng tới media 115 (11.546.189 byte). Trường kích thước còn ghi 1.122 × 1.402 trong khi video giải mã là 720 × 1.280. Các bản dựng cho trang chủ dùng cùng nội dung hình: kiểm khung đầu và năm mốc tiếp theo, thời lượng các bản lệch dưới 0,01 giây. Poster gần khung số 20 của bản gốc nhất, tại 1 giây. Clip mobile 2.287.827 byte, desktop 4.305.405 byte và poster 18.594 byte đều trong ngân sách. [Kích thước, SHA-256 và kết quả đối chiếu khung hình](campaign-video-assets.json)
+
+Trên d24d782a, hero medium dùng các trường poster, desktopVideo và mobileVideo hiện có. Trong DB QA riêng, cấu hình trang 206, locale vi, lần lượt là media 1387, 1385 và 1386; quan hệ cũ tới 115 vẫn còn. Kiểm trên CPU ARM64 thật bằng toàn bộ lớp ứng dụng của đúng image, gắn vào tmpfs với các lớp OS và cấu hình runtime khớp baseline. Cách chạy này tránh ghi lớp mới vào kho image của VPS. App, DB, Redis và trình duyệt QA được thu hồi sau phép kiểm. [Receipt Chromium, thời điểm decode và request](campaign-video-d24d782a.json)
+
+Sáu ca đạt. Tắt JS ở 390 px giữ poster trong HTML và không tải MP4. Chế độ bình thường ở 390/1.440 px chỉ tải một nguồn đúng viewport sau decode và idle, phát/tạm dừng qua bàn phím và tua được. Reduced motion và SaveData giữ poster đến khi người dùng bấm Phát. Đổi viewport đi rồi quay về yêu cầu thao tác mới. Khi mô phỏng từ chối play(), video ẩn, poster hiện, thao tác bàn phím tiếp theo phát được. Di chuyển ra khỏi viewport hoặc mô phỏng tín hiệu tab ẩn đã tháo nguồn. SaveData, từ chối play() và tín hiệu tab ẩn là điều kiện giả lập; giải mã, phát, tua và tương tác dùng Chromium thật. Safari iOS vẫn cần kiểm trên thiết bị.
+
+Rà soát 44b8c261 phát hiện poster sai loại, tái sử dụng lựa chọn phát thủ công và tải khi hero ngoài khung nhìn. Các lần sửa sau bổ sung lọc MIME lúc lưu, bảo vệ dữ liệu cũ khi render, thu hồi lựa chọn phát khi đổi nguồn/chính sách và kiểm diện tích thực tại idle. Ở d24d782a, hai bộ component đạt 32 ca; rà soát độc lập tái kiểm các P2 và không còn phát hiện trong phạm vi AC6.4 đó. [Biên bản rà soát](campaign-video-review-d24d782a.md)
+
+Kiểm riêng qua REST của app d24d782a với bản sao CMS. Chọn MP4 làm poster bị từ chối 400 tại hero.video.poster. Editor lưu nháp 200 và trang công khai vẫn giữ bản cũ. Site-manager xuất bản 200, lần GET công khai đầu tiên đã có poster mới. Rollback 200, lần GET tiếp theo trở về trạng thái cũ. Giữ nguyên hero tiếng Anh, nội dung rich text tiếng Việt và quan hệ nguồn 115. Chưa thay nội dung production. [Receipt CMS, image và dung lượng](release-cms-d24d782a.json)
+
+## 24/11 · Gate ứng viên d24d782a trên tour 7C
+
+**Chưa thể chuyển production.** A là bfc24aa6, B là d24d782a. Chạy app từ hai lớp ứng dụng riêng trên RAM, cùng các lớp OS ARM64, dữ liệu QA, quota 1,5 CPU/1.800 MiB, HTTP/2, Chrome 158 và Lighthouse 13.5.0. Đủ 5 cặp A/A, 5 cặp A/B xen kẽ và 20 GET tuần tự mỗi bên; không có cảnh báo Lighthouse hoặc request cùng site lỗi. Kiểm cuộn, điều hướng sang tour đặt chỗ và mở hộp thoại đợt 198 ở hai bên. Phát lại tái lập 20 LCP và TBT trong 0,01 ms. [Mẫu đo và TTFB](tour-7c-d24d782a.json) · [SHA-256 raw JSON, HTML, trace và DevTools](tour-7c-d24d782a-raw-sha256.json)
+
+| Tour 7C, 390 px | A | B | Ngưỡng tuyệt đối |
+| --- | ---: | ---: | ---: |
+| LCP Chrome trung vị | 3.006 ms | 2.945 ms | ≤2.500 ms |
+| LCP Lighthouse trung vị | 5.430 ms | 5.739 ms | ≤2.500 ms |
+| TBT trung vị | 546,5 ms | 445 ms | ≤200 ms |
+| CLS B cao nhất | | 0,000237 | ≤0,1 mỗi lượt |
+| Tổng byte B cao nhất | | 813.794 | ≤2.097.152 byte thiết yếu |
+| TTFB median / p95, 20 GET | 768 / 837 ms | 748 / 844 ms | so baseline |
+
+TBT giảm ở 4/5 cặp, trung vị chênh lệch theo cặp 69 ms so với nhiễu A/A 63 ms. LCP Lighthouse chậm hơn ở cả 5 cặp; trung vị chênh lệch 72 ms trong nhiễu A/A 189 ms. Mức tăng giữa hai trung vị LCP mô phỏng khoảng 5,7%, dưới ngưỡng hồi quy của runbook. Gate tuyệt đối LCP và TBT vẫn trượt. Field CWV là N/A.
+
+Đã build image app và operations cùng revision d24d782a, xác minh nhãn ARM64, digest lớp và SHA-256 archive. Tại lần kiểm dung lượng, VPS còn 458,7 MiB trên dự phòng; đỉnh dự kiến 783,2 MiB cho app hoặc 3.527,2 MiB cho cả bộ. QA dùng tmpfs, không nạp hai image mới vào kho Docker production. Production tiếp tục 5be32d77. Còn gate sáu tuyến trên bản đủ điều kiện, Safari iOS thật, release/CDN, luồng US-077 đầy đủ và các mục CMS/backfill chưa nghiệm thu.
