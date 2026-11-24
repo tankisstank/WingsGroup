@@ -63,3 +63,31 @@ test('rejects a mapped target before its start', () => {
     /Invalid mapped dates for US-093/,
   )
 })
+
+test('imports all ten US-094 criteria from the canonical story', () => {
+  const markdown = fs.readFileSync(
+    new URL('../../docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/overview.md', import.meta.url),
+    'utf8',
+  )
+  const criteria = extractAcceptanceCriteria(markdown)
+  assert.equal(criteria.length, 10)
+  assert.match(criteria[9], /^AC10:/)
+  assert(criteria.every((criterion) => `US-094 - ${criterion}`.length < 80))
+})
+
+test('keeps parent and all ten children within the explicit authoring checkpoint', () => {
+  const story = { id: 'US-094', created_at: '2026-11-02 00:00:00' }
+  const mapping = { startDate: '2026-11-02', targetDate: '2026-11-02' }
+  const parent = deriveRecordDates(story, 10, mapping)
+  assert.equal(parent.startDate, mapping.startDate)
+  assert.equal(parent.targetDate, mapping.targetDate)
+  for (let index = 0; index < 10; index += 1) {
+    const child = deriveChildDates(story, index, 10, mapping)
+    assert.equal(child.startDate, mapping.startDate)
+    assert.equal(child.targetDate, mapping.targetDate)
+  }
+  const override = { startDate: '2026-11-03', targetDate: '2026-11-03' }
+  const child = deriveChildDates(story, 0, 10, { ...mapping, childDateOverrides: { 1: override } })
+  assert.equal(child.startDate, override.startDate)
+  assert.equal(child.targetDate, override.targetDate)
+})
