@@ -183,16 +183,27 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return
     const el = containerRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsIntersecting(true)
-      return
+    if (!el) return
+    if (typeof IntersectionObserver === 'undefined') {
+      const update = () => {
+        const rect = el.getBoundingClientRect()
+        setIsIntersecting(rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight &&
+          rect.right > 0 && rect.left < window.innerWidth)
+      }
+      update()
+      window.addEventListener('scroll', update, { capture: true, passive: true })
+      window.addEventListener('resize', update)
+      return () => {
+        window.removeEventListener('scroll', update, true)
+        window.removeEventListener('resize', update)
+      }
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0]
         if (!entry) return
-        const inView = Boolean(entry.isIntersecting)
+        const inView = entry.isIntersecting && entry.intersectionRatio >= 0.001
         setIsIntersecting(inView)
 
         if (inView) {
@@ -226,7 +237,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
           }
         }
       },
-      { rootMargin: '0px' },
+      { threshold: 0.001 },
     )
     observer.observe(el)
 

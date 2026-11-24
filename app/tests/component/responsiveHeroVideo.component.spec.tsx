@@ -25,15 +25,15 @@ class ControlledIntersectionObserver {
   observe(target: Element) {
     this.target = target
     this.callback(
-      [{ isIntersecting: true, target } as IntersectionObserverEntry],
+      [{ isIntersecting: true, intersectionRatio: 1, target } as IntersectionObserverEntry],
       this as unknown as IntersectionObserver,
     )
   }
 
-  trigger(isIntersecting: boolean) {
+  trigger(isIntersecting: boolean, intersectionRatio = isIntersecting ? 1 : 0) {
     if (this.target) {
       this.callback(
-        [{ isIntersecting, target: this.target } as IntersectionObserverEntry],
+        [{ isIntersecting, intersectionRatio, target: this.target } as IntersectionObserverEntry],
         this as unknown as IntersectionObserver,
       )
     }
@@ -311,6 +311,22 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
     rerender(hero('first'))
     expect(document.querySelector('video')).toBeNull()
     expect(screen.getByRole('button', { name: /phát video hero/i })).toBeTruthy()
+  })
+
+  it('waits for a positive visible area and the idle callback before attaching a source', () => {
+    let idle: (() => void) | undefined
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => { idle = callback; return 1 })
+    vi.stubGlobal('cancelIdleCallback', () => { idle = undefined })
+    render(<ResponsiveHeroVideo video={{ desktopVideo: mockMedia(503, 'Video', 'gate.mp4') }} />)
+    const observer = ControlledIntersectionObserver.instances[0]
+    act(() => observer.trigger(true, 0))
+    expect(idle).toBeUndefined()
+    expect(document.querySelector('video source')).toBeNull()
+    act(() => observer.trigger(true, 0.1))
+    expect(idle).toBeTypeOf('function')
+    expect(document.querySelector('video source')).toBeNull()
+    act(() => idle?.())
+    expect(document.querySelector('video source')?.getAttribute('src')).toContain('gate.mp4')
   })
 
   it('suppresses video element and retains poster when SaveData is enabled', () => {
