@@ -37,3 +37,7 @@ Không nhập nội dung WingsPlus trong ảnh; không đổi URL production, pu
 ## Product Contract
 
 `docs/product/wingsgroup-v3-public-experience.md`, mục CTA Safety Rules.
+
+## Engineering status — 2026-11-05
+
+Implemented: missing CMS editor save/read and disposable PostgreSQL version-restore acceptance now pass; independent Codex closure review GO. All four Harness proof flags1; Plane engineering delivery. Existing production delta remains the US088 deployment; no new deployment/customer acceptance claimed. Details: validation.md and [US-087 acceptance record](acceptance-20261105.json).

@@ -400,7 +400,8 @@
       "phase": "Phase 1",
       "workstream": "CMS",
       "customerVisible": "Yes",
-      "planeStateOverride": "Chờ xác nhận",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Full",
       "childDateOverrides": {
         "1": {
           "startDate": "2026-10-26",
@@ -423,7 +424,7 @@
           "targetDate": "2026-10-26"
         }
       },
-      "proofStatusNote": "2026-10-27 bounded US087 delta deployed with US088 release8a0e470. Five CTA evidencefields absent in productionCMS; strictHTTPS/historicalnullablecolumnsretained. ActualPayloadsave withoutfakeevidence and realbrowserCTApass; backuprestorePostgreSQL/contention/recoverypass. Independent browsereditorSave/versionRestoreQA stillopen; storyin_progress/partialproof. Details US087validation and US088audit."
+      "proofStatusNote": "2026-11-05: Hoàn tất kỹ thuật US087. E2E editor lưu/đọc/reload, 6 URL không an toàn bị từ chối, CTA/fallback và khôi phục phiên bản bằng quyền super-admin hiện có đều đạt; 5 cột lịch sử giữ nguyên. Bộ nghiệm thu chung US-087/US-092 đạt 7/7, unit1498, component527, build/tsc/lint exit0; Codex GO. Full integration còn lỗi governance baseline ngoài phạm vi. Delta ứng dụng đã production cùng US088 release8a0e470; không deploy mới hoặc nhận nghiệm thu khách hàng. Chi tiết validation/audit và acceptance-20261105.json trong hồ sơ US-087."
     },
     "US-002": { "projectKey": "core", "module": "E01 - Lớp vận hành Harness", "epicKey": "E01", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "No" },
     "US-003": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },

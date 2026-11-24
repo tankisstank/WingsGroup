@@ -57,3 +57,16 @@ Scoped commands: PLANE_STORY_IDS=US-087; plane:preview, plane:import:history, pl
 The bounded US-087 application delta was deployed with US-088 final release8a0e470 to allow the authorized WingsGroup homepage CTA update. Five evidencefields are absent from the production editor; strict HTTPS validation and historical nullable columns remain. Production Payload save of homepage191 completed without fabricated evidence; published and latestdraft were preserved in two locales except the explicit WingsPlus copy/CTA and necessary invalidCareproof repair. Real browser homepageWingsPlusCTA opens the Group introduction. Backuprestore to disposablePostgreSQL and contention/recoverytests passed; see US088audit/validation and wingsplus-on-wingsgroup-20261027.
 
 This supersedes the earlier statement that the change was localonly. Independent browsereditorSave/versionRestore QA for US087 has not been completed; the story remains in_progress with partialproof. No DROP/schema migration or unrelated versionrestore was performed. User acceptance is not claimed.
+
+## Engineering completion — 2026-11-05
+
+The combined US-087/US-092 suite passed all seven scenarios. The US-087 scenario exercised CMS edits, public CTAs and PostgreSQL version restore. [US-087 acceptance record](acceptance-20261105.json)
+
+- Real editor CMS autosave, API read and browser reload preserve the new label/HTTPS URL without any of five removed evidence fields. Six insecure/malformed URLs are rejected without changing the saved CTA.
+- Public WingsPlus CTA label/href/rel and WingsGo contact fallback pass. Version restore returns the baseline CTA/draft; saved version and original version remain readable. Five legacy PostgreSQL evidence columns remain nullable/intact, with exact unchanged before/after historical sentinels.
+- Restore uses a dedicated disposable super-admin because the complete version contains protected publication metadata. Editor save uses the editor role; no production permission change or bypass is introduced.
+- Explicit disposable acceptance config isolates setup from normal E2E discovery. Setup validates the exact loopback database and backend/push settings before importing config; generated fixtures remain within app/artifacts. Guard self-check rejects13 unsafe configurations.
+- Final scoped foundation integration11/11, complete unit1498/1498 and component527/527 pass. Build/TypeScript/lint exit0. Final fit changes separately pass12 component tests and8 preview unit tests. Full integration governance baseline failures remain documented separately; full integration is not claimed green.
+- Codex closure review: GO for engineering closure, no new P1/P2/P3. Existing production delta remains release8a0e470 under US088; no new production edit/deploy/push/migration or customer acceptance by this task.
+
+This supersedes the earlier browser save/read/restore open item. Harness implemented with unit/integration/E2E/platform proof1; Plane is synchronized as engineering delivery, with historical planned dates retained.
