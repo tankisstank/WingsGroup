@@ -46,6 +46,7 @@ describe('US094 homepage route selection rendering', () => {
     const query = new URL(href, 'https://example.test').searchParams
     expect(query.get('departureId')).toBe('22')
     expect(query.get('tourId')).toBe('11')
+    expect(query.get('tourTitle')).toBe(selected.tourProduct.title)
     expect(query.get('departureDate')).toBe('2026-11-16')
     expect(container.textContent).not.toContain('PRIVATE_SYNTHETIC')
     expect(container.innerHTML).not.toContain('example.test/synthetic')

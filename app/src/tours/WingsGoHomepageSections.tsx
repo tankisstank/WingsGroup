@@ -178,6 +178,7 @@ export const WingsGoHomepageSections = async ({
                   source: 'homepage-departures',
                   tourId: product?.id,
                   tourSlug: product?.slug,
+                  tourTitle: product?.title,
                 })
               : '/lien-he'
 
