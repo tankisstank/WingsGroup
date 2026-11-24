@@ -442,7 +442,9 @@ export const validateGovernedMediaBeforeChange: CollectionBeforeChangeHook = asy
     !(operation === 'create' && isPendingCreateGovernance) &&
     JSON.stringify(governedSnapshot(parsed)) !== JSON.stringify(governedSnapshot(previous))
   ) {
-    throw new Error('Chỉ super-admin được thay đổi metadata và trạng thái media governance.')
+    throw Object.assign(new Error('Chỉ super-admin được thay đổi metadata và trạng thái media governance.'), {
+      status: 403,
+    })
   }
 
   const isPublished =
