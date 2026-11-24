@@ -70,3 +70,23 @@ Chromium kiểm cuộn tới lịch trình, mở và đóng hộp thoại đợt
 Trên cùng image `bfc24aa6`, proxy QA thay đúng một thuộc tính CSS của bìa tour 7C. Khi tắt ảnh nền giữ chỗ, cả 5 trace B gán lần vẽ LCP cho AVIF. Khung hình có ảnh thật xuất hiện sớm hơn ở 2/5 cặp. Trung vị theo cặp chậm hơn 39 ms, trong nhiễu A/A 153 ms. LCP mô phỏng giảm 170 ms theo cặp, trong nhiễu A/A 231 ms. Phát lại đủ 20 trace. **Chưa chứng minh được ảnh thật hiện nhanh hơn.** Kết thúc giả thuyết này và giữ nguyên CSS. [Kết quả và khoảng thời gian từng khung hình](cover-background-bfc24aa6.json)
 
 Trên CMS ARM64 cùng SHA, mỗi site có một editor QA tải ảnh PNG 1.600 × 900 px, thay ảnh và gửi hai yêu cầu thay đồng thời. Cả hai yêu cầu của từng site trả 200. Bản ghi cuối giữ nguyên ID, alt ứng với ảnh thắng. File gốc, thumbnail và đủ sáu WebP/AVIF giải mã đúng màu của cùng phiên bản, đúng kích thước và dung lượng khai báo. Khi thư mục media riêng trên RAM chuyển sang chỉ đọc, replace trả 500 trên cả hai site. Ảnh trước lỗi, ID và alt vẫn đọc đúng. Sau khôi phục quyền ghi, thay lại từ nguồn đầu và giải mã cả tám tệp đều đạt. App chạy `bfc24aa6`, công cụ tạo editor QA dùng operations `389f745f`. Ca kiểm này chưa kiểm publish/thu hồi theo quyền WingsGroup, tệp mồ côi, backfill trên media lịch sử hoặc CDN. [Receipt CMS và phương pháp kiểm](cms-integrity-bfc24aa6.json)
+
+## 24/11 · Giữ chỗ dưới tải CMS và dry-run từ ảnh gốc
+
+Trên ARM64 `389f745f`, đủ 20 nhóm đối chứng chung/tách tiến trình, mỗi cấu hình có 10 upload và 10 replace, chia đều cho hai site. Hai cấu hình cùng tổng ngân sách 1,5 CPU và 1.800 MiB. Cả 40 lượt có thời gian xử lý media chồng với yêu cầu lead. [Mẫu từng lượt và SHA-256](cms-20-pairs-389f745f.json)
+
+| p95 | Chung tiến trình | Tách tiến trình |
+| --- | ---: | ---: |
+| Lead lúc rảnh | 536 ms | 1.325 ms |
+| Lead trong lúc xử lý media | 2.940 ms | 1.370 ms |
+| Mức tăng so với lúc rảnh | +448,98% | +3,36% |
+| Upload / replace | 9,52 / 8,59 s | 12,19 / 11,01 s |
+| RSS đỉnh của các PID app / hạn mức | 17,18% | 25,27% |
+
+Tách tiến trình đạt các ngưỡng thời gian của phép đo này. Lead dưới tải nhanh hơn 53,41%, còn p95 lúc rảnh chậm hơn 147,46% so với cấu hình chung. Chưa có phép đo cấu hình này trên SHA sẽ phát hành.
+
+Trên image ARM64 `bfc24aa6`, đối chiếu lại 73 media ID và 111 tham chiếu công khai trong DB QA với danh sách đã kiểm. Đọc 73 tệp gốc và kiểm 595 tên biến thể có trong metadata trên mount chỉ đọc. 33 thumbnail WingsGo được mã hóa trực tiếp từ ảnh gốc. WebP đạt 33/33 ở mức 50 KiB, giữ kích thước và alpha từng pixel. Tổng giảm từ 6.594.812 xuống 1.012.914 byte. Tệp mới chiếm 1.085.440 byte theo block 4 KiB, chưa gồm bản sao lưu và checkpoint. Phương án giữ MIME cũ đạt 17/33. Chất lượng thị giác và khả năng đọc URL cũ vẫn cần kiểm trước khi đổi con trỏ. [Kết quả theo từng ID, CDN và SHA-256](backfill-dry-run-bfc24aa6.json)
+
+Canary WingsGo 1192 trên bản sao RAM giữ tên PNG và khôi phục đúng SHA-256 sau khi thay, nhưng bản PNG giảm màu làm đổi alpha ở 168 pixel. Cần loại cấu hình PNG này cho 1192. Canary WingsGroup 1100 có nguồn 1.086 × 1.448 px và giải mã được cả bốn tệp WebP/AVIF ngang 640 và 960 px. Hai slot 1.440 px trống phù hợp quy tắc giữ kích thước nguồn. Hai phép kiểm chưa thực hiện cập nhật con trỏ DB hoặc cache.
+
+Media WingsGo 115 là video. Bốn JPEG cũ được khai báo cho thumbnail/square/small/medium đều thiếu trên đĩa và trả 404 qua CDN. MP4 gốc trả 206 đúng dải 256 byte. Trên năm URL theo locale đã kiểm, HTML ban đầu không dùng các JPEG này trong thuộc tính tải ảnh. Dữ liệu tuần tự hóa của trang /campaign vẫn chứa bốn tên file. Cần đối soát bản ghi video và cache trên staging trước khi backfill. Production vẫn ở `5be32d77`.
