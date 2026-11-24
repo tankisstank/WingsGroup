@@ -108,11 +108,15 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
     originalNavigatorConnection = (navigator as { connection?: unknown }).connection
     originalIntersectionObserver = window.IntersectionObserver
     ControlledIntersectionObserver.instances = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callback(0); return 1 })
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => { callback(); return 1 })
+    vi.stubGlobal('cancelIdleCallback', () => {})
     window.IntersectionObserver = ControlledIntersectionObserver as unknown as typeof IntersectionObserver
   })
 
   afterEach(() => {
     cleanup()
+    vi.unstubAllGlobals()
     window.matchMedia = originalMatchMedia
     window.IntersectionObserver = originalIntersectionObserver
     if (originalNavigatorConnection !== undefined) {
@@ -254,7 +258,7 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
     expect(video?.classList.contains('object-contain')).toBe(true)
   })
 
-  it('suppresses video element and keeps poster visible when prefers-reduced-motion is active', () => {
+  it('offers manual playback without loading the video under reduced motion', () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query.includes('prefers-reduced-motion: reduce'),
       media: query,
@@ -285,7 +289,8 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
 
     expect(screen.getByAltText('Calm Poster')).toBeTruthy()
     expect(document.querySelector('video')).toBeNull()
-    expect(screen.queryByRole('button', { name: /tạm dừng video hero/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /phát video hero/i }))
+    expect(document.querySelector('video source')?.getAttribute('src')).toContain('video.mp4')
   })
 
   it('suppresses video element and retains poster when SaveData is enabled', () => {
@@ -310,7 +315,9 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
 
     expect(screen.getByAltText('Data Saver Poster')).toBeTruthy()
     expect(document.querySelector('video')).toBeNull()
-    expect(screen.queryByRole('button', { name: /video hero/i })).toBeNull()
+    const play = screen.getByRole('button', { name: /phát video hero/i })
+    fireEvent.click(play)
+    expect(document.querySelector('video source')?.getAttribute('src')).toContain('heavy.mp4')
   })
 
   it('keeps poster visible when autoplay is rejected or video frame has not loaded', async () => {
