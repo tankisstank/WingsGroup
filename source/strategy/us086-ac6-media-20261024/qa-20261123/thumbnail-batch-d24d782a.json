@@ -1,0 +1,231 @@
+{
+  "runtime": {
+    "revision": "d24d782a30addd34e19fa16e918f9785b79969be",
+    "packagedImage": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+    "appLayer": "sha256:080057f9788ef0c59701d72c2027872534edd562f030cbd50389bc00375a9c37",
+    "base": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d"
+  },
+  "scope": "Isolated ARM64 QA app layer, clone PostgreSQL and Redis, private tmpfs media. Same URL origin rehearsal. No production backfill or CDN purge.",
+  "fixture": {
+    "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00"
+  },
+  "checkpoints": [
+    {
+      "event": "checkpoint",
+      "interrupt": "after-file",
+      "exit": 71,
+      "ids": [
+        1215,
+        1312,
+        1329,
+        1334,
+        1358
+      ]
+    },
+    {
+      "event": "checkpoint",
+      "interrupt": "after-db",
+      "exit": 72,
+      "ids": [
+        1215,
+        1312,
+        1329,
+        1334,
+        1358,
+        1390
+      ]
+    },
+    {
+      "event": "checkpoint",
+      "interrupt": null,
+      "exit": 0,
+      "ids": [
+        1215,
+        1312,
+        1329,
+        1334,
+        1358,
+        1390,
+        1403,
+        1425,
+        1488,
+        1507,
+        1545
+      ]
+    },
+    {
+      "event": "checkpoint",
+      "interrupt": null,
+      "exit": 0,
+      "ids": [
+        1215,
+        1312,
+        1329,
+        1334,
+        1358,
+        1390,
+        1403,
+        1425,
+        1488,
+        1507,
+        1545
+      ]
+    }
+  ],
+  "restorations": [
+    {
+      "event": "restored",
+      "id": 1545,
+      "oldBytes": 184578,
+      "newBytes": 51134,
+      "oldSha": "7720127f77ac2f5c4ef7a9cfd7e8b2ce291e8ff0ecc802370800e731b757841c",
+      "newSha": "32312c8d7fcf4459891a54d70ebafb5d4524f996c7c30e9f460bc9844762096c",
+      "refs": [
+        190
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1507,
+      "oldBytes": 179261,
+      "newBytes": 50101,
+      "oldSha": "2cb086707aab5c82be1da3d78a349c5b9366a267b2533fc099f1e33486fee191",
+      "newSha": "0c9e3627bc803b288afbe4138df16fee970326efb5e34b4cd4b77e3b186790af",
+      "refs": [
+        183
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1488,
+      "oldBytes": 180655,
+      "newBytes": 50021,
+      "oldSha": "ded3467a4db749567ffda5c9f24fa0adee37c5609ac18620b6bc0a9714acb368",
+      "newSha": "cc5252529b0a30820eca9f5911bc97b0ceede6633eeafb395d23ee456421360e",
+      "refs": [
+        182
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1425,
+      "oldBytes": 165204,
+      "newBytes": 44922,
+      "oldSha": "b11bb1d4153eae49b2968b78fd87763112b317b0a0b1aa91181e91d1676adf85",
+      "newSha": "cd912f5559ccb4dc2ead16c57189737cfe7eba058824263af529bca537f72132",
+      "refs": [
+        178,
+        179
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1403,
+      "oldBytes": 179203,
+      "newBytes": 45588,
+      "oldSha": "5467018b6599cd9c4fa02f16f356570cd7144fbc046ebb742e70e69a6e4cf79d",
+      "newSha": "e0a6da6315c12abc309dafa27064b1bd61f344fcc9a46369851d100fc7f29e3c",
+      "refs": [
+        175
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1390,
+      "oldBytes": 177929,
+      "newBytes": 48674,
+      "oldSha": "04b73d34db5605399e205b7981eeee70839de92ab888da6d692741571a359e21",
+      "newSha": "537a09f512626d97df6296b733bbc73027b3d7aebadfe072423599e337697727",
+      "refs": [
+        174
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1358,
+      "oldBytes": 172155,
+      "newBytes": 45177,
+      "oldSha": "b2f51407a01303570f6f3b749f984e34525b08125f5c0a53a9ab0d1beaa63652",
+      "newSha": "ac9e6f2833e89c0d4fbab26979291e5d37dab2f2a7497778e3ba3b57067e13dc",
+      "refs": [
+        162
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1334,
+      "oldBytes": 177518,
+      "newBytes": 49739,
+      "oldSha": "c328fdcb44aa9e06b87ff6330b3d76f2be017e2dedc6d144a7fc2a2d3299bb80",
+      "newSha": "e3882875523b8fbee06cbaca5b57b0fe1321c10989acbf6e50d081dd4a2d1b98",
+      "refs": [
+        156
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1329,
+      "oldBytes": 181377,
+      "newBytes": 51136,
+      "oldSha": "da6d423d6b9faaad3d7c21314cdc169bceb748bf8eee259a099e1b9b5d71d7df",
+      "newSha": "a3c3f50d7651c0ded626b3e335a4f87d4123498dfaa06a943f96795ce7ee7e2b",
+      "refs": [
+        155
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1312,
+      "oldBytes": 181088,
+      "newBytes": 50716,
+      "oldSha": "b691d83e899ea4ec9b62c67954c4a13e67039cfa35926aa9a7fb203626a0788e",
+      "newSha": "e4f799de1aa50df3f092b0fbdf672ca699a0bcfd021fc06d477c3e4e48017fe6",
+      "refs": [
+        143
+      ],
+      "otherSite": 404
+    },
+    {
+      "event": "restored",
+      "id": 1215,
+      "oldBytes": 165130,
+      "newBytes": 47454,
+      "oldSha": "0970f1547fc0f14f65d03ed7686d3a9ce60beb137898a6d555851b703f599649",
+      "newSha": "7abac250dd2bcd54350d88a15866ac720259e7bbeb007cfc92c9952ecd34fc46",
+      "refs": [
+        125
+      ],
+      "otherSite": 404
+    }
+  ],
+  "originalBytes": 1944098,
+  "candidateBytes": 534662,
+  "tourReferences": 12,
+  "fullRowsLocalesAndTourLinksRestored": true,
+  "sourcesHashVerified": true,
+  "eachRemainingPromotedNeighborChecked": true,
+  "peakFileBudgetBytes": 35835570,
+  "cleanup": {
+    "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+    "cleaned": true,
+    "productionStable": true
+  },
+  "rawLogSha256": "6fadf6f9153e1f58d028dde3eabfcefd6c607fe4008d0d96ff7fbb2672ae1333",
+  "qaReadiness": {
+    "code": 503,
+    "checks": {
+      "database": "up",
+      "leadDelivery": "misconfigured",
+      "redis": "up"
+    }
+  }
+}
