@@ -293,6 +293,26 @@ describe('Responsive Hero Video Presentations (AC6 WP1)', () => {
     expect(document.querySelector('video source')?.getAttribute('src')).toContain('video.mp4')
   })
 
+  it('does not render a legacy video uploaded as a poster in the initial HTML', () => {
+    const html = renderToString(<ResponsiveHeroVideo video={{
+      poster: { id: 1200, filename: 'poster.mp4', url: '/media/poster.mp4', mimeType: 'video/mp4' } as never,
+    }} />)
+    expect(html).not.toContain('poster.mp4')
+    expect(html).toContain('branded-gradient')
+  })
+
+  it('requires a new manual play after switching away from and back to a restricted source', () => {
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } })
+    const hero = (name: string) => <ResponsiveHeroVideo video={{ desktopVideo: mockMedia(502, name, name + '.mp4') }} />
+    const { rerender } = render(hero('first'))
+    fireEvent.click(screen.getByRole('button', { name: /phát video hero/i }))
+    expect(document.querySelector('video source')?.getAttribute('src')).toContain('first.mp4')
+    rerender(hero('second'))
+    rerender(hero('first'))
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.getByRole('button', { name: /phát video hero/i })).toBeTruthy()
+  })
+
   it('suppresses video element and retains poster when SaveData is enabled', () => {
     Object.defineProperty(navigator, 'connection', {
       configurable: true,

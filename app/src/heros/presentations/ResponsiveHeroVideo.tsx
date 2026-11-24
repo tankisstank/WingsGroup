@@ -57,13 +57,14 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const fallbackMediaDoc = asMediaDocument(media)
 
   // Legacy fallback: if video fields are empty, check media prop
-  const resolvedDesktop = desktopDoc || (isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
-  const resolvedMobile = mobileDoc || resolvedDesktop
+  const resolvedDesktop = isVideoMedia(desktopDoc) ? desktopDoc : (isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
+  const resolvedMobile = isVideoMedia(mobileDoc) ? mobileDoc : resolvedDesktop
 
   // Poster resolution: video.poster preferred; if missing and media is image, fallback to media
-  const posterDoc =
-    asMediaDocument(video?.poster) ||
-    (!isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
+  const posterDoc = [asMediaDocument(video?.poster), fallbackMediaDoc].find(doc => doc && (
+    doc.mimeType ? doc.mimeType.toLowerCase().startsWith('image/') :
+      /\.(avif|webp|jpe?g|png|gif|svg|bmp|ico)(?:[?#]|$)/i.test(doc.filename || doc.url || '')
+  )) ?? null
 
   const posterKey = posterDoc
     ? `${posterDoc.id ?? ''}:${posterDoc.url ?? posterDoc.filename ?? ''}:${posterDoc.updatedAt ?? ''}`
@@ -77,7 +78,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const [isIntersecting, setIsIntersecting] = useState(false)
   const [pageVisible, setPageVisible] = useState(false)
   const [idleUrl, setIdleUrl] = useState<string | null>(null)
-  const [requestedUrl, setRequestedUrl] = useState<string | null>(null)
+  const [manualRequest, setManualRequest] = useState<{ url: string; reduceMotion: boolean; saveData: boolean } | null>(null)
   const [settledPosterKey, setSettledPosterKey] = useState<string | null>(posterKey === null ? '__no_poster__' : null)
   const [loadedPosterKey, setLoadedPosterKey] = useState<string | null>(null)
   const [failedPosterKey, setFailedPosterKey] = useState<string | null>(null)
@@ -225,7 +226,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
           }
         }
       },
-      { rootMargin: '200px 0px' },
+      { rootMargin: '0px' },
     )
     observer.observe(el)
 
@@ -286,6 +287,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
 
   const canPrepare = Boolean(isPolicySettled && pageVisible && isIntersecting && isPosterReady && activeUrl && !hasFatalError)
   const manualOnly = reduceMotion || saveData
+  useEffect(() => { setManualRequest(null) }, [activeUrl, reduceMotion, saveData])
   useEffect(() => {
     setIdleUrl(null)
     if (!canPrepare || manualOnly || !activeUrl) return
@@ -312,7 +314,8 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       if (timer !== undefined) window.clearTimeout(timer)
     }
   }, [activeUrl, canPrepare, manualOnly])
-  const shouldAttachSource = canPrepare && (requestedUrl === activeUrl || (!manualOnly && idleUrl === activeUrl))
+  const userRequested = manualRequest?.url === activeUrl && manualRequest?.reduceMotion === reduceMotion && manualRequest?.saveData === saveData
+  const shouldAttachSource = canPrepare && (userRequested || (!manualOnly && idleUrl === activeUrl))
 
   // Autoplay handler with promise rejection guard & race-condition cancellation
   useEffect(() => {
@@ -364,7 +367,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     if (!shouldAttachSource && canPrepare && activeUrl) {
       isUserPausedRef.current = false
       setIsUserPaused(false)
-      setRequestedUrl(activeUrl)
+      setManualRequest({ url: activeUrl, reduceMotion, saveData })
       return
     }
 
@@ -466,7 +469,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
         <video
           aria-hidden="true"
           autoPlay={!isUserPaused}
-          className={`relative z-10 h-full w-full ${fitClass} ${videoClassName}`}
+          className={`relative z-10 h-full w-full ${fitClass} ${isPosterCovered ? 'opacity-100' : 'opacity-0'} ${videoClassName}`}
           key={activeUrl}
           loop
           muted
