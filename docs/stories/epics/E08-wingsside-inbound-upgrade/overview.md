@@ -10,6 +10,12 @@
 
 in progress
 
+US-058 was retired by owner direction on October 31, 2026. Related imagery
+proof was reviewed, but no complete successor mapping was found; closure is
+explicitly authorized without one. See
+[US-058 disposition](US-058-approved-imagery-retirement.md). Other E08 work
+retains its current status.
+
 ## Product docs
 
 - `docs/product/wingsside-inbound-visual-and-motion-upgrade.md`

@@ -48,6 +48,21 @@ const eligibleTours = new Map(
 )
 
 describe('WingSide Home curation audit', () => {
+  it('keeps valid featured slots when another tour is draft or another group is missing', () => {
+    const tour = {
+      _status: 'published', id: 10, site: siteID, title: 'Featured', summary: 'Description',
+      durationDays: 2, heroMedia: { url: '/media/tour.jpg' },
+      wrapperPage: { site: siteID, pathname: '/tour/featured' },
+    }
+    const home = { featuredJourneySelections: [
+      { tour }, { tour: { ...tour, id: 11, _status: 'draft' } },
+      { tour: { ...tour, id: 12, site: 99 } },
+    ] }
+    const result = projectWingsSideHomeCuration({ home, locale: 'en', pageSite: siteID })
+    expect(result.featuredJourneys.map((card) => card.id)).toEqual([10])
+    expect(result.issues.length).toBeGreaterThan(0)
+  })
+
   it('resolves approved source identities to environment-specific relation IDs', () => {
     const remapped = resolveWingsSideHomeCuration(
       new Map(wingsSideHomeCurationSourceIDs.map((sourceID, index) => [sourceID, index + 60])),

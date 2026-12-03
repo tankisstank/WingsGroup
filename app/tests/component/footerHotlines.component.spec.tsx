@@ -96,7 +96,7 @@ describe('Footer CMS hotlines', () => {
     expect(container.textContent).not.toContain('0915 250 101')
   })
 
-  it.each(['wing-side', 'wings-group'])('does not inject WingsGo defaults into %s', async (siteCode) => {
+  it.each(['wings-group'])('does not inject WingsGo defaults into %s', async (siteCode) => {
     context.site = { code: siteCode }
     context.settings = { supportPhone: '+33 1 23 45 67 89' }
     const { container } = render(await Footer())
@@ -277,7 +277,10 @@ describe('Footer CMS hotlines', () => {
       const { container } = render(await Footer())
 
       expect(container.querySelector('[data-testid="wingsside-hifi-footer"]')).toBeTruthy()
-      expect(container.querySelector('a[href="tel:+84912345678"]')).toBeTruthy()
+      for (const digits of ['84915250101', '84915260101']) {
+        expect(container.querySelector(`a[href="tel:+${digits}"]`)).toBeTruthy()
+        expect(container.querySelector(`a[href="https://wa.me/${digits}"]`)).toBeTruthy()
+      }
       expect(container.querySelector('a[href="mailto:support@wingside.com"]')).toBeTruthy()
     })
   })

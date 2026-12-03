@@ -1,0 +1,54 @@
+{
+  "verifiedAt": "2026-10-31T02:46:37.387Z",
+  "project": "WingsGo",
+  "epic": "E07 - Nền tảng sản phẩm tour WingsGo",
+  "epicTypeID": "681ce32b-a47c-4ba0-852a-25e64158d8b0",
+  "story": "US-093 WingsGo lịch khởi hành v2",
+  "state": "Chờ xác nhận",
+  "start_date": "2026-10-30",
+  "target_date": "2026-11-04",
+  "childCount": 6,
+  "missingDates": 0,
+  "genericChildNames": 0,
+  "epicParentCorrect": true,
+  "releaseNoteCurrent": true,
+  "limitation": "Work-item-types API returned HTTP 402; existing E07 work item and parent relationship verified directly",
+  "children": [
+    {
+      "name": "US-093 - AC6 — Giao diện bám prototype ở 1440, 768 và 390; không cuộn ngang ở 10 độ rộng; đạt a11y; payload nhỏ hơn khi so cùng dữ liệu.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04"
+    },
+    {
+      "name": "US-093 - AC5 — HTML ban đầu giữ link mọi tour; URL có bộ lọc noindex; `/en` không có nhãn tiếng Việt; không lẫn dữ liệu site khác; sửa CMS làm mới trang VI và EN.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-11-03",
+      "target_date": "2026-11-03"
+    },
+    {
+      "name": "US-093 - AC4 — Hai chế độ xem Theo ngày và Theo hành trình, có \"Xem thêm\", \"Giá từ\" đúng đợt, hot và sticker theo Q3.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-11-02",
+      "target_date": "2026-11-02"
+    },
+    {
+      "name": "US-093 - AC3 — Bộ lọc thị trường, tháng, hãng bay, tình trạng, tìm kiếm, sắp xếp và chế độ xem kết hợp AND, ghi lên URL và đọc lại ở SSR.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-11-01",
+      "target_date": "2026-11-01"
+    },
+    {
+      "name": "US-093 - AC2 — Giá, ưu đãi và CTA đúng quy tắc thương mại: giá của đúng đợt, \"Giữ chỗ\" chỉ khi `canHoldSeat`, lead tới `/lien-he` lưu đúng ngày VN.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-10-31",
+      "target_date": "2026-10-31"
+    },
+    {
+      "name": "US-093 - AC1 — Hiện đủ mọi đợt published của WingsGo từ hôm nay theo lịch VN, không cắt ở 200 đợt, không hiện lại lịch quá khứ; mọi số liệu lấy từ một snapshot.",
+      "state": "Chờ xác nhận",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-30"
+    }
+  ]
+}

@@ -1,5 +1,12 @@
 # Validation — US-077
 
+## Đóng US-077 — 22/11/2026
+
+- Chủ dự án xác nhận đóng phạm vi bàn giao. Bản `5be32d77` mở nhận lead lúc 12:31 ICT. Đối chiếu lại trên VPS xác nhận đúng digest ARM64, app không có lần restart và PostgreSQL/Redis sẵn sàng. Bản quay lui `e9bec997` còn giữ. Migration và unique index chống trùng đã có trên production.
+- Trình duyệt desktop/mobile mở popup đúng tour 127, đợt 198. Lượt gửi thử production trả 202 và CMS xác nhận duy nhất lead #13, site WingsGo, form 16, trạng thái thông báo `delivered`. Tên và số điện thoại tự điền ở tour khác và trang Liên hệ trong cùng tab. Hai form không có ô đồng ý riêng. [Biên bản phát hành và kiểm thử](../../../../../us077-contact-release-20261120/RELEASE.md)
+- Rà soát Codex bản `5be32d77` đã xử lý điều kiện tương thích form 16 của bản quay lui. Rà soát ngoại lệ hiệu năng không ghi nhận P1/P2. P3 về băm và giải mã artifact từ hai lượt đọc đã sửa thành một lượt đọc và kiểm lại 13 ca. Cửa sổ 90 giây được duyệt cho bản này. Việc hoàn tất của từng handler cũ không được xác nhận trực tiếp. [Rà soát form và rollback](../../../../../us077-contact-release-20261120/codex-review-followup.md) · [Rà soát ngoại lệ](../../../../../us077-contact-release-20261120/codex-performance-waiver-review.md) · [Kiểm lại bản sửa](../../../../../us077-contact-release-20261120/waiver-proof-self-check.log)
+- TASK-01 tiếp tục hoãn. Kiểm thư thực nhận trong inbox thuộc US-107. Hiệu năng được theo dõi trong [US-086 AC6](../../E03-ai-agent-seo-and-theme/US-086-optimize-wingsgroup-wingsgo-seo.md). Source phát hành còn ở nhánh `work/us077-remember-contact-20261120`; bản chạy và bản quay lui giữ theo hồ sơ phát hành.
+
 ## Acceptance Criteria
 
 1. TASK-02/03: WingsGo header/footer/widget hoạt động ở desktop/mobile, dùng
@@ -20,7 +27,14 @@
    WingsGoTourCard đầy đủ hình ảnh, badge, giá và tóm tắt; ba thị trường điểm đến vẫn có URL chính xác, không dựng fake popularity.
 5. TASK-13: itinerary accordion mở/đóng; bảng lọc tháng theo năm; giá gốc/ưu
    đãi/điểm/status chỉ hiện khi có dữ liệu hợp lệ; PDF download hoạt động khi
-   fixture có PDF và ẩn khi thiếu; CTA truyền departure đã chọn và sinh lead.
+   fixture có PDF và ẩn khi thiếu. Bấm “Giữ chỗ ngay” mở form ngắn tại trang tour
+   và hiển thị đúng đợt đã chọn. Khách chỉ nhập dữ liệu cần để liên hệ lại.
+   Popup giữ chỗ và form Liên hệ chính của WingsGo không có ô đồng ý riêng.
+   Submit dùng luồng TASK-04, lưu một lead WingsGo
+   với đúng tour/đợt/ngày/nguồn và chỉ báo đã nhận yêu cầu sau khi lưu thành công.
+   Khi gửi lỗi, form giữ dữ liệu để thử lại. Kiểm tra trên desktop, mobile và
+   bàn phím với dữ liệu QA và mail sink. Bằng chứng cũ cho redirect `/lien-he`
+   chưa bao phủ hành vi tại chỗ này.
 6. TASK-14: title/intro, ba market cards và CTA cuối trang render đúng VI/EN;
    links tới tour, liên hệ, tel/Zalo hợp lệ.
 7. Regression: các site WingsSide, WingsGroup và form/lead submissions hiện hữu
@@ -218,3 +232,183 @@
 - PLANE SYNC: đồng bộ work-items và story metadata.
 
 
+# Local acceptance continuation — 2026-11-06
+
+- TASK01 popup remains deferred. Existing US092/093/094 layouts and October contact consolidation take precedence over older visual assumptions: compact WingsGo footer has no Zalo link; an absent PDF is explained by a disabled download button.
+- Fixed attached itinerary PDFs to use existing `getMediaUrl`, normalizing Payload's protected `/api/media/file/` URL to the tenant-controlled `/media/` delivery route. No media access rule was relaxed.
+- Real Chrome against production standalone + disposable PostgreSQL: `pnpm exec playwright test --config tests/acceptance/us077-playwright.config.ts --grep TASK13` with local bootstrap origin exited 0, 3/3 tests: desktop1440/mobile390 accordion, month/year filtering, selected departure/contact prefill, actual downloaded PDF bytes, missing-PDF disabled state. Evidence `us-remaining-20261105/us077-pdf-final.log`.
+- Local HTTPS proxy mapped only to loopback: widget/header/footer keyboard and schedule VI/EN at1440/390 passed; actual form POST returned202 and Payload readback confirmed site, tour, departure and date. Combined run: 8 passed / 3 failed; the failures were PDF host-domain mismatch and legacy request hitting the configured anti-abuse challenge after repeated requests. Do not report this combined run as green.
+- Fresh API run after deleting exactly the owned test-IP rate key: mismatch400 and legacy202, 1/1 passed. Evidence `us-remaining-20261105/us077-api-final.log`; prior failures retained in `us077-tls-final.log`. Local SMTP points only to127.0.0.1:2596 with no external recipient or worker; email delivery was not verified.
+- Explicit fixtures and acceptance suites added under app/scripts/us077-* and app/tests/acceptance/us077-*. Guards require the exact disposable PG target, non-dropping flags and no external SMTP before Payload loads. Credentials/manifests remain in ignored artifacts.
+- Still open: homepage image assets in the reused bootstrap dataset, full responsive/cross-site matrix, editorial/release review and production acceptance. HTTPS production-name media requests do not match the bootstrap WingsGo primary domain; no baseline domain or production data was edited to force a pass. Keep in_progress, no closure or deployment.
+
+
+## Fresh four-width acceptance — 2026-11-06
+
+- Twenty-three unique acceptance cases have passed across final runs, not a single23-case full rerun:18 initial UI passes,4 homepage passes after restoring exact seed assets (one overlaps),contact1 and API1. Prior failed runs are retained; no naturalWidth assertion or case was skipped.
+- Coverage1440/1024/768/390: keyboard/focus/links, calendar/departure controls, real PDF download and missing-PDF state, hotline, actual lead202 persisted and independently read back with site/tour/departure/current timestamp, mismatch400 and legacy202.
+- Homepage assertions use the exact5 default-route policy delivered by US094 production8054e258, including unavailable-route behavior; the historical3-market wording is not permission to replace the current policy.
+- Evidence: `us-closure-20261106/us077-browser-fixed.log`, `us077-homepage-media-fixed.log`, `us077-contact-mail.log`, `us077-api-mail.log`. Mailpit binds loopback only, recipient example.invalid; no external sales worker was run. A prior503 was the deliberate LEAD_DELIVERY_REQUIRED=false configuration, corrected by local delivery capture without weakening product validation.
+- Latest responsive media source is undergoing fresh production build and affected browser recheck; these earlier passes alone do not verify that delta. Production QA/release and performance remain open. In_progress/Partial retained, no deploy. Central ledger: `docs/releases/us-closure-20261106.md`.
+
+## Responsive regression after production build — 2026-11-06
+
+Latest responsive browser run:8/8 exit0 at1440/1024/768/390 (`us077-responsive-guarded.log`). Confirms actual five-route US094 default departure policy and loaded homepage images. Actual preferred-browser390 screenshot inspected; hero eager/high, responsive AVIF currentSrc, no original Shanghai PNG request in inspected resources. Earlier23 unique acceptance cases across recorded runs remain valid with their separate log scopes; no claim of one23-case run. Mailpit is local-only; no external sales delivery checked. Local transfer median reduced65.64%, while LCP7781.64ms remains over budget, so full performance acceptance/ARM64 release remains open. See docs/releases/us-closure-20261106.md.
+
+
+## Clean release readiness — November 6, 2026
+
+Production-based checkout retains US094 five-route policy and factual departure fields, independently reviewed. Full unit1786/1786/component541/541 exit0; lint0errors/148warnings. Responsive8/8 and23 unique acceptance cases retain separate scopes; local Mailpit only. Initial localhost-public-env package is superseded by corrected production-public-env build tracked centrally. Read-only public120GET baseline all200 is not paired ARM64 evidence. Local LCP7781.64ms remains over budget. Production QA/performance/release open; in_progress/Partial, no deploy/external sales email. docs/releases/us-closure-20261106.md.
+# Final package follow-up — 2026-11-06
+
+Final source `f98fb3f7ee5d0e14e262af377a9839bf95ed60ef`, Build ID `n8f2YRHKn99KLGfW2OwlU`, archive SHA256 `7fb7cf961fbe0214472248791ec7ed44209d53b7b99886ab0b57a250268efd9a`. Actual CRC/extraction/public build environment checks pass. Exact-build HTTP boundary16/16, raw tour GET/HEAD12/12, EN26/26 and preview10/10 pass. Full1786 unit/541 component suites precede the final projection delta, supplemented by71 focused tests and actual read-only PG10/10. Existing responsive browser8/8 is retained with its original timestamp, not relabeled as a new browser run.
+
+Matched local transfer reduction65.64% does not close performance: median mobile LCP7781.64ms still fails2500ms. Read-only public baseline120/120 GETs passes transport/content fingerprint checks; resumed Lighthouse is a separate observational baseline, not a controlled candidate comparison. Independent final-delta review could not run due to Codex quota. ARM64 paired performance, production UX/authoring/media acceptance and release gates remain open; no deployment or production data/cache write occurred. Story remains in progress. Authoritative details: `docs/releases/us-closure-20261106.md`.
+
+
+## Completed public baseline — 2026-11-06
+
+Public read-only baseline now complete:120/120 GETs and36/36 Lighthouse reports, twelve groups x three runs, actual config validation PASS, warnings/network/image errors0. Raw reports retained, no slow sample removed. All six mobile median LCP/TBT groups fail; LCP5.38-8.36s. Five desktop groups and campaign mobile fail per-run CLS0.1. Full medians/min/max and raw DOM triage: us-closure-20261106/performance/public-baseline/RESULT.md and triage.md. Production source8054e258/image34188950/restart0 unchanged before resume and after measurements. The recorded build pause and changing live traffic/content limit this observational baseline; it is not candidate/paired ARM64 acceptance. Platform proof remains0 and story remains in progress.
+
+## Shared contact popup checkpoint — 2026-11-19
+
+TASK-13 and TASK-04 are implemented locally using SiteContactFab, the published
+WingsGo `/lien-he` CMS form, FormBlock and the existing lead endpoint/queue.
+No schema, new provider or new locale publication was introduced. Separate proof:
+
+- `us077-shared-contact-20261119/TASK-13.md` — exact row context, short hold form,
+  guest selection, keyboard/focus, desktop/mobile and retry behavior.
+- `us077-shared-contact-20261119/TASK-04.md` — site/form validation, persistence,
+  idempotency, real Redis/PostgreSQL and received Mailpit correlation.
+
+Fresh checks: component35/35, unit60/60, endpoint24/24, real PostgreSQL/Redis/
+Mailpit5/5, local Chromium/Edge E2E5/5; typecheck and targeted ESLint exit0.
+The browser-created lead is independently matched to its delivered job and
+received Message-ID/QA marker. English-public entry follows the existing
+Vietnamese fallback; English copy has component proof, not new publication.
+
+Independent review and re-review are retained in the evidence folder. Addressed
+findings cover CMS guest defaults, completed replays before mutable checks,
+local API aliases and native-modal/success focus. **P2 still blocks closure and
+release:** Redis reservation is not transactionally linked to a durable request
+key in PostgreSQL; process/completion failure and TTL expiry need a reviewed
+storage/migration solution. Approval requested; no uncertain key was released.
+
+Keep US-077 in progress/Partial. No owner acceptance, production build/ARM64
+performance gate, deployment or production form/email test occurred. US-107
+production has not started and retains its separate approval gate.
+
+## Approved durable-idempotency continuation — 2026-11-19
+
+Owner approved the DB key/migration/recovery scope, not deployment or production
+form/email sends. This supersedes the preceding storage-approval wait only.
+
+- Existing form-submissions now has an optional private immutable unique SHA256
+  request key. Legacy NULL rows are unchanged. POST replays by key+site+form before
+  Redis/mutable checks; every create error gets a fresh transaction-independent
+  DB lookup. Only a persisted match returns202; new requests retain abuse controls.
+- No new Redis reservation/completion cache is written. Surviving scoped and old
+  unscoped legacy keys atomically PERSIST and return409, never guessed success or
+  automatic backfill. Redis lookup uncertainty fails503 without creating a lead.
+- Additive migration20261119_130000_lead_idempotency passed up/up/down/up on the
+  isolated PostgreSQL table with NULL legacy and keyed rows; down keeps evidence
+  and index. SQLite bootstrap uniqueness/private export/immutability also passed.
+- Fresh results: API27, real PG/Redis/Mailpit+compatibility/security21, unit60,
+  component35, browser5; storage PG4 plus two-connection1 and export recheck1;
+  SQLite3 applicable (2 PG-only skipped). Typecheck exit0; targeted ESLint exit0
+  with37 explicit-any test warnings. Commands/raw logs and separate case details:
+  `us077-shared-contact-20261119/durable-idempotency/RESULT.md`.
+- Forced simultaneous POST misses yield one lead/one immediate job. A committed
+  response-loss/no-job boundary replays without Redis; existing reconciliation
+  task/worker delivers the same lead to Mailpit with matched Message-ID. This is
+  injected boundary proof, not a production cron or OS-kill claim. SMTP is still
+  at-least-once; uniqueness is limited to retained identical request keys.
+- Independent architecture consultation allowed P1 after rejecting unsafe legacy
+  key adoption. Final independent audit resolves the original P2 for new writers,
+  no P1/P2 remains. Its P3 test-evidence gap was fixed with pg_blocking_pids proving
+  the waiter before COMMIT, fresh1/1, and independently closed in re-review. Reports:
+  `durable-idempotency/independent-final-review.md` and `independent-rereview.md`.
+  Test observer needs a third pool connection; polling does not cancel a stalled
+  individual SQL call. No production latency guarantee is inferred.
+
+Release remains gated: separately approved freeze/drain old writers, snapshot and
+PERSIST ALL remaining legacy keys before TTL expiry (including deployed UUID key
+format), reconcile historical uncertainty/expired keys, and prevent old writers
+resuming. Redis snapshot/blocks must be restored before reopening after loss.
+Rollback must keep a key-compatible writer or pause intake; no-op down is NOT a
+safe old-binary rollback. No actual production command was run.
+
+Keep in_progress/Partial and platform0; no task/US closure or owner acceptance.
+US-107 remains planned under E09, eight detailed tasks preserved; production UAT
+waits for verified release AND separate approved forms/window/budget/readers/inbox.
+
+## Approved hold-popup design handoff — local proof, 20 November 2026
+
+Scope: implement the supplied eight-state popup design with current WingsGo
+site tokens, including finite sending/uncertain recovery and dirty-close behavior.
+Owner approved minimal read-only status/receipt/business error API; no schema or
+migration change in this redesign. Other-site/general form contracts retained.
+
+- Fresh component53/53, unit60/60, API + isolated PostgreSQL/Redis/Mailpit52/52,
+  Chromium E2E15/15. E2E includes both schedule rows, decision/mobile selected
+  guests, direct /lien-he missing-CMS-guests fallback, actual lost-response lookup,
+  keyboard/focus, 320/390/768 low viewports and CSS zoom200. Native zoom is untested.
+- Typecheck exit0; targeted lint exit0, final recheck0 errors/3 test-any warnings.
+  Ten redesign browser cases: zero page errors; injected422/409 case has expected
+  failed-resource console entries. Background aborted Next dev-stream errors are
+  retained, not represented as an error-free production build.
+- Real browser lead75 -> persisted lead -> delivered job -> stable Message-ID ->
+  one actual Mailpit message, synthetic data only. Lookup creates no lead/job/mail.
+- Independent review: noP1, twoP2/twoP3. Fixed changed-inquiry CTA pending recovery,
+  repeated verification token challenge, stale sold-out reopening, and missing
+  guests field on direct contact fallback. Fresh regressions pass; focused Codex
+  independent re-review confirms all four resolved. No release or closure claim.
+- Separate TASK-13 evidence: redesigned shared popup/caller/browser/focus proof.
+  TASK-04 evidence: selected-row hold context, guests/consent, real receipt,
+  same-key recovery and stored context. Detailed commands, screenshots, source
+  map and limitations: `us077-hold-redesign-20261119/RESULT.md`; findings in
+  `review-disposition.md`, `independent-review.md`, `independent-rereview.md`.
+
+Keep US-077 in_progress/Partial and platform0; no task acceptance or deploy.
+Legacy durable-key release cutover requirements above remain mandatory.
+US-107 stays planned under E09 with eight detailed tasks. Production testing
+requires verified new release AND separately approved form/window/budget/inbox.
+No production submission, publication, push or external notification performed.
+
+## Production release checkpoint — 20 November 2026, 18:02 ICT
+
+Oracle ARM64 is running `e9bec997`, with lead intake reopened. The existing
+idempotency migration and valid unique index were verified. Desktop and mobile
+production browsers opened the popup for tour 127 and departure 198, preserved
+the tour URL, and restored focus on close. The rollback images are retained
+under manifest revision 77. The owner approved the maintenance window and the
+observed performance differences for this release.
+
+Evidence: `us077-cms-lead-20261120/release-e9bec997-20261120/RELEASE.md`.
+Keep the story open for acceptance. The storage and delivery proof is isolated,
+with production submission and inbox checks tracked under US-107.
+
+## Contact prefill follow-up — 20 November 2026
+
+WingsGo remembers only a valid name and phone in the current tab after a
+confirmed hold or accepted contact form. The next tour or the contact page
+prefills those editable fields. Tour, departure, guests and consent belong to
+the new request. A failed request or a hold with unknown outcome does not
+replace the remembered contact.
+
+The focused Vitest run passed 40 tests across the hold popup, lead form and
+contact launcher suites. It covers a confirmed hold followed by a different
+tour and the contact page, including independent date, guests and consent.
+Typecheck and focused lint passed. Production remains on the preceding release.
+
+## WingsGo contact checkbox follow-up — 20 November 2026
+
+The hold popup, enquiry popup and published WingsGo contact page omit the
+legacy contact consent checkbox. The server accepts the published contact
+form without that field, including direct hold links. It also accepts the
+legacy field from old tabs. WingsGroup's governed consent is unchanged.
+
+The focused suites passed 46 component, 11 unit and 45 API and integration
+tests. The PostgreSQL suite stored both a hold and a contact submission
+without the checkbox and tested a hold sent from an older form. Production
+verification awaits release of this change.

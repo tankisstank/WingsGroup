@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   closestCenter,
   DndContext,
@@ -16,8 +16,15 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { FieldError, FieldLabel, useDocumentInfo, useField } from '@payloadcms/ui'
+import { FieldError, FieldLabel, useDocumentInfo, useField, useFormFields, useLocale } from '@payloadcms/ui'
 
+import {
+  mapWingsGoCurationPreview,
+  resolveWingsGoCurationPreview,
+  type CurationPreviewProduct,
+  type CurationPreviewDeparture,
+  type CurationPreviewWrapper,
+} from '@/tours/wingsGoCurationPreview'
 import { TourSortableCard } from './TourSortableCard'
 import { TourPickerModal } from './TourPickerModal'
 import { LiveSimulatorPreview } from './LiveSimulatorPreview'
@@ -49,35 +56,6 @@ const extractIDs = (val: unknown): Array<number | string> => {
     .filter((id): id is number | string => id !== null && id !== undefined)
 }
 
-type RawTourDoc = {
-  id: number | string
-  title?: string | null
-  slug?: string | null
-  market?: string | null
-  durationDays?: number | null
-  durationNights?: number | null
-  _status?: string | null
-  heroMedia?: {
-    url?: string | null
-    thumbnailURL?: string | null
-  } | null
-  wrapperPage?: {
-    pathname?: string | null
-  } | null
-}
-
-type RawDepartureDoc = {
-  id: number | string
-  tourProduct?: number | string | { id?: number | string | null } | null
-  departureDate?: string | null
-  departureCity?: string | null
-  airline?: string | null
-  priceFrom?: number | null
-  currency?: string | null
-  promoLabel?: string | null
-  _status?: string | null
-}
-
 export const FeaturedToursCurationField: React.FC<Props> = ({
   field,
   path = 'wingsGoTourCatalog.featuredTours',
@@ -85,12 +63,17 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
 }) => {
   const dndContextId = useId()
   const { data } = useDocumentInfo()
-  const siteId =
+  const { code } = useLocale()
+  const locale = code === 'en' ? 'en' : 'vi'
+  const liveSite = useFormFields(([fields]) => fields.site?.value)
+  const documentSite =
     typeof data?.site === 'object' && data?.site !== null
       ? (data.site as { id: number | string }).id
       : (data?.site as number | string | undefined)
 
+  const siteId = liveSite === undefined ? documentSite : extractIDs([liveSite])[0]
   const resolvedSiteId = useMemo(() => {
+    if (liveSite === null || liveSite === '') return undefined
     if (siteId !== undefined && siteId !== null && siteId !== '') return siteId
     if (typeof window !== 'undefined') {
       const searchParams = new URLSearchParams(window.location.search)
@@ -99,14 +82,28 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
       )
     }
     return undefined
-  }, [siteId])
+  }, [siteId, liveSite])
 
   const { errorMessage, setValue, showError, value } = useField<RelationshipItem[]>({ path })
   const selectedIDs = useMemo(() => extractIDs(value), [value])
+  const selectedIDsRef = useRef(selectedIDs)
+  selectedIDsRef.current = selectedIDs
+  const [inventory, setInventory] = useState<Parameters<typeof mapWingsGoCurationPreview>[0] | null>(null)
 
   const [toursData, setToursData] = useState<CuratedTourCardData[]>([])
   const [isPickerOpen, setIsPickerOpen] = useState(false)
-  const [_loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (inventory) setToursData(mapWingsGoCurationPreview({ ...inventory, ids: selectedIDs }))
+  }, [selectedIDs, inventory])
+
+  const simulatorTours = useMemo(() => inventory ? resolveWingsGoCurationPreview({
+    ...inventory,
+    ids: toursData.map((tour) => tour.id),
+  }) : [], [inventory, toursData])
 
   // Configure DnD Sensors
   const sensors = useSensors(
@@ -120,102 +117,88 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
     }),
   )
 
-  // Hydrate tour details from Payload REST API
+  // Cache the whole inventory so unsaved selection edits never need a fetch.
   useEffect(() => {
-    let cancelled = false
-    if (selectedIDs.length === 0) {
+    const controller = new AbortController()
+    setLoadError(null)
+    setInventory(null)
+    if (resolvedSiteId == null || resolvedSiteId === '') {
       setToursData([])
-      return
+      setLoading(false)
+      setLoadError(locale === 'en' ? 'Select a site to load the preview.' : 'Chọn site để tải mô phỏng.')
+      return () => controller.abort()
     }
 
     setLoading(true)
-    const idsQuery = selectedIDs.join(',')
-
     const loadTourDetails = async () => {
+      const read = async (url: string) => {
+        const response = await fetch(url, { credentials: 'include', signal: controller.signal })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return response.json()
+      }
+      const params = (limit: number, depth: number, requestedLocale = locale) => new URLSearchParams({
+        'where[site][equals]': String(resolvedSiteId),
+        locale: requestedLocale,
+        'fallback-locale': 'none',
+        limit: String(limit),
+        depth: String(depth),
+      })
+      const readDocs = async (collection: string, query: URLSearchParams) => {
+        const result = await read(`/api/${collection}?${query}`)
+        if (!Array.isArray(result.docs)) throw new Error('Invalid response')
+        if (result.hasNextPage) throw new Error('Preview inventory limit exceeded')
+        return result.docs
+      }
       try {
-        const nowIso = new Date().toISOString()
-        const [toursRes, depsRes] = await Promise.all([
-          fetch(`/api/tour-products?where[id][in]=${idsQuery}&depth=1&limit=20`, {
-            credentials: 'include',
-          }),
-          fetch(
-            `/api/tour-departures?where[tourProduct][in]=${idsQuery}&where[_status][equals]=published&where[departureDate][greater_than]=${encodeURIComponent(nowIso)}&sort=departureDate&limit=100`,
-            { credentials: 'include' },
-          ),
-        ])
-
-        const toursJson = toursRes.ok ? await toursRes.json() : { docs: [] }
-        const depsJson = depsRes.ok ? await depsRes.json() : { docs: [] }
-
-        if (cancelled) return
-
-        const now = new Date()
-        const futureDepsByTour = new Map<string, RawDepartureDoc[]>()
-
-        for (const dep of (depsJson.docs || []) as RawDepartureDoc[]) {
-          const prodId =
-            typeof dep.tourProduct === 'object' && dep.tourProduct
-              ? dep.tourProduct.id
-              : dep.tourProduct
-          if (!prodId) continue
-          const depDate = dep.departureDate ? new Date(dep.departureDate) : null
-          if (depDate && depDate >= now) {
-            const list = futureDepsByTour.get(String(prodId)) || []
-            list.push(dep)
-            futureDepsByTour.set(String(prodId), list)
-          }
+        const site = await read(`/api/sites/${encodeURIComponent(resolvedSiteId)}?depth=0&locale=${locale}`)
+        if (site.code !== 'wings-go' || String(site.id) !== String(resolvedSiteId)) {
+          throw new Error('WingsGo site required')
         }
-
-        const toursMap = new Map<string, RawTourDoc>(
-          ((toursJson.docs || []) as RawTourDoc[]).map((t) => [String(t.id), t]),
-        )
-
-        // Keep the exact order of selectedIDs
-        const hydrated: CuratedTourCardData[] = selectedIDs.map((id, index) => {
-          const tourDoc = toursMap.get(String(id))
-          const futureDeps = futureDepsByTour.get(String(id)) || []
-          const nextDep = futureDeps[0]
-
-          let thumbUrl: string | null = null
-          if (tourDoc?.heroMedia && typeof tourDoc.heroMedia === 'object') {
-            thumbUrl = tourDoc.heroMedia.thumbnailURL || tourDoc.heroMedia.url || null
-          }
-
-          return {
-            id,
-            slotNumber: index + 1,
-            title: tourDoc?.title || `Tour #${id}`,
-            slug: tourDoc?.slug || '',
-            market: tourDoc?.market || null,
-            durationDays: tourDoc?.durationDays || null,
-            durationNights: tourDoc?.durationNights || null,
-            thumbnailUrl: thumbUrl,
-            priceFrom: nextDep?.priceFrom ?? null,
-            currency: nextDep?.currency || 'VND',
-            nextDepartureDate: nextDep?.departureDate || null,
-            departureCity: nextDep?.departureCity || null,
-            airline: nextDep?.airline || null,
-            promoLabel: nextDep?.promoLabel || null,
-            isPublished: tourDoc?._status === 'published',
-            hasFutureDeparture: futureDeps.length > 0,
-            hasWrapperPage: Boolean(tourDoc?.wrapperPage),
-            wrapperPagePathname: tourDoc?.wrapperPage?.pathname || null,
-          }
-        })
-
-        setToursData(hydrated)
-      } catch (err) {
-        console.error('Failed to hydrate curated tours:', err)
+        const now = new Date()
+        const wrappersQuery = params(200, 0)
+        wrappersQuery.set('where[_status][equals]', 'published')
+        wrappersQuery.set('where[pathname][like]', '/tour/%')
+        const wrappers = await readDocs('pages', wrappersQuery) as CurationPreviewWrapper[]
+        const productsQuery = params(200, 2)
+        productsQuery.set('where[_status][equals]', 'published')
+        productsQuery.set('where[wrapperPage][in]', wrappers.map((wrapper) => wrapper.id).join(','))
+        productsQuery.set('populate[pages][site]', 'true')
+        productsQuery.set('populate[pages][_status]', 'true')
+        productsQuery.set('populate[pages][pathname]', 'true')
+        const departuresQuery = params(200, 0)
+        departuresQuery.set('where[_status][equals]', 'published')
+        departuresQuery.set('where[departureDate][greater_than]', now.toISOString())
+        const loadedProducts = wrappers.length ? await readDocs('tour-products', productsQuery) as CurationPreviewProduct[] : []
+        departuresQuery.set('where[tourProduct][in]', loadedProducts.map((product) => product.id).join(','))
+        const departures = loadedProducts.length ? await readDocs('tour-departures', departuresQuery) as CurationPreviewDeparture[] : []
+        const products = loadedProducts.map((product) => ({
+          ...product,
+          wrapperPage: wrappers.find((wrapper) => String(wrapper.id) === String(
+            typeof product.wrapperPage === 'object' ? product.wrapperPage?.id : product.wrapperPage,
+          )),
+        }))
+        if (controller.signal.aborted) return
+        const loadedInventory: Parameters<typeof mapWingsGoCurationPreview>[0] = {
+          departures,
+          ids: selectedIDsRef.current,
+          locale,
+          now,
+          products,
+          siteID: resolvedSiteId,
+        }
+        setInventory(loadedInventory)
+        setToursData(mapWingsGoCurationPreview(loadedInventory))
+      } catch (error) {
+        if (controller.signal.aborted) return
+        setToursData([])
+        setLoadError(`${locale === 'en' ? 'Could not load preview' : 'Không thể tải mô phỏng'}: ${error instanceof Error ? error.message : String(error)}`)
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
-
     void loadTourDetails()
-    return () => {
-      cancelled = true
-    }
-  }, [selectedIDs])
+    return () => controller.abort()
+  }, [resolvedSiteId, locale])
 
   // Update value in Payload form
   const commitNewOrder = useCallback(
@@ -235,7 +218,7 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const { active, over } = event
-      if (!over || active.id === over.id) return
+      if (readOnly || loading || loadError || !over || active.id === over.id) return
 
       const oldIndex = toursData.findIndex((t) => String(t.id) === String(active.id))
       const newIndex = toursData.findIndex((t) => String(t.id) === String(over.id))
@@ -245,42 +228,43 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
         commitNewOrder(reordered)
       }
     },
-    [commitNewOrder, toursData],
+    [commitNewOrder, toursData, readOnly, loading, loadError],
   )
 
   // Quick Action: Move Up
   const handleMoveUp = useCallback(
     (index: number) => {
-      if (index <= 0) return
+      if (readOnly || loading || loadError || index <= 0) return
       const reordered = arrayMove(toursData, index, index - 1)
       commitNewOrder(reordered)
     },
-    [commitNewOrder, toursData],
+    [commitNewOrder, toursData, readOnly, loading, loadError],
   )
 
   // Quick Action: Move Down
   const handleMoveDown = useCallback(
     (index: number) => {
-      if (index >= toursData.length - 1) return
+      if (readOnly || loading || loadError || index >= toursData.length - 1) return
       const reordered = arrayMove(toursData, index, index + 1)
       commitNewOrder(reordered)
     },
-    [commitNewOrder, toursData],
+    [commitNewOrder, toursData, readOnly, loading, loadError],
   )
 
   // Quick Action: Remove
   const handleRemove = useCallback(
     (id: number | string) => {
+      if (readOnly || loading || loadError) return
       const remaining = toursData.filter((t) => String(t.id) !== String(id))
       commitNewOrder(remaining)
     },
-    [commitNewOrder, toursData],
+    [commitNewOrder, toursData, readOnly, loading, loadError],
   )
 
   // Add Tour from Picker Modal
   const handleSelectTour = useCallback(
     (tour: TourPickerCandidate) => {
-      if (toursData.length >= 6) return
+      if (readOnly || loading || loadError || toursData.length >= 6) return
       const newTourCard: CuratedTourCardData = {
         id: tour.id,
         slotNumber: toursData.length + 1,
@@ -300,7 +284,7 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
       }
       commitNewOrder([...toursData, newTourCard])
     },
-    [commitNewOrder, toursData],
+    [commitNewOrder, toursData, readOnly, loading, loadError],
   )
 
   // Pre-validation computation
@@ -314,8 +298,8 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
       .map((t) => t.id)
 
     const isFull = toursData.length === 6
-    const hasErrors = missingDepartures.length > 0
-    const hasWarnings = missingPromoInHero.length > 0
+    const hasErrors = toursData.some((tour) => !tour.hasFutureDeparture || !tour.isPublished || !tour.hasWrapperPage || tour.previewCard === null)
+    const hasWarnings = missingPromoInHero.length > 0 || toursData.some((tour) => tour.warnings?.length)
 
     return {
       isFull,
@@ -342,7 +326,7 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
             <span>🎛️ Bảng Điều Phối Tour Nổi Bật &amp; Live Simulator</span>
           </h3>
           <p>
-            Kéo thả để sắp xếp thứ tự hiển thị. 3 vị trí đầu ghim vào Hero Banner; 3 vị trí sau hiển thị đầu lưới Catalog.
+            Kéo thả để sắp xếp thứ tự hiển thị. Hero chính #1, ô phụ #2–#3; thẻ rộng Tour nổi bật #4–#6.
           </p>
         </div>
 
@@ -351,7 +335,11 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
             {toursData.length} / 6 Slot
           </span>
 
-          {validationReport.hasErrors ? (
+          {loading || loadError ? (
+            <span className="status-pill warning">
+              {loadError ? (locale === 'en' ? 'Preview unavailable' : 'Chưa tải được mô phỏng') : (locale === 'en' ? 'Loading…' : 'Đang tải…')}
+            </span>
+          ) : validationReport.hasErrors ? (
             <span className="status-pill error" title="Có tour thiếu lịch bay tương lai">
               ⛔ Cần kiểm tra lịch bay
             </span>
@@ -456,7 +444,7 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
             <button
               type="button"
               className="btn-add-tour"
-              disabled={toursData.length >= 6}
+              disabled={loading || Boolean(loadError) || selectedIDs.length >= 6}
               onClick={() => setIsPickerOpen(true)}
               data-testid="btn-add-curated-tour"
             >
@@ -472,11 +460,18 @@ export const FeaturedToursCurationField: React.FC<Props> = ({
           </p>
 
           <FieldError message={errorMessage} path={path} showError={showError} />
+          {toursData.some((tour) => tour.warnings?.length) ? (
+            <ul className="curation-board-warnings">
+              {toursData.flatMap((tour) => (tour.warnings || []).map((warning) => (
+                <li key={`${tour.id}-${warning}`}>{tour.title}: {warning}</li>
+              )))}
+            </ul>
+          ) : null}
         </div>
 
         {/* RIGHT COLUMN: LIVE SIMULATOR */}
         <div className="curation-simulator-col">
-          <LiveSimulatorPreview tours={toursData} />
+          <LiveSimulatorPreview tours={simulatorTours} locale={locale} loading={loading} error={loadError} />
         </div>
       </div>
 

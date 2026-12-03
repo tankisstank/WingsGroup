@@ -1,0 +1,21 @@
+{
+  "project": "WGCORE",
+  "epic": "WGCORE-362",
+  "epicState": "Đang thực hiện",
+  "storiesInCorrectEpic": 8,
+  "storiesInProgress": 8,
+  "children": 32,
+  "childrenPerStory": {
+    "story:US-118": 4,
+    "story:US-117": 4,
+    "story:US-116": 4,
+    "story:US-115": 4,
+    "story:US-114": 4,
+    "story:US-113": 4,
+    "story:US-112": 4,
+    "story:US-111": 4
+  },
+  "genericNames": 0,
+  "withoutStartDate": 40,
+  "withoutTargetDate": 40
+}

@@ -3,6 +3,7 @@ import type { SiteSetting } from '@/payload-types'
 import { getCopyLocale } from './locales'
 import { getPageCanonicalPath, getPostCanonicalPath } from './siteURLs'
 import type { SupportedLocaleCode } from './sitePaths'
+import { getWingsGoPublicPath } from './wingsGoPageRoles'
 
 export type BreadcrumbItem = {
   label: string
@@ -53,14 +54,16 @@ const pushAncestorBreadcrumbs = (
   page?: BreadcrumbPage | number | null,
   locale?: SupportedLocaleCode,
   defaultLocale?: SupportedLocaleCode,
+  siteCode = '',
 ) => {
   if (!page || typeof page !== 'object') {
     return
   }
 
-  pushAncestorBreadcrumbs(items, page.parentPage, locale, defaultLocale)
+  pushAncestorBreadcrumbs(items, page.parentPage, locale, defaultLocale, siteCode)
 
-  const path = getPageCanonicalPath(page, locale, defaultLocale)
+  const publicPath = getWingsGoPublicPath(siteCode, getPageCanonicalPath(page))
+  const path = getPageCanonicalPath({ pathname: publicPath }, locale, defaultLocale)
 
   if (path !== '/') {
     items.push({
@@ -75,11 +78,13 @@ export const buildPageBreadcrumbItems = ({
   locale,
   page,
   settings,
+  siteCode = '',
 }: {
   defaultLocale?: SupportedLocaleCode
   locale?: SupportedLocaleCode
   page: BreadcrumbPage
   settings?: null | SiteSetting
+  siteCode?: string
 }): BreadcrumbItem[] => {
   const copy = getBreadcrumbCopy(locale)
   const items: BreadcrumbItem[] = [
@@ -89,7 +94,7 @@ export const buildPageBreadcrumbItems = ({
     },
   ]
 
-  pushAncestorBreadcrumbs(items, page.parentPage, locale, defaultLocale)
+  pushAncestorBreadcrumbs(items, page.parentPage, locale, defaultLocale, siteCode)
 
   const currentPath = getPageCanonicalPath(page, locale, defaultLocale)
 

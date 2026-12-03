@@ -55,6 +55,8 @@ Remove-Item Env:PLANE_STORY_IDS
 
 ## Trinh tu de xuat
 
+Với các story E13, `schedulePolicy: "unscheduled"` giữ trống ngày bắt đầu và hạn giao của epic, US và tiêu chí. Ngày tiếp nhận 09/11/2026 nằm trong mô tả. Khi đặt `PLANE_STORY_IDS`, lệnh `import-structure` kiểm tra project hiện hữu ở chế độ chỉ đọc và `sync-workitems` đồng bộ các story được chọn cùng epic liên quan.
+
 1. `plane:preview`
 2. `plane:import:structure`
 3. review trong Plane
@@ -89,6 +91,10 @@ Remove-Item Env:PLANE_STORY_IDS
 - `plane:sync:dates` cập nhật `start_date` từ `story.created_at` trong Harness và `target_date` từ ngày evidence mới nhất.
 - `plane:sync:wingsgo` cập nhật riêng các work item WingsGo `US-023` và `US-024`, gồm tên task con rõ nghĩa, mô tả chi tiết và ngày theo thứ tự phụ thuộc.
 - `plane:sync:workitems` cập nhật toàn bộ work item đã import, gồm parent/child title, mô tả, `start_date` và `target_date` theo thứ tự phụ thuộc.
+- Khi mapping có đủ `startDate` và `targetDate`, dùng đúng cửa sổ này cho story; không kéo dài target theo số task. `childDateOverrides` vẫn được ưu tiên. Chỉ suy luận ngày từ Harness/evidence khi chưa có cặp ngày mapping rõ ràng.
+- Giữ đủ acceptance criteria từ story docs; không giới hạn 6 task. Nếu story đã import nhưng thiếu task mới, chạy `plane:import:history` với `PLANE_STORY_IDS` của story đó để bổ sung idempotent trước `plane:sync:workitems`.
+- Đối soát US-093 ngày 31/10/2026: 7 AC, cửa sổ delivery 30–31/10/2026. `planeStateOverride: "Đã bàn giao"` ghi nhận evidence production; proof vẫn Partial vì E2E chưa chạy lại. Đây không phải trạng thái `Hoàn tất` hay xác nhận nghiệm thu.
+- Kiểm tra helper đồng bộ bằng `node --test app/scripts/plane-import.test.mjs` từ repo root.
 - Tất cả project hiện có work item type `Epic`; script tạo Epic như work item
   thật và đặt các `US-xxx` làm child của Epic.
 - Module cùng tên Epic vẫn có thể tồn tại như group phụ hoặc fallback lịch sử,

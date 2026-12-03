@@ -1,11 +1,12 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentCreateAccess, contentDeleteAccess } from '@/access/roles'
-import { enforceSiteAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
+import { contentCreateAccess } from '@/access/roles'
+import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScopedOrPublished } from '@/access/siteScope'
 import { sameSiteFilterOptions, siteField } from '@/fields/site'
 import { supportedTourCurrencyOptions } from '@/tours/currency'
 import { setDepartureInventoryIdentity } from '@/tours/departureCommerce'
 import { adminGroups, adminLabel } from '@/utilities/adminLabels'
+import { lockTourAuthoringOperation } from '@/tours/authoringLock'
 
 import {
   revalidateTourDeparture,
@@ -16,7 +17,7 @@ export const TourDepartures: CollectionConfig = {
   slug: 'tour-departures',
   access: {
     create: contentCreateAccess,
-    delete: contentDeleteAccess,
+    delete: siteManagerScopedAccess(),
     read: siteScopedOrPublished(),
     update: siteScopedAccess(),
   },
@@ -317,6 +318,7 @@ export const TourDepartures: CollectionConfig = {
   hooks: {
     afterChange: [revalidateTourDeparture],
     afterDelete: [revalidateTourDepartureDelete],
+    beforeOperation: [lockTourAuthoringOperation],
     beforeChange: [enforceSiteAccess],
     beforeValidate: [setDepartureInventoryIdentity],
   },

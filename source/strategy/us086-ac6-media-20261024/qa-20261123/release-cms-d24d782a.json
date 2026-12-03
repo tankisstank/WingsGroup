@@ -1,0 +1,52 @@
+{
+  "source": "d24d782a30addd34e19fa16e918f9785b79969be",
+  "images": [
+    {
+      "archive": "app.tar",
+      "imageId": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+      "configId": "sha256:312817019fd6fc36e67f2e4fc085f94ca430ba6d8d45d0b179a074e5c37eafdb",
+      "sha256": "11a57cc24da7ca79de7f72832acc3910e99cd679ea7551f8ab14c7d92e92b03f"
+    },
+    {
+      "archive": "ops.tar",
+      "imageId": "sha256:febc2778ccb3517300a269a7eb08e976453a4a3a7403b443c1c9019e23a28f9c",
+      "configId": "sha256:d0a1014e24a449cfb0a93eef456fec8a671eda2a56e286ecc645cbac2001e2e0",
+      "sha256": "9afd207901d71a13415c51fc72f1c18da4e4d1092fa7caa07d1f7f67ca983aff"
+    }
+  ],
+  "availableBytesAboveReserve": 481021952,
+  "peakBytes": 3698535569,
+  "reserveBytes": 5368709120,
+  "peakAppOnly": 821213031,
+  "cms": {
+    "page": 206,
+    "locale": "vi",
+    "originalMedia": 115,
+    "selected": {
+      "desktopVideo": 1385,
+      "mobileVideo": 1386,
+      "poster": 1387
+    },
+    "invalid": 400,
+    "editorDraft": 200,
+    "managerPublish": 200,
+    "restored": 200,
+    "publicReads": {
+      "before": 1,
+      "after": 1,
+      "rollback": 1
+    },
+    "englishHeroUnchanged": true,
+    "viHeroRestored": true
+  },
+  "invalidFields": [
+    "hero.video.poster"
+  ],
+  "testMethod": "PATCH/GET against d24d782a application on ARM64 private PG/Redis; 389f745f operations used only to create QA users and send requests. Inspected archive labels, layer digests and tar SHA-256 for both d24d782a images.",
+  "cmsCleanup": {
+    "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+    "cleaned": true,
+    "productionStable": true
+  },
+  "cmsLogSHA256": "8129200cda6f08d7fec56d15b49032edbe7871fecf247809b8cd74b399709c5a"
+}

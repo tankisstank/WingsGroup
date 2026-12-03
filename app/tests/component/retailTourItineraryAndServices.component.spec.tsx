@@ -317,7 +317,7 @@ describe('US-027 Slice 3: Itinerary Accordion & Services Module retail component
                       },
                       {
                         type: 'text',
-                        text: 'Tập trung tại cổng D2 ga quốc tế sân bay Nội Bài.',
+                        text: 'Tập trung tại cổng D2 ga quốc tế sân bay Nội Bài.\nLàm thủ tục khởi hành.',
                         format: 0,
                         detail: 0,
                         mode: 'normal',
@@ -342,6 +342,8 @@ describe('US-027 Slice 3: Itinerary Accordion & Services Module retail component
     const richTextContainer = container.querySelector('.prose')
     expect(richTextContainer).toBeTruthy()
     expect(richTextContainer?.textContent).toContain('20h30: Tập trung tại cổng D2')
+    expect(richTextContainer?.textContent).toContain('Nội Bài.\nLàm thủ tục khởi hành.')
+    expect(richTextContainer?.classList.contains('whitespace-pre-line')).toBe(true)
     // Strong tag for bold
     const strongTag = richTextContainer?.querySelector('strong')
     expect(strongTag).toBeTruthy()
@@ -357,7 +359,7 @@ describe('US-027 Slice 3: Itinerary Accordion & Services Module retail component
           {
             dayNumber: 1,
             title: 'Hà Nội - Seoul',
-            summary: 'Đoàn khởi hành từ Hà Nội an toàn.',
+            summary: 'Đoàn khởi hành từ Hà Nội an toàn.\nĐến Seoul vào sáng hôm sau.',
             // Empty paragraph produced by editor when nothing is typed
             content: {
               root: {
@@ -391,6 +393,31 @@ describe('US-027 Slice 3: Itinerary Accordion & Services Module retail component
     expect(container.textContent).toContain('Đoàn khởi hành từ Hà Nội an toàn.')
     const summaryP = container.querySelector('p.whitespace-pre-line')
     expect(summaryP).toBeTruthy()
-    expect(summaryP?.textContent).toContain('Đoàn khởi hành từ Hà Nội an toàn.')
+    expect(summaryP?.textContent).toBe(
+      'Đoàn khởi hành từ Hà Nội an toàn.\nĐến Seoul vào sáng hôm sau.',
+    )
+  })
+
+  it('preserves editorial line breaks in tour highlights', () => {
+    const description = 'Dạo quanh Đảo Nami.\nChụp ảnh dưới hàng ngân hạnh.'
+    const { container } = render(
+      <TourDetailPage
+        data={{
+          ...baseTourData,
+          sectionOrder: ['hero', 'why-choose'],
+          sectionVisibility: ['hero', 'why-choose'],
+          tour: {
+            ...baseTourData.tour,
+            highlights: [{ title: 'Đảo Nami', description }],
+          },
+        }}
+        locale="vi"
+        siteCode="wings-go"
+      />,
+    )
+
+    expect(container.querySelector('#why-choose p.whitespace-pre-line')?.textContent).toBe(
+      description,
+    )
   })
 })

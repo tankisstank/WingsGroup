@@ -76,6 +76,30 @@ describe('WingSide structured tour query perimeter', () => {
     expect(calls.every(([args]) => args.overrideAccess === false)).toBe(true)
   })
 
+  it('starts variants while departures are still pending for the same scoped product', async () => {
+    let releaseDepartures!: (value: { docs: never[] }) => void
+    const pendingDepartures = new Promise<{ docs: never[] }>((resolve) => { releaseDepartures = resolve })
+    const defaultFind = mocks.find.getMockImplementation()!
+    mocks.find.mockImplementation((args: FindArgs) => args.collection === 'tour-departures'
+      ? pendingDepartures
+      : defaultFind(args),
+    )
+
+    const detail = getResolvedTourDetailBySlug({ draft: false, fallbackLocale: false, locale: 'en', slug: 'shared-slug' })
+    try {
+      await vi.waitFor(() => expect(mocks.find).toHaveBeenCalledWith(expect.objectContaining({
+        collection: 'departure-variants',
+        draft: false,
+        fallbackLocale: false,
+        overrideAccess: false,
+        where: { and: [{ site: { equals: 3 } }, { tourProduct: { equals: 498 } }] },
+      })), { timeout: 100 })
+    } finally {
+      releaseDepartures({ docs: [] })
+    }
+    expect((await detail)?.tour.id).toBe(498)
+  })
+
   it('can explicitly disable locale fallback for WingSide public detail routes', async () => {
     await getResolvedTourDetailBySlug({
       draft: false,
@@ -234,7 +258,9 @@ describe('WingSide structured tour query perimeter', () => {
     expect(pageQuerySource).toContain('path: requestedPath')
     expect(delegatedSource).toContain('hasMatchingWingSideTourWrapper(tourData.tour, wrapperPageID)')
     expect(delegatedSource).toContain('notFound()')
-    expect(delegatedSource).toContain('<RelatedPages locale={locale} pages={relatedPages} />')
+    expect(delegatedSource).toContain(
+      '<RelatedPages locale={locale} pages={relatedPages} siteCode={site.code} />',
+    )
   })
 
   it('executes the pure wrapper boundary for match, mismatch, and missing relations', () => {

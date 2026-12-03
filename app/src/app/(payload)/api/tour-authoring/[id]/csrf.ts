@@ -16,6 +16,13 @@ export const sameOriginCookieMutation = (request: Request) => {
     normalizeOrigin(request.url),
     ...getTrustedCMSOrigins(),
   ].filter((origin): origin is string => origin !== null))
+  // Next's local proxy can rewrite the request URL to its internal listener.
+  if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_SERVER_URL) {
+    const origin = normalizeOrigin(process.env.NEXT_PUBLIC_SERVER_URL)
+    if (origin && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname)) {
+      expectedOrigins.add(origin)
+    }
+  }
   const originHeader = request.headers.get('origin')
   if (originHeader !== null) {
     const origin = normalizeOrigin(originHeader)

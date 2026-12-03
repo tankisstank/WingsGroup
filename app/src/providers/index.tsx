@@ -12,7 +12,7 @@ export const Providers: React.FC<{
   siteCode?: string
 }> = ({ children, publicLocale, publicPathname, siteCode }) => {
   return (
-    <SitePathProvider publicLocale={publicLocale} publicPathname={publicPathname}>
+    <SitePathProvider publicLocale={publicLocale} publicPathname={publicPathname} siteCode={siteCode}>
       <ThemeProvider siteCode={siteCode}>
         <HeaderThemeProvider>{children}</HeaderThemeProvider>
       </ThemeProvider>

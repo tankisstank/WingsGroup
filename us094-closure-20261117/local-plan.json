@@ -1,0 +1,60 @@
+{
+  "cache": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack",
+  "exists": true,
+  "files": [
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\client-production\\0.pack",
+      "bytes": 170563004,
+      "mtime_ns": 1793807918418853200
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\client-production\\1.pack",
+      "bytes": 942125,
+      "mtime_ns": 1793807918288974500
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\client-production\\2.pack",
+      "bytes": 5169730,
+      "mtime_ns": 1793807918292271300
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\client-production\\index.pack",
+      "bytes": 32446606,
+      "mtime_ns": 1793807918323957200
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\edge-server-production\\0.pack",
+      "bytes": 276,
+      "mtime_ns": 1793806335642095600
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\edge-server-production\\index.pack",
+      "bytes": 3267,
+      "mtime_ns": 1793806335643617100
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\server-production\\0.pack",
+      "bytes": 440909622,
+      "mtime_ns": 1793807911182636900
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\server-production\\1.pack",
+      "bytes": 19324683,
+      "mtime_ns": 1793807910256210100
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\server-production\\2.pack",
+      "bytes": 12282,
+      "mtime_ns": 1793807910228976300
+    },
+    {
+      "path": "E:\\repo\\WingsTravel\\us094-implementation-20261104\\candidate\\app\\.next\\cache\\webpack\\server-production\\index.pack",
+      "bytes": 123477177,
+      "mtime_ns": 1793807910580126600
+    }
+  ],
+  "bytes": 792848772,
+  "root_head": "e4e746146deef15f306bbb6ee34dccec420c715c",
+  "index_sha256": "a1d16e494a9395c2b29cc1fc5d46c0be2041309ad3acba1a55ce77f9abf73c69",
+  "candidate_head": "7e7e5aa36ae1cb0b899b3f1bb3fe6acaeabdfc58"
+}

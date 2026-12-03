@@ -1,0 +1,166 @@
+{
+  "verifiedAt": "2026-11-04T16:24:54.567Z",
+  "project": {
+    "id": "173b4ca7-5f3f-428f-a414-bcdf87064d22",
+    "name": "WingsGo"
+  },
+  "epic": {
+    "id": "e39742d3-0998-4f96-8f84-a197f7e937c0",
+    "name": "E07 - Nền tảng sản phẩm tour WingsGo"
+  },
+  "story": "US-094",
+  "state": "Đã bàn giao",
+  "proof": "Full; production deployed and verified",
+  "technicalReview": {
+    "verdict": "GO production sequence",
+    "commit": "8054e258fb9dd622d262c342253457770ee5a864",
+    "findingsP1P2P3": 0,
+    "log": "us094-implementation-20261104/production-final/release-review-final.log"
+  },
+  "dateMeaning": "Actual implementation/review/production delivery04Nov; original requirements02Nov retained",
+  "checks": {
+    "items": 11,
+    "children": 10,
+    "unchangedWorkItemIds": 11,
+    "missingCount": 0,
+    "missingDates": 0,
+    "genericChildNames": 0,
+    "incorrectParents": 0,
+    "incorrectStates": 0,
+    "incorrectOwners": 0
+  },
+  "items": [
+    {
+      "id": "cc878946-2e44-4017-9c39-7c6e52be133a",
+      "external_id": "child:US-094-ac-10",
+      "name": "US-094 - AC10: Xác nhận lịch nghỉ và trách nhiệm cập nhật hằng năm.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "5c116aa5-8d6d-4ba8-9fd3-adf5a94751c5",
+      "external_id": "child:US-094-ac-9",
+      "name": "US-094 - AC9: Giữ đúng đợt, ngôn ngữ và phạm vi site khi hiển thị.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "60e39550-464c-4ea5-b2ce-5c4a03a01766",
+      "external_id": "child:US-094-ac-8",
+      "name": "US-094 - AC8: Giữ lịch sát ngày và luồng tư vấn trong lịch đầy đủ.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "778a66f1-95ed-4b84-ba0a-451951f8f606",
+      "external_id": "child:US-094-ac-7",
+      "name": "US-094 - AC7: Tự xét lại khi sang ngày hoặc dữ liệu nghiệp vụ đổi.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "e2daa829-5681-4b8a-bb75-b6a7eebefd22",
+      "external_id": "child:US-094-ac-6",
+      "name": "US-094 - AC6: Hiện thông báo và lối xem lịch khi không có đợt phù hợp.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "2d1f4310-b809-48e6-9099-799188aed343",
+      "external_id": "child:US-094-ac-5",
+      "name": "US-094 - AC5: Ưu tiên nổi bật đủ mốc, rồi chọn đợt gần nhất.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "a0cc3014-5695-48a5-aacb-e2d02d94b634",
+      "external_id": "child:US-094-ac-4",
+      "name": "US-094 - AC4: Chỉ giới thiệu đợt còn đủ mốc chuẩn bị của tuyến.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "584bead4-d2ac-4ec3-83e5-7add0af95550",
+      "external_id": "child:US-094-ac-3",
+      "name": "US-094 - AC3: Đếm đúng ngày làm việc giữa hai ngày, loại ngày nghỉ.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "1edca539-26cf-42f5-abb8-9a5b8f923863",
+      "external_id": "child:US-094-ac-2",
+      "name": "US-094 - AC2: Cấu hình mốc chuẩn bị cho tuyến và tuyến kết hợp.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "ee2c2720-d275-4af2-8b04-1910b4137f7e",
+      "external_id": "child:US-094-ac-1",
+      "name": "US-094 - AC1: Chỉ áp dụng lựa chọn mới ở khối trang chủ WingsGo.",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    },
+    {
+      "id": "4935fbfa-c064-481e-8576-5a358e2c72e0",
+      "external_id": "story:US-094",
+      "name": "US-094 Chọn lịch khởi hành trang chủ theo ngày làm việc",
+      "state": "Đã bàn giao",
+      "start_date": "2026-11-04",
+      "target_date": "2026-11-04",
+      "parent": "e39742d3-0998-4f96-8f84-a197f7e937c0",
+      "assignees": [
+        "2792b34c-d5f0-481a-b561-48808098906b"
+      ]
+    }
+  ]
+}

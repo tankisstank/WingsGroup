@@ -58,7 +58,10 @@ Hard gates:
 
 1. Hoàn thiện accordion theo ngày, tab tháng/năm, bảng giá và optional PDF
    download trong tour detail.
-2. Thêm CTA theo trạng thái departure; mở form với departure/tour đã chọn.
+2. Giữ quy tắc CTA theo trạng thái departure. Với “Giữ chỗ ngay” trên bảng khởi
+   hành trang chi tiết, mở form ngắn tại chỗ khi khách bấm, hiển thị tour và ngày
+   đã chọn. Dùng luồng gửi của TASK-04 và báo đã nhận yêu cầu sau khi lưu thành
+   công. Form `/lien-he` vẫn phục vụ các điểm vào hiện có khác.
 3. Dựng `/lien-he` banner, selling points, form sáu trường, emergency contact,
    privacy copy và khối liên hệ; gửi qua endpoint hiện hữu.
 4. Xác minh validation và persisted lead/context trên local hoặc staging cùng

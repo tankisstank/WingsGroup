@@ -1,0 +1,99 @@
+{
+  "checkedAt": "2026-11-16T05:39:13.392Z",
+  "storyId": "US-107",
+  "project": "Nền tảng lõi WingsGroup",
+  "epic": {
+    "id": "219556d4-89ec-4eac-b583-14db6bce1058",
+    "name": "E09 - Trải nghiệm public WingsGroup v3",
+    "typeId": "223b8bfe-2183-48bd-9515-cbc9d44211e8"
+  },
+  "owner": "c0508g",
+  "label": "uat",
+  "state": "Kế hoạch",
+  "datesAreAuthoringCheckpoint": true,
+  "storyCount": 1,
+  "childCount": 8,
+  "missingCount": 0,
+  "missingDateCount": 0,
+  "genericChildNameCount": 0,
+  "wrongParentCount": 0,
+  "oversizedTitleCount": 0,
+  "limitations": [
+    "Work-item-types API returned 402; existing E09 typed Epic retained",
+    "No production UAT or emails performed"
+  ],
+  "items": [
+    {
+      "id": "8bc84292-ae9a-4e15-890e-329bcf6d1b24",
+      "name": "US-107 - Tổng hợp bằng chứng và xử lý finding trước khi nghiệm thu.",
+      "external_id": "child:US-107-ac-8",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "8b98b724-1961-425d-af19-ca105475fb6b",
+      "name": "US-107 - Kiểm tra desktop, mobile, bàn phím và locale public.",
+      "external_id": "child:US-107-ac-7",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "e5baafc6-036f-46bf-9e2c-668a84c3272d",
+      "name": "US-107 - Kiểm tra cô lập site và bảo vệ dữ liệu email.",
+      "external_id": "child:US-107-ac-6",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "f3fc9904-91f6-44e8-be09-86b87956ae48",
+      "name": "US-107 - Kiểm tra lỗi, thử lại và gửi lặp có kiểm soát.",
+      "external_id": "child:US-107-ac-5",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "f3328b7c-2f7b-47f1-bae0-c217a5812c46",
+      "name": "US-107 - Xác minh email đến đúng hộp thư được duyệt.",
+      "external_id": "child:US-107-ac-4",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "b778b38e-c340-414f-9c81-f0fe5927f85a",
+      "name": "US-107 - Đối chiếu lead đã lưu với từng lần gửi hợp lệ.",
+      "external_id": "child:US-107-ac-3",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "4a669a69-1cd1-429f-bbd6-b05a307bdcfb",
+      "name": "US-107 - Kiểm tra email và consent đúng hợp đồng.",
+      "external_id": "child:US-107-ac-2",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "36c5a514-79c7-4de2-a749-438b4c179daa",
+      "name": "US-107 - Kiểm kê các điểm thu email trên cả hai site.",
+      "external_id": "child:US-107-ac-1",
+      "parent": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    },
+    {
+      "id": "e355ad56-a503-4168-b79e-3a6d2141a809",
+      "name": "US-107 Kiểm thử thu thập email WingsGroup và WingsGo production",
+      "external_id": "story:US-107",
+      "parent": "219556d4-89ec-4eac-b583-14db6bce1058",
+      "start_date": "2026-11-16",
+      "target_date": "2026-11-16"
+    }
+  ]
+}

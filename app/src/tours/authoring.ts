@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
 
-import { sql } from '@payloadcms/db-postgres'
 import { Forbidden, ValidationError, type PayloadRequest } from 'payload'
 import { commitTransaction, createLocalReq, killTransaction } from 'payload'
 import { revalidateTag } from 'next/cache.js'
 
 import { contentPublishAccess, hasRole } from '@/access/roles'
 import { createLayoutPresetData } from '@/utilities/layoutPresets'
+import { authoringLockKey, lockAuthoringTransaction } from './authoringLock'
 
 export type AuthoringLocale = 'vi' | 'en'
 export type AuthoringIssue = { code: string; severity: 'error' | 'info' | 'warning'; message: string }
@@ -100,11 +100,13 @@ export const buildAuthoringRevision = ({
   departures,
   locale,
   product,
+  variants = [],
   wrapper,
 }: {
   departures: AnyDoc[]
   locale: AuthoringLocale
   product: AnyDoc
+  variants?: AnyDoc[]
   wrapper: AnyDoc | null
 }) =>
   createHash('sha256')
@@ -115,6 +117,7 @@ export const buildAuthoringRevision = ({
           .sort((a, b) => String(a.id).localeCompare(String(b.id))),
         locale,
         product: versionValue(product),
+        variants: variants.map(versionValue).sort((a, b) => String(a.id).localeCompare(String(b.id))),
         wrapper: versionValue(wrapper),
       }),
     )
@@ -226,7 +229,7 @@ const loadDepartures = async (payload: PayloadLike, req: PayloadRequest, product
     depth: 0,
     draft: true,
     fallbackLocale: false,
-    limit: 1000,
+    limit: 0,
     locale: req.locale || 'vi',
     overrideAccess: false,
     pagination: false,
@@ -281,7 +284,7 @@ export const authoringIssues = ({
   else if (wrapperHealth === 'invalid_site') issues.push({ code: 'invalid_wrapper_site', severity: 'error', message: 'Wrapper thuộc site khác; hãy gán một wrapper trong cùng site.' })
   else if (wrapperHealth === 'invalid_path' || !wrapperIsValid(wrapper, product, relationSite(product) as RelationID)) issues.push({ code: 'invalid_wrapper', severity: 'error', message: 'Wrapper không đúng đường dẫn dự kiến /tour/<slug>.' })
   if (!departures.length) issues.push({ code: 'no_departures', severity: 'warning', message: 'Tour chưa có departure để chọn publish.' })
-  if (!canPublish) issues.push({ code: 'editor_cannot_publish', severity: 'info', message: 'Editor chỉ có thể lưu nháp; site manager hoặc super-admin mới được publish.' })
+  if (!canPublish) issues.push({ code: 'editor_cannot_publish', severity: 'info', message: 'Tài khoản hiện tại không có quyền publish tour trong site này.' })
   return issues
 }
 
@@ -372,6 +375,18 @@ export const buildAuthoringState = async ({ id, locale, payload, req }: { id: Re
   const wrapperState = wrapper ? await describeWrapper({ linkedProductIDs, product, siteID, wrapper }) : null
   const wrapperCandidates = await loadWrapperCandidates(payload, req, siteID, product, locale)
   const departures = await loadDepartures(payload, { ...req, locale }, product, siteID)
+  const variants = (await payload.find({
+    collection: 'departure-variants',
+    depth: 0,
+    draft: true,
+    fallbackLocale: false,
+    limit: 0,
+    locale,
+    overrideAccess: false,
+    pagination: false,
+    req,
+    where: { and: [{ site: { equals: siteID } }, { tourProduct: { equals: product.id } }] },
+  })).docs as AnyDoc[]
   const canPublish = canPublishForUser(req)
   const issues = authoringIssues({ canPublish, departures, locale, product, wrapper, wrapperHealth })
   const hasPublishPrerequisites = Boolean(wrapperHealth === 'valid' && departures.length)
@@ -382,15 +397,15 @@ export const buildAuthoringState = async ({ id, locale, payload, req }: { id: Re
     departures: departures.map((departure) => ({ id: departure.id, updatedAt: departure.updatedAt, status: departure._status || 'draft' })),
     issues,
     canPublish: canPublish && hasPublishPrerequisites && !issues.some((issue) => issue.severity === 'error'),
-    revision: buildAuthoringRevision({ departures, locale, product, wrapper }),
-    _private: { departures, product, site, siteID, wrapper },
+    revision: buildAuthoringRevision({ departures, locale, product, variants, wrapper }),
+    _private: { departures, product, site, siteID, variants, wrapper },
   }
 }
 
 const isPostgres = (payload: PayloadLike) =>
   typeof payload.db?.beginTransaction === 'function' && String(payload.db.packageName || '').includes('db-postgres')
 
-const startPostgresTransaction = async (payload: PayloadLike, req: PayloadRequest, key: string) => {
+export const startPostgresTransaction = async (payload: PayloadLike, req: PayloadRequest, key: string) => {
   if (!isPostgres(payload)) throw new AuthoringError('Authoring mutation requires PostgreSQL transactions.', 503, 'postgres_required')
   const transactionID = await payload.db.beginTransaction()
   if (!transactionID) throw new AuthoringError('PostgreSQL transaction is unavailable; retry after database recovery.', 503, 'transaction_unavailable')
@@ -401,14 +416,14 @@ const startPostgresTransaction = async (payload: PayloadLike, req: PayloadReques
     throw new AuthoringError('PostgreSQL transaction adapter is incomplete.', 503, 'transaction_unavailable')
   }
   try {
-    await payload.db.execute({ db: session.db, sql: sql`SELECT pg_advisory_xact_lock(hashtext(${key}))` })
+    await lockAuthoringTransaction(req, key)
   } catch {
     await killTransaction(req)
     throw new AuthoringError('Không thể khóa transaction PostgreSQL; vui lòng thử lại.', 503, 'transaction_unavailable')
   }
 }
 
-const finishTransaction = async (req: PayloadRequest, commit: boolean) => {
+export const finishTransaction = async (req: PayloadRequest, commit: boolean) => {
   if (!req.transactionID) return
   if (commit) await commitTransaction(req)
   else await killTransaction(req)
@@ -420,7 +435,7 @@ export const provisionAuthoring = async ({ id, locale, payload, req }: { id: Rel
   if (!path) throw new AuthoringError('Tour chưa có slug hợp lệ để provision.', 422, 'invalid_slug')
   if (!localizedString(initial.product.title, locale)) throw new AuthoringError(`Tour chưa có tiêu đề ${locale.toUpperCase()}.`, 422, 'missing_title')
 
-  await startPostgresTransaction(payload, req, `wingsgo:${initial.siteID}:${path}`)
+  await startPostgresTransaction(payload, req, authoringLockKey(String(initial.siteID)))
   try {
     const current = await loadProductContext({ id, locale, payload, req })
     if (current.siteID !== initial.siteID || expectedPath(current.product) !== path) {
@@ -472,6 +487,7 @@ export const provisionAuthoring = async ({ id, locale, payload, req }: { id: Rel
       collection: 'tour-products',
       context: { disableRevalidate: true, wingsGoAuthoring: true },
       data: { wrapperPage: wrapper.id },
+      draft: true,
       id: current.product.id,
       locale,
       overrideAccess: false,
@@ -491,7 +507,7 @@ export const relinkAuthoring = async ({ id, locale, payload, req, wrapperID }: {
   const path = expectedPath(initial.product)
   if (!path) throw new AuthoringError('Tour chưa có slug hợp lệ để gán wrapper.', 422, 'invalid_slug')
 
-  await startPostgresTransaction(payload, req, `wingsgo:${initial.siteID}:${path}`)
+  await startPostgresTransaction(payload, req, authoringLockKey(String(initial.siteID)))
   try {
     const current = await loadProductContext({ id, locale, payload, req })
     if (current.siteID !== initial.siteID || expectedPath(current.product) !== path) {
@@ -512,6 +528,7 @@ export const relinkAuthoring = async ({ id, locale, payload, req, wrapperID }: {
       collection: 'tour-products',
       context: { disableRevalidate: true, wingsGoAuthoring: true },
       data: { wrapperPage: wrapper.id },
+      draft: true,
       id: current.product.id,
       locale,
       overrideAccess: false,
@@ -613,23 +630,28 @@ export const ensurePublishedTourRedirect = async ({
 }
 
 export const publishAuthoring = async ({ id, locale, payload, req, revision, departureIDs }: { id: RelationID; locale: AuthoringLocale; payload: PayloadLike; req: PayloadRequest; revision?: string; departureIDs: string[] }) => {
-  if (!canPublishForUser(req)) throw new AuthoringError('Bạn không có quyền publish; Editor chỉ có thể lưu nháp.', 403, 'forbidden')
+  if (!canPublishForUser(req)) throw new AuthoringError('Bạn không có quyền publish tour trong site này.', 403, 'forbidden')
   if (!revision) throw new AuthoringError('Publish cần revision hiện tại để tránh ghi đè cập nhật mới.', 428, 'revision_required')
   const initial = await loadProductContext({ id, locale, payload, req })
   const path = expectedPath(initial.product)
   if (!path) throw new AuthoringError('Tour chưa có slug hợp lệ.', 422, 'invalid_slug')
-  await startPostgresTransaction(payload, req, `wingsgo:${initial.siteID}:tour:${id}`)
+  await startPostgresTransaction(payload, req, authoringLockKey(String(initial.siteID)))
   let previousProduct: AnyDoc
   let publishedProduct: AnyDoc
+  let publicationState!: Awaited<ReturnType<typeof buildAuthoringState>>
+  const publishedDepartures = new Map<string, AnyDoc>()
   let redirectCreated = false
   try {
     const state = await buildAuthoringState({ id, locale, payload, req })
+    publicationState = state
     if (state.revision !== revision) throw new AuthoringError('Dữ liệu tour đã thay đổi; tải lại trước khi publish.', 409, 'stale_revision')
     const privateState = state._private
     if (privateState.siteID !== initial.siteID || expectedPath(privateState.product) !== path) {
       throw new AuthoringError('Tour đã đổi site hoặc đường dẫn trong lúc publish; tải lại rồi thử lại.', 409, 'stale_scope')
     }
     if (!privateState.wrapper || !wrapperIsValid(privateState.wrapper, privateState.product, privateState.siteID)) throw new AuthoringError('Tour cần wrapper hợp lệ trước khi publish.', 409, 'wrapper_required')
+    if (!state.canPublish) throw new AuthoringError(state.issues.find((issue) => issue.severity === 'error')?.message || 'Tour chưa sẵn sàng publish.', 409, 'not_ready')
+    if (!departureIDs.length) throw new AuthoringError('Chọn ít nhất một departure để publish.', 409, 'departure_required')
     const selected = privateState.departures.filter((departure: AnyDoc) => departureIDs.includes(String(departure.id)))
     if (selected.length !== departureIDs.length) throw new AuthoringError('Có departure không thuộc tour/site hoặc không còn quyền truy cập.', 409, 'departure_scope')
     previousProduct = privateState.product
@@ -645,7 +667,8 @@ export const publishAuthoring = async ({ id, locale, payload, req, revision, dep
     await payload.update({ collection: 'pages', context: { disableRevalidate: true, wingsGoAuthoring: true }, data: { _status: 'published', publishedAt: new Date().toISOString() }, draft: true, id: privateState.wrapper.id, locale, overrideAccess: false, req })
     publishedProduct = (await payload.update({ collection: 'tour-products', context: { disableRevalidate: true, wingsGoAuthoring: true }, data: { _status: 'published' }, draft: true, id: privateState.product.id, locale, overrideAccess: false, req })) as AnyDoc
     for (const departure of selected) {
-      await payload.update({ collection: 'tour-departures', context: { disableRevalidate: true, wingsGoAuthoring: true }, data: { _status: 'published' }, draft: true, id: departure.id, locale, overrideAccess: false, req })
+      const publishedDeparture = await payload.update({ collection: 'tour-departures', context: { disableRevalidate: true, wingsGoAuthoring: true }, data: { _status: 'published' }, draft: true, id: departure.id, locale, overrideAccess: false, req })
+      publishedDepartures.set(String(departure.id), publishedDeparture)
     }
     await finishTransaction(req, true)
   } catch (error) {
@@ -653,18 +676,37 @@ export const publishAuthoring = async ({ id, locale, payload, req, revision, dep
     throw error
   }
 
-  if (redirectCreated) revalidateTag('redirects', 'max')
-
   let refreshFailed = false
   try {
+    if (redirectCreated) revalidateTag('redirects', 'max')
     const { revalidateTourProduct } = await import('@/collections/Tours/hooks/revalidateTourContent')
     await revalidateTourProduct({ doc: publishedProduct, previousDoc: previousProduct, req: { payload, context: {} } } as never)
   } catch {
     refreshFailed = true
   }
-  const responseReq = await createAuthoringRequest(payload, req.user, locale)
-  const result = await buildAuthoringState({ id, locale, payload, req: responseReq })
-  return { ...result, committed: true, refreshFailed, refreshRetry: refreshFailed ? 'GET' : null }
+  try {
+    const responseReq = await createAuthoringRequest(payload, req.user, locale)
+    const result = await buildAuthoringState({ id, locale, payload, req: responseReq })
+    return { ...result, committed: true, refreshFailed, refreshRetry: refreshFailed ? 'GET' : null }
+  } catch {
+    // The transaction committed; disable stale controls until the client reloads readiness.
+    return {
+      ...publicationState,
+      product: { ...publicationState.product, status: 'published', updatedAt: publishedProduct.updatedAt },
+      wrapper: publicationState.wrapper ? { ...publicationState.wrapper, status: 'published' } : null,
+      departures: publicationState.departures.map((departure) => {
+        const published = publishedDepartures.get(String(departure.id))
+        return published ? { ...departure, status: 'published', updatedAt: published.updatedAt } : departure
+      }),
+      canPublish: false,
+      issues: [...publicationState.issues, { code: 'refresh_required', severity: 'warning' as const,
+        message: 'Đã xuất bản. Tải lại trạng thái trước khi tiếp tục chỉnh sửa hoặc publish.' }],
+      committed: true,
+      refreshFailed: true,
+      refreshRetry: 'GET',
+      stateRefreshFailed: true,
+    }
+  }
 }
 
 export const createAuthoringRequest = async (payload: PayloadLike, user: unknown, locale: AuthoringLocale) => {

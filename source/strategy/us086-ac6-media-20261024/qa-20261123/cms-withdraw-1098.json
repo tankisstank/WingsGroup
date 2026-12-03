@@ -1,0 +1,237 @@
+{
+  "before": {
+    "results": {
+      "id": 1098,
+      "initialManagedBy": "wingsgroup-v3",
+      "initialState": "published",
+      "editorStatus": 500,
+      "editorStateUnchanged": true,
+      "ownerStatus": 200,
+      "finalState": "pending",
+      "warm": [
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2.jpg",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "4d514a398b4d4ece0bf241e3e2c20b2d4b7d273c271efac9d4bd8b05d3219107"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-300x225.jpg",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "9606a58661e2a9fd0062e88bffa081d239f3cfde2db8bdea4333fa68fcf4252f"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "131b52706ba11fac7b442270e276cc106296e7bf91032067716f13d240da682e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "9e321dba7025fe9da0cde93a85c6f49fbb2f723c4cfbce10f7f0362bbbbb1f1e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "d299033bb34195c09d006851fcbfd2411be0f954d99e19675bb8a2ed99aabf8c"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "e1956c33804f465a0c3cb4afc96f79d6afff4f29b47a77849c00fc78bc34f69e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "283bba323181ff474516b2fc7b6c0cb8c6ca74af75383729e7f0ddc81e5bb598"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "88499a0a6129d956b0000d69348389f28b4913ec69f83f8215f64615a28f7f5c"
+        }
+      ],
+      "after": [
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2.jpg",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-300x225.jpg",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        }
+      ]
+    },
+    "environment": {
+      "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+      "cleaned": true,
+      "productionStable": true
+    },
+    "sha256": "76be15aa54e26ea39354acb1bc89c3794fb076a395118a092ce862f6a630f5e3"
+  },
+  "corrected": {
+    "results": {
+      "id": 1098,
+      "initialManagedBy": "wingsgroup-v3",
+      "initialState": "published",
+      "editorStatus": 403,
+      "editorStateUnchanged": true,
+      "ownerStatus": 200,
+      "finalState": "pending",
+      "warm": [
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2.jpg",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "4d514a398b4d4ece0bf241e3e2c20b2d4b7d273c271efac9d4bd8b05d3219107"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-300x225.jpg",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "9606a58661e2a9fd0062e88bffa081d239f3cfde2db8bdea4333fa68fcf4252f"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "131b52706ba11fac7b442270e276cc106296e7bf91032067716f13d240da682e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "9e321dba7025fe9da0cde93a85c6f49fbb2f723c4cfbce10f7f0362bbbbb1f1e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "d299033bb34195c09d006851fcbfd2411be0f954d99e19675bb8a2ed99aabf8c"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "e1956c33804f465a0c3cb4afc96f79d6afff4f29b47a77849c00fc78bc34f69e"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.webp",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "283bba323181ff474516b2fc7b6c0cb8c6ca74af75383729e7f0ddc81e5bb598"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.avif",
+          "status": 200,
+          "cache": "no-store",
+          "sha256": "88499a0a6129d956b0000d69348389f28b4913ec69f83f8215f64615a28f7f5c"
+        }
+      ],
+      "after": [
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2.jpg",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-300x225.jpg",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-640.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-960.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.webp",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        },
+        {
+          "filename": "1790560745828_565027226776182688_2955019981394502773_18497537eef48939f71ffe61de546057-2-1440.avif",
+          "status": 403,
+          "cache": "no-store",
+          "sha256": "d7ddd17c278bb99878c3043cf00a3d577ff2d7e81139444bbe0caabb927605f8"
+        }
+      ]
+    },
+    "environment": {
+      "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+      "cleaned": true,
+      "productionStable": true
+    },
+    "sha256": "0f27ab88b7f5785fddb6fdb2b20f5efeeeb91d730b14c2ae3222f19aadf08c99"
+  },
+  "method": "Before: published ARM64 app bfc24aa6 HTTP API on private clone. Corrected PATCH: actual Payload REST handleEndpoints on ARM64 operations 389f745f, with only the exact fields module from 00b1a46d; anonymous GETs on bfc24aa6. Both use an isolated PostgreSQL clone and tmpfs copies of eight files. Delivery/SMTP disabled for QA. No final release test."
+}

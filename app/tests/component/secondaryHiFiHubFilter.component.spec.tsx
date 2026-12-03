@@ -52,6 +52,25 @@ const model = (routeVariant: 'destinations' | 'styles'): WingsSideHiFiPageModel 
 afterEach(cleanup)
 
 describe('WingSide category-first hub filters', () => {
+  it.each(['en', 'vi', 'es', 'it', 'pt'])('offers calls and WhatsApp for both international numbers in %s', (locale) => {
+    const contact: WingsSideHiFiPageModel = {
+      ...model('destinations'),
+      routePath: '/contact-us',
+      routeVariant: 'contact',
+      routeContent: { channels: [{ label: 'Phone', value: '0912910101', href: 'tel:+84903000222' }] },
+    }
+    const { container } = render(<SecondaryHiFiPage model={contact} publicPathname="/contact-us" locale={locale} />)
+    const links = container.querySelectorAll<HTMLAnchorElement>('.ws-secondary-channel-list a')
+    expect(Array.from(links, (link) => link.getAttribute('href'))).toEqual([
+      'tel:+84915250101',
+      'https://wa.me/84915250101',
+      'tel:+84915260101',
+      'https://wa.me/84915260101',
+    ])
+    expect(links[0].textContent).toContain('+84 915 250 101')
+    expect(links[3].textContent).toContain('+84 915 260 101')
+  })
+
   it.each([{ q: 'Hà Nội' }, { type: 'group' }])('installs hidden Contact context for q/type-only discovery without a textarea leak', (discovery) => {
     bridge.mockReset()
     render(<SecondaryHiFiPage model={{ ...model('destinations'), routeContent: { form: { fields: [], id: 1 }, formTitle: 'Contact' }, routePath: '/contact-us', routeVariant: 'contact' } as WingsSideHiFiPageModel} publicPathname="/contact-us" searchParams={{ source: 'journeys', ...discovery }} />)

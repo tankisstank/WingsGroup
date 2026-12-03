@@ -19,8 +19,13 @@ const requireSite = (siteName: string) => {
 const getCanonicalHref = (page: import('@playwright/test').Page) =>
   page.locator('link[rel="canonical"]').getAttribute('href')
 
-const getFirstTourProduct = async (request: import('@playwright/test').APIRequestContext) => {
-  const response = await request.get(`${e2eBaseURL}/api/tour-products?depth=0&limit=10`)
+const getFirstTourProduct = async (
+  request: import('@playwright/test').APIRequestContext,
+  host: string,
+) => {
+  const response = await request.get(`${e2eBaseURL}/api/tour-products?depth=0&limit=10`, {
+    headers: { host },
+  })
   expect(response.ok(), 'tour-products API').toBe(true)
 
   const payload = await response.json()
@@ -72,7 +77,7 @@ test.describe('Multisite site-type business flows', () => {
   }) => {
     const site = requireSite('wings-go')
     const primaryAction = resolveHeaderPrimaryAction(site.name || 'wings-go', site.defaultLocale)
-    const tour = await getFirstTourProduct(request)
+    const tour = await getFirstTourProduct(request, site.hosts[0] || site.primaryDomain)
 
     await page.goto(`${e2eBaseURL}/${site.localAlias}/tour/${tour.slug}`, {
       waitUntil: 'domcontentloaded',

@@ -1,0 +1,202 @@
+{
+  "source": "wt-us077-r4-db QA clone, published page heroes and tour covers only",
+  "sites": {
+    "wings-go": {
+      "references": 89,
+      "mediaIds": [
+        115,
+        116,
+        117,
+        119,
+        1155,
+        1163,
+        1169,
+        1179,
+        1190,
+        1192,
+        1193,
+        1204,
+        1208,
+        1211,
+        1215,
+        1217,
+        1218,
+        1235,
+        1254,
+        1258,
+        1267,
+        1268,
+        1270,
+        1276,
+        1284,
+        1287,
+        1294,
+        1306,
+        1310,
+        1312,
+        1315,
+        1316,
+        1317,
+        1325,
+        1327,
+        1329,
+        1333,
+        1334,
+        1335,
+        1339,
+        1342,
+        1358,
+        1362,
+        1363,
+        1369,
+        1375,
+        1385,
+        1386,
+        1387,
+        1388,
+        1390,
+        1403,
+        1412,
+        1423,
+        1425,
+        1444,
+        1454,
+        1464,
+        1488,
+        1507,
+        1514,
+        1523,
+        1526,
+        1536,
+        1540,
+        1544,
+        1545,
+        1547
+      ],
+      "foreignOrMissing": 0,
+      "slots": {
+        "hero": 18,
+        "poster": 2,
+        "video-desktop": 2,
+        "video-mobile": 2,
+        "cover": 65
+      },
+      "images": 65,
+      "oversizeThumbnails": [
+        119,
+        1192,
+        1193,
+        1204,
+        1208,
+        1215,
+        1218,
+        1235,
+        1258,
+        1270,
+        1276,
+        1284,
+        1306,
+        1312,
+        1317,
+        1329,
+        1334,
+        1342,
+        1358,
+        1369,
+        1390,
+        1403,
+        1425,
+        1464,
+        1488,
+        1507,
+        1514,
+        1523,
+        1526,
+        1536,
+        1540,
+        1544,
+        1545
+      ],
+      "missingThumbnails": []
+    },
+    "wings-group": {
+      "references": 22,
+      "mediaIds": [
+        1098,
+        1099,
+        1100,
+        1108,
+        1110
+      ],
+      "foreignOrMissing": 0,
+      "slots": {
+        "hero": 22
+      },
+      "images": 5,
+      "oversizeThumbnails": [],
+      "missingThumbnails": []
+    }
+  },
+  "sha256": "5f93475b5f001dc519ca366e381d20a407307d1b8c8149d8cdfa177f7abb97d6",
+  "thumbnailTrial": {
+    "sharp": "0.34.2",
+    "quality80": {
+      "passed": 29,
+      "total": 33,
+      "maxBytes": 56654,
+      "matchingAlpha": 33
+    },
+    "quality72OnFourFailures": [
+      {
+        "id": 1208,
+        "quality80": 51668,
+        "quality72": 43778,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1218,
+        "quality80": 56654,
+        "quality72": 48494,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1235,
+        "quality80": 51880,
+        "quality72": 44038,
+        "sameAlpha": true,
+        "passed": true
+      },
+      {
+        "id": 1258,
+        "quality80": 54448,
+        "quality72": 46422,
+        "sameAlpha": true,
+        "passed": true
+      }
+    ],
+    "directFromOriginal1192": {
+      "mediaID": 1192,
+      "sourceSHA256": "b61762cf9c95550ad899177bbb9cf3b357cef2b59642df9ac361c1f31248b54a",
+      "sharp": "0.34.2",
+      "results": {
+        "png": {
+          "width": 300,
+          "height": 168,
+          "alpha": true,
+          "bytes": 165074,
+          "format": "png"
+        },
+        "webp": {
+          "width": 300,
+          "height": 168,
+          "alpha": true,
+          "bytes": 22190,
+          "format": "webp"
+        }
+      },
+      "passes": true
+    }
+  }
+}

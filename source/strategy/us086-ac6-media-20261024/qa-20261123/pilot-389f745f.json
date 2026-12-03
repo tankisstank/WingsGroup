@@ -1,0 +1,38 @@
+[
+  {
+    "topology": "shared",
+    "group": 1,
+    "site": "wings-go",
+    "operation": "upload",
+    "idleMs": 557.345790000003,
+    "loadedMs": 2467.5614209999985,
+    "mediaMs": 9121.445156999998,
+    "overlapMs": 2467.5614209999985,
+    "peakPidRssRatio": 0.15266927083333334,
+    "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00",
+    "appImage": "sha256:712a38c2d4ad5cb9ce5766e5dba4db3760fd88890239c7b61df7ef2ca7976aa4",
+    "counts": {
+      "cms": 2,
+      "submit": 2,
+      "status": 2
+    }
+  },
+  {
+    "topology": "split",
+    "group": 1,
+    "site": "wings-go",
+    "operation": "upload",
+    "idleMs": 1405.1663660000013,
+    "loadedMs": 550.5824570000004,
+    "mediaMs": 12229.263593,
+    "overlapMs": 550.5824570000004,
+    "peakPidRssRatio": 0.2420920138888889,
+    "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00",
+    "appImage": "sha256:712a38c2d4ad5cb9ce5766e5dba4db3760fd88890239c7b61df7ef2ca7976aa4",
+    "counts": {
+      "cms": 2,
+      "submit": 2,
+      "status": 2
+    }
+  }
+]

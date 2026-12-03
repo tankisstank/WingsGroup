@@ -193,9 +193,11 @@ const revalidateCurationSurfaces = async ({
 }) => {
   // Revalidate common catalog and home surfaces
   safeRevalidatePath('/')
+  safeRevalidatePath('/ve-wingsgo')
   safeRevalidatePath('/tour')
   for (const locale of publicLocaleCodes) {
     safeRevalidatePath(`/${locale}`)
+    safeRevalidatePath(`/${locale}/ve-wingsgo`)
     safeRevalidatePath(`/${locale}/tour`)
   }
 

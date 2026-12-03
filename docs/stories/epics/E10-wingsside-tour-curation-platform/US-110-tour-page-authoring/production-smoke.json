@@ -1,0 +1,31 @@
+{
+  "release": "release-us110-7e678ada-20261127",
+  "source": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "activationId": "0e116f5a-dcca-4156-8706-dd480dc26774",
+  "observedAt": "2026-11-27T04:50:19.2262635+00:00",
+  "status": "passed",
+  "cms": {
+    "host": "wingsgroup.vn",
+    "wingSideTour": 62,
+    "pairedButton": "Xuất bản tour và trang",
+    "publicHref": "https://wingside.vn/tour/a-glimpse-of-central-vietnam-5-days",
+    "wingsGoTour": 181,
+    "departureControl": 411,
+    "contentPublished": false
+  },
+  "public": {
+    "host": "wingside.vn",
+    "h1": "Central Vietnam in",
+    "itinerary": true,
+    "viewport": 390,
+    "horizontalOverflow": false,
+    "decodedImages": 7
+  },
+  "readiness": {
+    "status": "ready",
+    "database": "up",
+    "redis": "up",
+    "leadDelivery": "configured",
+    "restarts": 0
+  }
+}

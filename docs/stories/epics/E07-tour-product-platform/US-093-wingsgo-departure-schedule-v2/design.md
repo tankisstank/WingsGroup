@@ -110,6 +110,7 @@ type WingsGoScheduleSnapshot = {
   markets: { value: string; label: string }[]   // chỉ giá trị có dữ liệu
   airlines: { key: string; label: string }[]
   marketCards: WingsGoScheduleMarketCard[]      // tối đa 3
+  chartBackdrop: { url: string; alt: string } | null  // ảnh tour cùng site; bổ sung 8efdbbf
   stats: WingsGoScheduleStats
   initialFilters: ScheduleFilters  // đã parse từ URL ở SSR
 }
@@ -119,7 +120,14 @@ type WingsGoScheduleSnapshot = {
 - Không đưa Date, Set, Map, hàm hay map locale thô vào DTO.
 - `stats` mô tả toàn bộ snapshot và không đổi theo bộ lọc. Số trên cột biểu đồ và chip thị trường thì đổi theo bộ lọc, do client tính bằng `countScheduleFacets` trên `rows`.
 
-### Nơi giữ trạng thái bộ lọc
+### Biểu đồ tháng đã phát hành — `8efdbbf` (31/10/2026)
+
+- `WingsGoScheduleBrowser` truyền `totalCounts` của toàn snapshot, số đếm facet theo bộ lọc, ảnh tour cùng site và `stats.verifiedDay` vào `WingsGoScheduleMonthChart`.
+- Tháng không có đợt trong toàn snapshot được thu gọn, trừ tháng đang chọn; khoảng đứt được đánh dấu bằng vạch nét đứt. Tháng vốn có đợt nhưng rỗng sau bộ lọc vẫn hiện cột disabled. Snapshot/SSR không cắt row hoặc link tour.
+- Ảnh nền là trang trí (`aria-hidden`, không chặn pointer); CSS chỉ áp trong khối lịch WingsGo. Footer VI/EN hiển thị cao điểm theo số đếm hiện tại và ngày xác minh khi có dữ liệu; không lấy ngày build/deploy làm ngày cập nhật nội dung.
+- Production đã kiểm 211 CTA / 49 tour, 8 cột có dữ liệu, cao điểm 83 đợt tháng 11/2026 và ngày xác minh 30/10/2026. Đây là snapshot kiểm chứng của release, không phải số cố định để hard-code. Bằng chứng ở `validation.md`.
+
+### Điều phối bộ lọc đã triển khai
 
 - `WingsGoScheduleBrowser` (client) là root duy nhất giữ `filters`. Nó render biểu đồ tháng, thẻ thị trường, thanh lọc, dòng kết quả và danh sách.
 - Phần chữ của hero (eyebrow, H1, mô tả, 4 số liệu) render trên server và không phụ thuộc bộ lọc.

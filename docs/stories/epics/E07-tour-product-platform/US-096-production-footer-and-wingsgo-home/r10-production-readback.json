@@ -1,0 +1,131 @@
+{
+  "verifiedAt": "2026-11-19T07:01:08.731171+00:00",
+  "runtime": {
+    "sha": "0fc02f521bd25eff633f4509716c1f9586d97046",
+    "image": "sha256:61f40c285ec25c8fa92905080361e9591077a5a64b7ad02faca45ffb988b350f",
+    "container": "f1cab26cc73cf443ba33c9c32d1d9e8084c4f01588de1eb2bd7f8981a62b5309",
+    "restarts": 0,
+    "previous": "release-us096-ttfb-a719756f-r7-20261118",
+    "manifestRevision": 75,
+    "ready": true
+  },
+  "public": [
+    {
+      "route": "wingsgo.vn/",
+      "status": 200,
+      "heading": "Khám phá thế giới cùng WingsGo",
+      "price": true,
+      "date": true,
+      "businessSha256": "62d18614d71830dd3b1a1c2777797742e82eabe4d6516999d3ccafe46c77abb5"
+    },
+    {
+      "route": "wingsgroup.vn/",
+      "status": 200,
+      "heading": "Một hệ sinh thái - Trọn vẹn hành trình.",
+      "price": false,
+      "date": true,
+      "businessSha256": "2c380211c88d550268f020f85cd43f7f52348204a36b0d850d470c6148f4ca51"
+    },
+    {
+      "route": "wingsgo.vn/tour/ha-noi-seoul-nami-everland-thu-vien-sach-hai-tao-7c",
+      "status": 200,
+      "heading": "HÀ NỘI – SEOUL – NAMI – EVERLAND - THƯ VIỆN SÁCH - HÁI TÁO (7C)",
+      "price": true,
+      "date": true,
+      "businessSha256": "47abbcd63f59d9b62f65e6fbfb682b0677664d537183ee57ee73ef2e74759612"
+    },
+    {
+      "route": "wingsgo.vn/lich-khoi-hanh",
+      "status": 200,
+      "heading": "Lịch khởi hành 2026 – 2027 .",
+      "price": true,
+      "date": true,
+      "businessSha256": "07de3942a85a76cb2bbb11f4cb9c4105964dfaaa89d3ba8d7ddf3c2906d2dca8"
+    },
+    {
+      "route": "wingsgo.vn/campaign/he-2026-han-quoc",
+      "status": 200,
+      "heading": "Hè 2026 Hàn Quốc",
+      "price": false,
+      "date": false,
+      "businessSha256": "a431370fb169614cef41a69ebf2ffd8184fe26dbf435964c63f321ecc5f85278"
+    },
+    {
+      "route": "wingsgo.vn/ve-wingsgo",
+      "status": 200,
+      "heading": "WingsGo - Du lịch Outbound Trọn Gói & Khởi Hành Đúng Lịch",
+      "price": true,
+      "date": true,
+      "businessSha256": "10be8f00a45c9460fc6bba07b2b83e6086f0f56a63203468b2a236727d7b8ec8"
+    }
+  ],
+  "origin": [
+    {
+      "route": "wingsgo.vn/",
+      "status": 200,
+      "heading": "Khám phá thế giới cùng WingsGo",
+      "price": true,
+      "date": true,
+      "businessSha256": "62d18614d71830dd3b1a1c2777797742e82eabe4d6516999d3ccafe46c77abb5",
+      "host": "wingsgo.vn",
+      "path": "/",
+      "h1": true
+    },
+    {
+      "route": "wingsgroup.vn/",
+      "status": 200,
+      "heading": "Một hệ sinh thái - Trọn vẹn hành trình.",
+      "price": false,
+      "date": true,
+      "businessSha256": "2c380211c88d550268f020f85cd43f7f52348204a36b0d850d470c6148f4ca51",
+      "host": "wingsgroup.vn",
+      "path": "/",
+      "h1": true
+    },
+    {
+      "route": "wingsgo.vn/tour/ha-noi-seoul-nami-everland-thu-vien-sach-hai-tao-7c",
+      "status": 200,
+      "heading": "HÀ NỘI – SEOUL – NAMI – EVERLAND - THƯ VIỆN SÁCH - HÁI TÁO (7C)",
+      "price": true,
+      "date": true,
+      "businessSha256": "47abbcd63f59d9b62f65e6fbfb682b0677664d537183ee57ee73ef2e74759612",
+      "host": "wingsgo.vn",
+      "path": "/tour/ha-noi-seoul-nami-everland-thu-vien-sach-hai-tao-7c",
+      "h1": true
+    },
+    {
+      "route": "wingsgo.vn/lich-khoi-hanh",
+      "status": 200,
+      "heading": "Lịch khởi hành 2026 – 2027 .",
+      "price": true,
+      "date": true,
+      "businessSha256": "07de3942a85a76cb2bbb11f4cb9c4105964dfaaa89d3ba8d7ddf3c2906d2dca8",
+      "host": "wingsgo.vn",
+      "path": "/lich-khoi-hanh",
+      "h1": true
+    },
+    {
+      "route": "wingsgo.vn/campaign/he-2026-han-quoc",
+      "status": 200,
+      "heading": "Hè 2026 Hàn Quốc",
+      "price": false,
+      "date": false,
+      "businessSha256": "a431370fb169614cef41a69ebf2ffd8184fe26dbf435964c63f321ecc5f85278",
+      "host": "wingsgo.vn",
+      "path": "/campaign/he-2026-han-quoc",
+      "h1": true
+    },
+    {
+      "route": "wingsgo.vn/ve-wingsgo",
+      "status": 200,
+      "heading": "WingsGo - Du lịch Outbound Trọn Gói & Khởi Hành Đúng Lịch",
+      "price": true,
+      "date": true,
+      "businessSha256": "10be8f00a45c9460fc6bba07b2b83e6086f0f56a63203468b2a236727d7b8ec8",
+      "host": "wingsgo.vn",
+      "path": "/ve-wingsgo",
+      "h1": true
+    }
+  ],
+  "performance": "not measured"
+}

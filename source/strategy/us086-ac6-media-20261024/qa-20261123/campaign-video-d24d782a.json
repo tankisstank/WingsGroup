@@ -1,0 +1,214 @@
+{
+  "runtime": {
+    "packagedRevision": "d24d782a30addd34e19fa16e918f9785b79969be",
+    "packagedImage": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+    "appLayer": "sha256:080057f9788ef0c59701d72c2027872534edd562f030cbd50389bc00375a9c37",
+    "base": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+    "fixturePage": 206
+  },
+  "cases": [
+    {
+      "width": 390,
+      "policy": "no-js",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "requests": []
+    },
+    {
+      "width": 390,
+      "policy": "normal",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "source": "hero-mobile-optimized.mp4",
+      "firstRequestMs": 2314.532958984375,
+      "decoded": {
+        "event": "poster-decoded",
+        "ms": 1898.6000003814697
+      },
+      "events": [
+        {
+          "event": "poster-decoded",
+          "ms": 1898.6000003814697
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1911.2000007629395
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 2198.5
+        },
+        {
+          "event": "idle",
+          "ms": 2293.5
+        }
+      ],
+      "requests": 1,
+      "offscreenAndHiddenSignalPassed": true
+    },
+    {
+      "width": 1440,
+      "policy": "normal",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "source": "hero-desktop-optimized.mp4",
+      "firstRequestMs": 3820.51806640625,
+      "decoded": {
+        "event": "poster-decoded",
+        "ms": 1704.6000003814697
+      },
+      "events": [
+        {
+          "event": "poster-decoded",
+          "ms": 1704.6000003814697
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1706.8999996185303
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1816.8999996185303
+        },
+        {
+          "event": "idle",
+          "ms": 3805.1000003814697
+        }
+      ],
+      "requests": 1
+    },
+    {
+      "width": 390,
+      "policy": "reduced",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "source": "hero-mobile-optimized.mp4",
+      "firstRequestMs": 2193.470947265625,
+      "decoded": {
+        "event": "poster-decoded",
+        "ms": 1223
+      },
+      "events": [
+        {
+          "event": "poster-decoded",
+          "ms": 1223
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1303.2000007629395
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1525.7999992370605
+        }
+      ],
+      "requests": 1,
+      "sourceSwitchRequiredNewAction": true
+    },
+    {
+      "width": 1440,
+      "policy": "save-data",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "source": "hero-desktop-optimized.mp4",
+      "firstRequestMs": 4313.044921875,
+      "decoded": {
+        "event": "poster-decoded",
+        "ms": 1978.2999992370605
+      },
+      "events": [
+        {
+          "event": "poster-decoded",
+          "ms": 1978.2999992370605
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 2580.699998855591
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 2580.7999992370605
+        }
+      ],
+      "requests": 1
+    },
+    {
+      "width": 390,
+      "policy": "rejected",
+      "server": {
+        "poster": "/media/us086-8be7b94c84e1672c-hero-poster.webp?2026-10-26T03%3A25%3A38.412Z",
+        "source": false
+      },
+      "source": "hero-mobile-optimized.mp4",
+      "firstRequestMs": 2180.827880859375,
+      "decoded": {
+        "event": "poster-decoded",
+        "ms": 1601.1000003814697
+      },
+      "events": [
+        {
+          "event": "poster-decoded",
+          "ms": 1601.1000003814697
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1686.8000011444092
+        },
+        {
+          "event": "poster-decoded",
+          "ms": 1993.2000007629395
+        },
+        {
+          "event": "idle",
+          "ms": 2125.300001144409
+        },
+        {
+          "event": "play-rejected",
+          "ms": 2188.1000003814697
+        }
+      ],
+      "requests": 1
+    }
+  ],
+  "fixture": {
+    "site": "wings-go",
+    "path": "/campaign",
+    "page": 206,
+    "locale": "vi",
+    "legacy": 115,
+    "desktop": 1385,
+    "mobile": 1386,
+    "poster": 1387,
+    "method": "Set existing fields in private PostgreSQL clone only; historical source mounted read-only."
+  },
+  "readiness": {
+    "code": 503,
+    "checks": {
+      "database": "up",
+      "leadDelivery": "misconfigured",
+      "redis": "up"
+    }
+  },
+  "cleanup": {
+    "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+    "cleaned": true,
+    "productionStable": true
+  },
+  "verification": "Verified immutable arm64 archive. Ran its complete application layer in private tmpfs atop the identical OS layers/configuration of bfc24aa6. Browser used the existing isolated ARM64 Chromium image. SaveData, tab-hidden signal and play rejection were simulated; playback, keyboard and seeking were real.",
+  "inputSha256": {
+    "native.py": "428ddec8decab357a757704cf8b3921624148971c31c0e0f82763df3e2e1284a",
+    "browser.cjs": "2fb3658b38cf384cf4802837740b8f2473372ff07b15e7a8734676db04b51417",
+    "video.log": "cf6684cc4d3e9ddd90805024f4a5a5040d2ede4e17c319caed7b3726d3a75217",
+    "review.md": "4adb9dcd568ef93dc07ca77f5016498b462c8901ace5173b3ae7a175f778d2eb"
+  }
+}

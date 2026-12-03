@@ -75,7 +75,7 @@ const hasAnyCurationSelection = (home: HomeCuration | undefined): boolean =>
       home?.whyTourSlots?.length,
   )
 
-const assertExactKeyedSelections = ({
+const assertKeyedSelections = ({
   expectedKeys,
   label,
   selections,
@@ -84,9 +84,7 @@ const assertExactKeyedSelections = ({
   label: string
   selections: Selection[] | null | undefined
 }) => {
-  if (!Array.isArray(selections) || selections.length !== expectedKeys.length) {
-    throw new Error(`${label} must contain exactly ${expectedKeys.length} selections.`)
-  }
+  if (!selections?.length) return
 
   const keys = selections.map((selection) => selection?.key)
   if (keys.some((key) => typeof key !== 'string' || !expectedKeys.includes(key))) {
@@ -95,17 +93,15 @@ const assertExactKeyedSelections = ({
   if (new Set(keys).size !== keys.length) {
     throw new Error(`${label} taxonomy keys must be unique.`)
   }
-  if (expectedKeys.some((key) => !keys.includes(key))) {
-    throw new Error(`${label} is missing an approved taxonomy key.`)
-  }
   if (selections.some((selection) => !relationID(selection?.tour))) {
     throw new Error(`${label} requires a TourProduct for every selection.`)
   }
 }
 
 const assertFeaturedSelections = (selections: FeaturedSelection[] | null | undefined) => {
-  if (!Array.isArray(selections) || selections.length !== 3) {
-    throw new Error('Featured journey selections must contain exactly 3 tours.')
+  if (!selections?.length) return
+  if (selections.length > 3) {
+    throw new Error('Featured journey selections may contain at most 3 tours.')
   }
 
   const tourIDs = selections.map((selection) => relationID(selection?.tour))
@@ -150,18 +146,21 @@ const assertWhyTravelSlots = (selections: WhyTravelSlot[] | null | undefined) =>
 }
 
 const assertEligibleTour = async ({
+  slotLabel,
   expectedTaxonomyKey,
   pageSiteID,
   req,
   taxonomyField,
   tourID,
 }: {
+  slotLabel?: string
   expectedTaxonomyKey?: string
   pageSiteID: number | string
   req: Parameters<CollectionBeforeChangeHook>[0]['req']
   taxonomyField?: 'destinationTags' | 'travelStyles'
   tourID: number | string
 }) => {
+  const subject = slotLabel ? `${slotLabel} · TourProduct ${tourID}` : `TourProduct ${tourID}`
   const tour = await req.payload.findByID({
     collection: 'tour-products',
     depth: 0,
@@ -171,10 +170,10 @@ const assertEligibleTour = async ({
   })
 
   if (String(relationID(tour.site as Relation)) !== String(pageSiteID)) {
-    throw new Error(`TourProduct ${tourID} belongs to another site.`)
+    throw new Error(`${subject} belongs to another site.`)
   }
   if (tour._status !== 'published') {
-    throw new Error(`TourProduct ${tourID} must be published.`)
+    throw new Error(`${subject} must be published.`)
   }
   if (
     !hasText(tour.title) ||
@@ -183,12 +182,12 @@ const assertEligibleTour = async ({
     typeof tour.durationDays !== 'number' ||
     tour.durationDays <= 0
   ) {
-    throw new Error(`TourProduct ${tourID} is missing title, summary, duration, or hero media.`)
+    throw new Error(`${subject} is missing title, summary, duration, or hero media.`)
   }
 
   const wrapperPageID = relationID(tour.wrapperPage as Relation)
   if (!wrapperPageID) {
-    throw new Error(`TourProduct ${tourID} is missing a Page wrapper.`)
+    throw new Error(`${subject} is missing a Page wrapper.`)
   }
   const wrapperPage = await req.payload.findByID({
     collection: 'pages',
@@ -198,13 +197,13 @@ const assertEligibleTour = async ({
     req,
   })
   if (String(relationID(wrapperPage.site as Relation)) !== String(pageSiteID)) {
-    throw new Error(`TourProduct ${tourID} has a wrapper Page from another site.`)
+    throw new Error(`${subject} has a wrapper Page from another site.`)
   }
 
   if (expectedTaxonomyKey && taxonomyField) {
     const values = tour[taxonomyField]
     if (!Array.isArray(values) || !values.includes(expectedTaxonomyKey as never)) {
-      throw new Error(`TourProduct ${tourID} does not match ${taxonomyField} ${expectedTaxonomyKey}.`)
+      throw new Error(`${subject} does not match ${taxonomyField} ${expectedTaxonomyKey}.`)
     }
   }
 }
@@ -238,12 +237,12 @@ export const validateWingsSideHomeCuration: CollectionBeforeChangeHook = async (
     throw new Error('WingSide Home curation requires a site.')
   }
 
-  assertExactKeyedSelections({
+  assertKeyedSelections({
     expectedKeys: WINGSSIDE_HOME_DESTINATION_SELECTION_KEYS,
     label: 'Destination tour selections',
     selections: home?.destinationTourSelections,
   })
-  assertExactKeyedSelections({
+  assertKeyedSelections({
     expectedKeys: WINGSSIDE_HOME_STYLE_SELECTION_KEYS,
     label: 'Style tour selections',
     selections: home?.styleTourSelections,
@@ -258,6 +257,7 @@ export const validateWingsSideHomeCuration: CollectionBeforeChangeHook = async (
         pageSiteID,
         req,
         taxonomyField: 'destinationTags',
+        slotLabel: `Điểm đến ${selection.key}`,
         tourID: relationID(selection.tour)!,
       }),
     ),
@@ -267,11 +267,13 @@ export const validateWingsSideHomeCuration: CollectionBeforeChangeHook = async (
         pageSiteID,
         req,
         taxonomyField: 'travelStyles',
+        slotLabel: `Phong cách ${selection.key}`,
         tourID: relationID(selection.tour)!,
       }),
     ),
-    ...(home?.featuredJourneySelections || []).map((selection) =>
+    ...(home?.featuredJourneySelections || []).map((selection, index) =>
       assertEligibleTour({
+        slotLabel: `Hành trình nổi bật ${index + 1}`,
         pageSiteID,
         req,
         tourID: relationID(selection.tour)!,

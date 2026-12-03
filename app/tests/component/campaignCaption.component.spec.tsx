@@ -37,13 +37,14 @@ describe('Campaign media caption switch', () => {
     expect(container.textContent).toContain('Mô tả caption')
   })
 
-  it('forwards the internal opt out while preserving H1, video and CTA', () => {
+  it('forwards the caption option and reserves the video slot before playback', () => {
     const { container } = render(<RenderHero {...fixture} showMediaCaption={false} />)
     expect(container.textContent).not.toContain('Tiêu đề caption')
     expect(container.textContent).not.toContain('Mô tả caption')
     expect(container.querySelectorAll('h1')).toHaveLength(1)
     expect(container.querySelector('h1')?.textContent).toBe('Tour theo mùa: Khám phá vẻ đẹp thế giới')
-    expect(container.querySelector('video')).not.toBeNull()
+    expect(container.querySelector('[data-hero-video-state]')).not.toBeNull()
+    expect(container.querySelector('video source')).toBeNull()
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/lich-khoi-hanh')
     expect(fixture.media && typeof fixture.media === 'object' && fixture.media.caption).toBeTruthy()
   })

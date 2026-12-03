@@ -4,7 +4,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 
 import config from '@payload-config'
-import { getPayload, type Where } from 'payload'
+import { APIError, getPayload, type Where } from 'payload'
 
 import { validateWingsGroupV3PublicMedia, WINGSGROUP_V3_DERIVATIVE_IMAGE_SIZES } from '@/fields/wingsGroupV3'
 import {
@@ -37,7 +37,7 @@ const json = (message: string, status: number): Response =>
     { headers: { 'Cache-Control': 'no-store' }, status },
   )
 
-export async function GET(
+async function servePublicMedia(
   request: Request,
   { params }: { params: Promise<{ filename: string }> },
 ): Promise<Response> {
@@ -141,7 +141,8 @@ export async function GET(
   if (!media) return json('Not found.', 404)
 
   const governance = (media as { governance?: Record<string, unknown> }).governance
-  if (governance && governance.managedBy === 'wingsgroup-v3') {
+  const governed = governance && governance.managedBy === 'wingsgroup-v3'
+  if (governed) {
     const governanceResult = validateWingsGroupV3PublicMedia(
       governance,
       `https://${site.primaryDomain}`,
@@ -165,8 +166,9 @@ export async function GET(
     if (!fileStats.isFile()) return json('Not found.', 404)
 
     const contentType = publicMediaContentType(filename)
-    // shortcut: video replacements lack strong validators; enable caching after immutable version storage is implemented.
-    const cacheControl = contentType.startsWith('video/')
+    // Old WingsGroup records can enter governance later; a cached URL would outlive that change.
+    const mustRecheckAccess = site.code === 'wings-group' || governed
+    const cacheControl = mustRecheckAccess || contentType.startsWith('video/')
       ? 'no-store'
       : 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
     const method = request.method?.toUpperCase() || 'GET'
@@ -233,6 +235,15 @@ export async function GET(
     })
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json('Not found.', 404)
+    throw error
+  }
+}
+
+export async function GET(request: Request, context: { params: Promise<{ filename: string }> }) {
+  try {
+    return await servePublicMedia(request, context)
+  } catch (error) {
+    if (error instanceof APIError && error.status === 403) return json('Forbidden.', 403)
     throw error
   }
 }

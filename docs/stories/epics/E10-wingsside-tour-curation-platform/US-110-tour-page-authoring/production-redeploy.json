@@ -1,0 +1,113 @@
+{
+  "release": "release-us110-7e678ada-20261127-r2",
+  "source": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "activationId": "d6c887a6-b8f1-4299-89b5-a760f659c5ec",
+  "status": "passed",
+  "observedAt": "2026-11-27T05:45:29.490264+00:00",
+  "wingSideTour": 62,
+  "pairedButton": "Xuất bản tour và trang",
+  "publicTourUrl": "https://wingside.vn/tour/a-glimpse-of-central-vietnam-5-days",
+  "anonymousH1": "Central Vietnam in",
+  "dayByDayItinerary": true,
+  "decodedImagesAt390": 5,
+  "overflow": false,
+  "wingsGoTour": 181,
+  "departureControl": 411,
+  "publicScheduleH1": "Lịch khởi hành2026 – 2027.",
+  "customerContentChanged": false,
+  "checkedPublicProfiles": 18,
+  "publicLighthouseReports": 54,
+  "publicTtfbSamples": 180,
+  "recheckedTtfbSamples": 80,
+  "performanceFindings": [
+    {
+      "route": "wingsgo.vn_-390",
+      "metric": "tbt",
+      "before": 229,
+      "after": 285,
+      "delta": 56,
+      "percent": 24.45,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 5,
+      "recheck": 251.5
+    },
+    {
+      "route": "wingsgo.vn_lich-khoi-hanh-390",
+      "metric": "lcp",
+      "before": 6229.326,
+      "after": 7323.748999999998,
+      "delta": 1094.422999999998,
+      "percent": 17.57,
+      "flag": true,
+      "decision": "accepted by owner for this release",
+      "referenceRecheckMs": 7451.371
+    },
+    {
+      "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+      "metric": "tbt",
+      "before": 188.5,
+      "after": 249,
+      "delta": 60.5,
+      "percent": 32.1,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 5,
+      "recheck": 151
+    },
+    {
+      "route": "wingside.vn/vi",
+      "metric": "ttfb",
+      "before": 1078.0,
+      "after": 1335.5,
+      "delta": 257.5,
+      "percent": 23.89,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 20,
+      "recheck": 1078.0
+    },
+    {
+      "route": "wingside.vn/journeys",
+      "metric": "ttfb",
+      "before": 1188.0,
+      "after": 1406.0,
+      "delta": 218.0,
+      "percent": 18.35,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 20,
+      "recheck": 1156.0
+    },
+    {
+      "route": "wingside.vn/vi/journeys",
+      "metric": "ttfb",
+      "before": 1210.5,
+      "after": 1414.5,
+      "delta": 204.0,
+      "percent": 16.85,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 20,
+      "recheck": 1156.5
+    },
+    {
+      "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+      "metric": "ttfb",
+      "before": 906.0,
+      "after": 1054.5,
+      "delta": 148.5,
+      "percent": 16.39,
+      "flag": true,
+      "decision": "within threshold on recheck",
+      "samples": 20,
+      "recheck": 898.5
+    }
+  ],
+  "readiness": {
+    "database": "up",
+    "redis": "up",
+    "leadDelivery": "configured",
+    "status": "ready"
+  }
+}

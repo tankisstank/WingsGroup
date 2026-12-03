@@ -1222,6 +1222,7 @@ async function createRedirect(payload: Payload, req: PayloadRequest, from: strin
       req,
       context: seedContext,
       data: seedData({
+        type: existing.docs[0].type || '307',
         to: {
           type: 'custom',
           url: toURL,
@@ -1236,6 +1237,7 @@ async function createRedirect(payload: Payload, req: PayloadRequest, from: strin
     context: seedContext,
     data: seedData({
       from,
+      type: '307',
       to: {
         type: 'custom',
         url: toURL,

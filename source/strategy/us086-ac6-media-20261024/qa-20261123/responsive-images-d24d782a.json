@@ -1,0 +1,482 @@
+{
+  "arm64": {
+    "revision": "d24d782a30addd34e19fa16e918f9785b79969be",
+    "image": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+    "layer": "sha256:080057f9788ef0c59701d72c2027872534edd562f030cbd50389bc00375a9c37"
+  },
+  "origin": "private QA; historical PostgreSQL snapshot, media read-only; Chromium 142.0.7444.59",
+  "profiles": "viewport CSS width, device pixel ratio",
+  "cover7C": [
+    {
+      "profile": [
+        390,
+        1.75
+      ],
+      "cover": {
+        "css": 356,
+        "decoded": [
+          640,
+          359
+        ],
+        "bytes": 71951
+      }
+    },
+    {
+      "profile": [
+        412,
+        1
+      ],
+      "cover": {
+        "css": 378,
+        "decoded": [
+          640,
+          359
+        ],
+        "bytes": 71951
+      }
+    },
+    {
+      "profile": [
+        412,
+        2
+      ],
+      "cover": {
+        "css": 378,
+        "decoded": [
+          960,
+          538
+        ],
+        "bytes": 125673
+      }
+    },
+    {
+      "profile": [
+        1440,
+        1
+      ],
+      "cover": {
+        "css": 754,
+        "decoded": [
+          960,
+          538
+        ],
+        "bytes": 125673
+      }
+    },
+    {
+      "profile": [
+        1440,
+        2
+      ],
+      "cover": {
+        "css": 754,
+        "decoded": [
+          1440,
+          807
+        ],
+        "bytes": 206923
+      }
+    }
+  ],
+  "wingsGroup": [
+    {
+      "profile": [
+        390,
+        1.75
+      ],
+      "standards": [
+        [
+          "safety-and-trust.webp",
+          750,
+          42900
+        ],
+        [
+          "professional-team.webp",
+          750,
+          64158
+        ],
+        [
+          "airlines-and-partners.webp",
+          750,
+          50674
+        ],
+        [
+          "care-for-every-journey.webp",
+          750,
+          62606
+        ],
+        [
+          "hotel-standard.webp",
+          750,
+          50320
+        ],
+        [
+          "fleet-and-tour-operations.webp",
+          750,
+          65154
+        ]
+      ],
+      "duplicate": {
+        "bytesPerRequest": 73205,
+        "sha": "3ea35a3b5ccf76d60e2abd1fbf71382ed21f94d789d4c316bfe060f00f8b8244",
+        "urls": [
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-2-960.avif",
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-960.avif"
+        ],
+        "phase": [
+          "initial",
+          "initial"
+        ]
+      }
+    },
+    {
+      "profile": [
+        412,
+        1
+      ],
+      "standards": [
+        [
+          "safety-and-trust.webp",
+          640,
+          35028
+        ],
+        [
+          "professional-team.webp",
+          640,
+          52440
+        ],
+        [
+          "care-for-every-journey.webp",
+          640,
+          50002
+        ],
+        [
+          "airlines-and-partners.webp",
+          640,
+          40638
+        ],
+        [
+          "fleet-and-tour-operations.webp",
+          640,
+          51196
+        ],
+        [
+          "hotel-standard.webp",
+          640,
+          39682
+        ]
+      ],
+      "duplicate": {
+        "bytesPerRequest": 41825,
+        "sha": "d412c08bb36c32ec41de86e0e32b8e8449cdd77afe7f1c492e40dc149c128b74",
+        "urls": [
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-2-640.avif",
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-640.avif"
+        ],
+        "phase": [
+          "initial",
+          "initial"
+        ]
+      }
+    },
+    {
+      "profile": [
+        412,
+        2
+      ],
+      "standards": [
+        [
+          "safety-and-trust.webp",
+          828,
+          48420
+        ],
+        [
+          "professional-team.webp",
+          828,
+          73138
+        ],
+        [
+          "care-for-every-journey.webp",
+          828,
+          72874
+        ],
+        [
+          "airlines-and-partners.webp",
+          828,
+          57596
+        ],
+        [
+          "hotel-standard.webp",
+          828,
+          57892
+        ],
+        [
+          "fleet-and-tour-operations.webp",
+          828,
+          75190
+        ]
+      ],
+      "duplicate": {
+        "bytesPerRequest": 73205,
+        "sha": "3ea35a3b5ccf76d60e2abd1fbf71382ed21f94d789d4c316bfe060f00f8b8244",
+        "urls": [
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-2-960.avif",
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-960.avif"
+        ],
+        "phase": [
+          "initial",
+          "initial"
+        ]
+      }
+    },
+    {
+      "profile": [
+        1440,
+        1
+      ],
+      "standards": [
+        [
+          "safety-and-trust.webp",
+          640,
+          35028
+        ],
+        [
+          "professional-team.webp",
+          640,
+          52440
+        ],
+        [
+          "care-for-every-journey.webp",
+          640,
+          50002
+        ],
+        [
+          "airlines-and-partners.webp",
+          640,
+          40638
+        ],
+        [
+          "hotel-standard.webp",
+          640,
+          39682
+        ],
+        [
+          "fleet-and-tour-operations.webp",
+          640,
+          51196
+        ]
+      ],
+      "duplicate": {
+        "bytesPerRequest": 73205,
+        "sha": "3ea35a3b5ccf76d60e2abd1fbf71382ed21f94d789d4c316bfe060f00f8b8244",
+        "urls": [
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-2-960.avif",
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-960.avif"
+        ],
+        "phase": [
+          "initial",
+          "initial"
+        ]
+      }
+    },
+    {
+      "profile": [
+        1440,
+        2
+      ],
+      "standards": [
+        [
+          "safety-and-trust.webp",
+          1080,
+          65914
+        ],
+        [
+          "airlines-and-partners.webp",
+          1080,
+          81196
+        ],
+        [
+          "professional-team.webp",
+          1080,
+          102126
+        ],
+        [
+          "hotel-standard.webp",
+          1080,
+          82312
+        ],
+        [
+          "care-for-every-journey.webp",
+          1080,
+          104416
+        ],
+        [
+          "fleet-and-tour-operations.webp",
+          1080,
+          106040
+        ]
+      ],
+      "duplicate": {
+        "bytesPerRequest": 73205,
+        "sha": "3ea35a3b5ccf76d60e2abd1fbf71382ed21f94d789d4c316bfe060f00f8b8244",
+        "urls": [
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-2-960.avif",
+          "/media/1790561293168_565027226776182688_2955019981394502773_91c622033b0e0d2c24d93da25b829fa3-960.avif"
+        ],
+        "phase": [
+          "initial",
+          "initial"
+        ]
+      }
+    }
+  ],
+  "relatedCards": [
+    {
+      "profile": [
+        390,
+        1.75
+      ],
+      "cards": {
+        "1540": {
+          "before": {
+            "css": 306,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 185889
+          },
+          "after": {
+            "css": 306,
+            "decoded": [
+              640,
+              480
+            ],
+            "bytes": 102253
+          }
+        },
+        "1544": {
+          "before": {
+            "css": 306,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 179188
+          },
+          "after": {
+            "css": 306,
+            "decoded": [
+              640,
+              480
+            ],
+            "bytes": 99322
+          }
+        }
+      },
+      "byteReduction": 163502
+    },
+    {
+      "profile": [
+        1440,
+        2
+      ],
+      "cards": {
+        "1540": {
+          "before": {
+            "css": 223,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 185889
+          },
+          "after": {
+            "css": 223,
+            "decoded": [
+              640,
+              480
+            ],
+            "bytes": 102253
+          }
+        },
+        "1544": {
+          "before": {
+            "css": 223,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 179188
+          },
+          "after": {
+            "css": 223,
+            "decoded": [
+              640,
+              480
+            ],
+            "bytes": 99322
+          }
+        }
+      },
+      "byteReduction": 163502
+    },
+    {
+      "profile": [
+        412,
+        2
+      ],
+      "cards": {
+        "1540": {
+          "before": {
+            "css": 328,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 185889
+          },
+          "after": {
+            "css": 328,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 185889
+          }
+        },
+        "1544": {
+          "before": {
+            "css": 328,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 179188
+          },
+          "after": {
+            "css": 328,
+            "decoded": [
+              960,
+              720
+            ],
+            "bytes": 179188
+          }
+        }
+      },
+      "byteReduction": 0
+    }
+  ],
+  "treatment": "HTML-only substitution of the existing related-card sizes hint with the measured CSS slot at each viewport. Image candidates, source data and CSS unchanged. Fresh browser context per navigation. Decoded physical size measured from the captured response body.",
+  "raw": [
+    {
+      "file": "inventory-211239.jsonl",
+      "sha256": "d931732848551d9ee60777542b3867b52a26b1cbcc0c350edea2dcfc13874cca"
+    },
+    {
+      "file": "sizes-211649.jsonl",
+      "sha256": "7f44d299b61fa2c348e0f4ab9b25df9f7ee1b3d6c12df0cde744a5dea7da6786"
+    }
+  ],
+  "limitations": "Two routes. No LCP or TBT gate, no Safari, no CDN test. Group duplicate finding concerns identical bytes at two distinct same-site URLs and does not establish interchangeable media permissions."
+}

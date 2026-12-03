@@ -94,6 +94,11 @@ database. Do not import or create a duplicate US-094 record when transferring
 the documents. Intake #175 and trace #347 remain valid historical records.
 See the story's [tracking record](stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/tracking.md).
 
+## Bảo trì ngày 23/11/2026
+
+[Bản ghi kiểm thử WingsGo, kiểm kê worktree và trạng thái PR #8](reviews/dead-code-worktrees-20261123.md)
+đối chiếu các nhánh với master sau khi gộp tám PR dọn mã.
+
 ## Durable Layer
 
 Policy documents describe how to work. The durable layer stores what happened.

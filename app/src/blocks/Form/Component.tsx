@@ -13,7 +13,7 @@ import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
 import { WINGSGROUP_CONTACT_FOCUS_SESSION_KEY } from '@/utilities/wingsGroupConsultation'
 import { useSitePublicLocale } from '@/providers/SitePath'
-import { useSitePath } from '@/utilities/useSitePath'
+import { useSiteAPIPath, useSitePath } from '@/utilities/useSitePath'
 import { getCopyLocale } from '@/utilities/locales'
 import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
 import { formatHotlineDisplay, resolveSiteHotlines, type HotlineItem } from '@/utilities/siteHotlines'
@@ -21,7 +21,7 @@ import { TurnstileWidget } from './TurnstileWidget'
 import { ProtectedEmailLink } from '@/components/ProtectedEmailLink'
 import type { LocalizedCopy } from '@/i18n/publicCopy'
 import type { LeadSubmissionContext } from '@/lead-capture/types'
-import { readSafeTourEnquiryContext } from '@/tours/enquiryContext'
+import { readSafeTourEnquiryContext, type TourEnquiryContext } from '@/tours/enquiryContext'
 import type {
   ConsultationChannelKey,
   ConsultationChannelPublicState,
@@ -29,6 +29,8 @@ import type {
 } from '@/lead-capture/types'
 import { consultationChannelKeys } from '@/lead-capture/types'
 import { getFormSiteCode, WINGSGROUP_SITE_CODE } from '@/lead-capture/wingsGroupV3'
+import { readWingsGoRememberedContact, rememberWingsGoContact } from '@/lead-capture/wingsGoRememberedContact'
+import { isWingsGoContactConsent } from '@/lead-capture/wingsGoContactForm'
 
 import './form-layout.css'
 
@@ -248,7 +250,7 @@ type FormCopyLocale = keyof typeof formCopy
 const getFormCopyLocale = (locale?: null | string): FormCopyLocale =>
   locale && locale in formCopy ? (locale as FormCopyLocale) : getCopyLocale(locale)
 
-const getFieldName = (field: FormFieldBlock) =>
+const getFieldName = (field: FormFieldBlock | { blockType: 'number'; name: string }) =>
   'name' in field && typeof field.name === 'string' ? field.name : null
 
 const sanitizeFormControlSegment = (value?: null | string) =>
@@ -317,8 +319,12 @@ const readLeadSubmissionContext = (
 export const FormBlock: React.FC<
   {
     anchorId?: null | string
+    compact?: boolean
+    enquiryContext?: TourEnquiryContext
+    successMessage?: string
     formOdId?: string
     hotlines?: HotlineItem[]
+    omitWingsGoContactConsent?: boolean
     id?: string
     siteCode?: null | string
     publicPathname?: null | string
@@ -329,10 +335,14 @@ export const FormBlock: React.FC<
 > = (props) => {
   const {
     anchorId,
+    compact = false,
+    enquiryContext,
+    successMessage,
     enableIntro,
     form: formFromProps,
     formOdId,
     hotlines,
+    omitWingsGoContactConsent = false,
     introContent,
     presentation = 'split-contact',
     publicPathname,
@@ -344,12 +354,13 @@ export const FormBlock: React.FC<
   } = props
   const resolvedAnchorId = anchorId === undefined ? 'contact-form' : anchorId || undefined
   const {
-    id: formID,
+    id: submissionFormID,
     confirmationMessage,
     confirmationType,
     redirect,
     submitButtonLabel,
   } = formFromProps || {}
+  const formID = compact ? `dialog-${submissionFormID}` : submissionFormID
 
   const locale = useSitePublicLocale()
   const copyLocale = getFormCopyLocale(locale)
@@ -367,6 +378,12 @@ export const FormBlock: React.FC<
       ),
     )
   const isWingsGoContactPage = siteCode === 'wings-go' && publicPathname === '/lien-he'
+  const contactWithoutCheckbox = siteCode === 'wings-go' &&
+    (omitWingsGoContactConsent || (compact && Boolean(enquiryContext)))
+  const formFields = React.useMemo(
+    () => (formFromProps?.fields || []).filter((field) => !contactWithoutCheckbox || !isWingsGoContactConsent(field)),
+    [contactWithoutCheckbox, formFromProps?.fields],
+  )
   const wingsGoZalo = isWingsGoContactPage ? getSharedZaloCTA(siteCode, locale) : null
   const wingsGoPrimaryHotline = isWingsGoContactPage
     ? (hotlines ?? resolveSiteHotlines(undefined, siteCode))[0]
@@ -378,8 +395,13 @@ export const FormBlock: React.FC<
     : isWingsGroupV3 && copyLocale === 'vi'
       ? 'Nhận tư vấn phù hợp'
       : copy.submit || submitButtonLabel
+  const [fallbackHoldGuests, setFallbackHoldGuests] = useState<number | null>(null)
+  const fallbackGuestField = fallbackHoldGuests === null ? [] : [{
+    blockType: 'number' as const, name: 'guests', label: copy.fieldLabels.guests,
+    defaultValue: fallbackHoldGuests, required: true,
+  }]
   const localizedFields =
-    formFromProps?.fields?.map((field) => {
+    [...formFields, ...fallbackGuestField].map((field) => {
       const fieldName = getFieldName(field)
       const localizedLabel = fieldName ? copy.fieldLabels[fieldName] : undefined
 
@@ -396,7 +418,7 @@ export const FormBlock: React.FC<
   }
 
   const defaultFormValues = Object.fromEntries(
-    (formFromProps?.fields || []).flatMap((field) => {
+    formFields.flatMap((field) => {
       const fieldName = getFieldName(field)
       return fieldName
         ? [[fieldName, 'defaultValue' in field ? field.defaultValue ?? '' : '']]
@@ -408,6 +430,7 @@ export const FormBlock: React.FC<
     control,
     formState: { errors },
     getValues,
+    getFieldState,
     handleSubmit,
     register,
     setValue,
@@ -421,13 +444,26 @@ export const FormBlock: React.FC<
   useEffect(() => {
     if (siteCode !== 'wings-go' || typeof window === 'undefined') return
 
-    const context = readSafeTourEnquiryContext(new URLSearchParams(window.location.search))
+    const context = enquiryContext ?? readSafeTourEnquiryContext(new URLSearchParams(window.location.search))
     const fieldNames = new Set(
       (formFromProps?.fields || []).flatMap((field) => {
         const name = getFieldName(field)
         return name ? [name] : []
       }),
     )
+    for (const [name, value] of Object.entries(readWingsGoRememberedContact())) {
+      if (fieldNames.has(name) && !getValues(name) && !getFieldState(name).isDirty) {
+        setValue(name, value)
+      }
+    }
+    if (!compact && context.intent === 'hold-seat' && !fieldNames.has('guests')) {
+      const guests = context.guests || 1
+      setFallbackHoldGuests(guests)
+      fieldNames.add('guests')
+      if (!getValues('guests')) setValue('guests', String(guests), { shouldDirty: false })
+    } else {
+      setFallbackHoldGuests(null)
+    }
     const tourLabel = context.tourTitle || context.tourSlug || (context.tourId ? `#${context.tourId}` : '')
     const destination = context.discovery?.destination || tourLabel
     const intentLabel =
@@ -460,11 +496,11 @@ export const FormBlock: React.FC<
     }
 
     for (const [name, value] of Object.entries(prefill)) {
-      if (!getValues(name)) {
+      if (!getValues(name) || (enquiryContext && !getFieldState(name).isDirty)) {
         setValue(name, value, { shouldDirty: false, shouldValidate: true })
       }
     }
-  }, [departureDateFieldName, formFromProps?.fields, getValues, setValue, siteCode])
+  }, [compact, departureDateFieldName, enquiryContext, formFromProps?.fields, getFieldState, getValues, setValue, siteCode])
 
   const [isLoading, setIsLoading] = useState(false)
   const [hasSubmitted, setHasSubmitted] = useState<boolean>()
@@ -481,11 +517,14 @@ export const FormBlock: React.FC<
   const errorRef = useRef<HTMLDivElement>(null)
   const consentRef = useRef<HTMLButtonElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const successRef = useRef<HTMLDivElement>(null)
   const handlingNativeInvalidRef = useRef(false)
   const submittingRef = useRef(false)
   const idempotencyKeyRef = useRef<string | null>(null)
+  const submittedPayloadRef = useRef<string | null>(null)
   const router = useRouter()
   const toSitePath = useSitePath()
+  const toSiteAPIPath = useSiteAPIPath()
   const leadChannels =
     leadConfig && leadConfig.enabled && 'available' in leadConfig && leadConfig.available
       ? leadConfig.channels.filter(
@@ -547,6 +586,10 @@ export const FormBlock: React.FC<
   }, [error])
 
   useEffect(() => {
+    if (compact && hasSubmitted) successRef.current?.focus()
+  }, [compact, hasSubmitted])
+
+  useEffect(() => {
     if (!isWingsGroupV3) {
       setLeadConfig({ enabled: false })
       return
@@ -560,7 +603,7 @@ export const FormBlock: React.FC<
     const loadConfig = async () => {
       try {
         const response = await fetch(
-          `${getClientSideURL()}/api/lead-submissions?locale=${encodeURIComponent(requestedLocale)}`,
+          `${getClientSideURL()}${toSiteAPIPath('/api/lead-submissions')}?locale=${encodeURIComponent(requestedLocale)}`,
           {
             cache: 'no-store',
             method: 'GET',
@@ -587,7 +630,7 @@ export const FormBlock: React.FC<
 
     void loadConfig()
     return () => controller.abort()
-  }, [copyLocale, isWingsGroupV3])
+  }, [copyLocale, isWingsGroupV3, toSiteAPIPath])
 
   useEffect(() => {
     const syncPreferredChannel = (event: Event) => {
@@ -633,7 +676,6 @@ export const FormBlock: React.FC<
       if (externalValidation === false) return
 
       submittingRef.current = true
-      idempotencyKeyRef.current ||= crypto.randomUUID()
 
       const submitForm = async () => {
         setError(undefined)
@@ -645,11 +687,29 @@ export const FormBlock: React.FC<
           .filter(([name]) => name !== '_website')
           .map(([name, value]) => ({ field: name, value }))
 
+        const context = enquiryContext
+          ? {
+              departureDate: enquiryContext.departureDate || undefined,
+              departureId: enquiryContext.departureId ? String(enquiryContext.departureId) : undefined,
+              discovery: enquiryContext.discovery,
+              guests: data.guests ? Number(data.guests) : enquiryContext.guests || undefined,
+              intent: enquiryContext.intent,
+              source: enquiryContext.source || undefined,
+              tourId: enquiryContext.tourId ? String(enquiryContext.tourId) : undefined,
+              tourSlug: enquiryContext.tourSlug || undefined,
+            }
+          : readLeadSubmissionContext(formRef.current, siteCode)
+        const requestFingerprint = JSON.stringify({ context, dataToSend, formID: submissionFormID })
+        if (!idempotencyKeyRef.current || submittedPayloadRef.current !== requestFingerprint) {
+          idempotencyKeyRef.current = crypto.randomUUID()
+          submittedPayloadRef.current = requestFingerprint
+        }
+
         try {
-          const req = await fetch(`${getClientSideURL()}/api/lead-submissions`, {
+          const req = await fetch(`${getClientSideURL()}${toSiteAPIPath('/api/lead-submissions')}`, {
             body: JSON.stringify({
-              context: readLeadSubmissionContext(formRef.current, siteCode),
-              formId: formID,
+              context,
+              formId: submissionFormID,
               honeypot,
               idempotencyKey: idempotencyKeyRef.current,
               locale: copyLocale,
@@ -678,7 +738,7 @@ export const FormBlock: React.FC<
 
           const res = await req.json()
 
-          if (req.status >= 400) {
+          if (!req.ok || res.status !== 'accepted') {
             submittingRef.current = false
             setIsLoading(false)
 
@@ -701,11 +761,14 @@ export const FormBlock: React.FC<
             return
           }
 
+          if (siteCode === 'wings-go' && !honeypot && res.preview !== true) {
+            rememberWingsGoContact(dataToSend)
+          }
           setIsLoading(false)
           setHasSubmitted(true)
           idempotencyKeyRef.current = null
 
-          if (confirmationType === 'redirect' && redirect) {
+          if (!compact && confirmationType === 'redirect' && redirect) {
             const { url } = redirect
 
             const redirectUrl = url ? toSitePath(url) : null
@@ -726,9 +789,11 @@ export const FormBlock: React.FC<
     },
     [
       consentAccepted,
+      compact,
       confirmationType,
       copyLocale,
-      formID,
+      submissionFormID,
+      enquiryContext,
       hasGovernedConsentField,
       honeypot,
       isWingsGroupV3,
@@ -738,6 +803,7 @@ export const FormBlock: React.FC<
       router,
       siteCode,
       toSitePath,
+      toSiteAPIPath,
       turnstileToken,
       wingsGroupCopy.configUnavailable,
     ],
@@ -794,12 +860,12 @@ export const FormBlock: React.FC<
 
   return (
     <section
-      className={`container theme-section layout-block layout-block--form layout-block--${presentation}`}
+      className={compact ? 'site-contact-request-form' : `container theme-section layout-block layout-block--form layout-block--${presentation}`}
       data-block-presentation={presentation}
       id={resolvedAnchorId}
     >
-      <div className={`site-lead-form-shell layout-form${isWingsGoContactPage ? ' wingsgo-contact-form-shell' : ''}`}>
-        <aside
+      <div className={`site-lead-form-shell layout-form${isWingsGoContactPage ? ' wingsgo-contact-form-shell' : ''}`} style={compact ? { display: 'block' } : undefined}>
+        {!compact && <aside
           aria-label={isWingsGoContactPage ? (copyLocale === 'en' ? '24/7 contact information' : 'Thông tin liên hệ 24/7') : copy.asideLabel}
           className={`site-lead-form-aside${isWingsGoContactPage ? ' wingsgo-contact-info order-2 lg:order-2' : ''}`}
         >
@@ -870,7 +936,7 @@ export const FormBlock: React.FC<
               </ul>
             </>
           )}
-        </aside>
+        </aside>}
 
         <div className={`site-lead-form-card theme-card--quiet border p-4 lg:p-6${isWingsGoContactPage ? ' wingsgo-contact-form-card order-1 lg:order-1' : ''}`}>
           {isWingsGoContactPage ? (
@@ -882,14 +948,16 @@ export const FormBlock: React.FC<
             <RichText className="mb-8 lg:mb-10" data={introContent} enableGutter={false} />
           )}
           <FormProvider {...formMethods}>
-            {!isLoading && hasSubmitted && confirmationType === 'message' && (
+            {!isLoading && hasSubmitted && (compact || confirmationType === 'message') && (
               <div
                 aria-live="polite"
                 className="site-form-state site-form-state--success"
+                ref={successRef}
                 role="status"
+                tabIndex={-1}
               >
                 <BadgeCheckIcon aria-hidden="true" className="h-5 w-5" />
-                {copy.successTitle ? (
+                {successMessage ? <p>{successMessage}</p> : copy.successTitle ? (
                   <div>
                     <h2>{copy.successTitle}</h2>
                     <p>{copy.successDescription}</p>
@@ -964,7 +1032,7 @@ export const FormBlock: React.FC<
                               formID={formID}
                               register={register}
                               phonePattern={
-                                isWingsGoContactPage ? /^0[0-9]{9}$/ : undefined
+                                isWingsGoContactPage || (compact && siteCode === 'wings-go') ? /^0[0-9]{9}$/ : undefined
                               }
                               requiredLabel={copy.required}
                               requiredMessage={copy.requiredMessage}

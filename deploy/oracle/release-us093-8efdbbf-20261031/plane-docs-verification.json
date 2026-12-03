@@ -1,0 +1,74 @@
+{
+  "verifiedAt": "2026-10-31T03:48:31.849Z",
+  "project": "WingsGo",
+  "epic": "E07 - Nền tảng sản phẩm tour WingsGo",
+  "epicTypeID": "681ce32b-a47c-4ba0-852a-25e64158d8b0",
+  "story": "US-093 WingsGo lịch khởi hành v2",
+  "state": "Đã bàn giao",
+  "start_date": "2026-10-30",
+  "target_date": "2026-10-31",
+  "childCount": 7,
+  "missingDates": 0,
+  "genericChildNames": 0,
+  "overlongTitles": 0,
+  "epicParentCorrect": true,
+  "releaseNoteCurrent": true,
+  "proofFlags": {
+    "unit": 1,
+    "integration": 1,
+    "e2e": 0,
+    "platform": 1
+  },
+  "limitation": "Previous work-item-types read returned HTTP 402; existing Epic type ID and parent relationship verified without re-querying gated endpoint.",
+  "children": [
+    {
+      "external_id": "child:US-093-ac-7",
+      "name": "US-093 - AC7: Kiểm chứng hồi quy WingsGo, WingSide và WingsGroup",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-6",
+      "name": "US-093 - AC6: Kiểm chứng giao diện, a11y và kích thước trang",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-5",
+      "name": "US-093 - AC5: Kiểm chứng SEO, ngôn ngữ và cách ly site",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-4",
+      "name": "US-093 - AC4: Hiển thị lịch theo ngày và theo hành trình",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-3",
+      "name": "US-093 - AC3: Đồng bộ bộ lọc và URL của lịch khởi hành",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-2",
+      "name": "US-093 - AC2: Kiểm chứng giá, ưu đãi và ngữ cảnh giữ chỗ",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    },
+    {
+      "external_id": "child:US-093-ac-1",
+      "name": "US-093 - AC1: Hiển thị đủ lịch khởi hành theo ngày Việt Nam",
+      "state": "Đã bàn giao",
+      "start_date": "2026-10-30",
+      "target_date": "2026-10-31"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "year": 2026,
+    "preparedBy": "Codex — đối chiếu nguồn công khai chính thức",
+    "substituteHolidays": [
+      "2026-01-02",
+      "2026-04-27",
+      "2026-08-31"
+    ],
+    "sourceUrl": "https://baochinhphu.vn/bo-noi-vu-thong-bao-lich-nghi-tet-am-lich-va-nghi-le-quoc-khanh-nam-2026-102251017095507785.htm",
+    "confirmedBy": "Người dùng — xác nhận phương án khối cơ quan nhà nước",
+    "confirmedAt": "2026-11-04T14:51:11.861Z",
+    "holidays": [
+      "2026-01-01",
+      "2026-02-16",
+      "2026-02-17",
+      "2026-02-18",
+      "2026-02-19",
+      "2026-02-20",
+      "2026-04-26",
+      "2026-04-30",
+      "2026-05-01",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-11-24"
+    ]
+  },
+  {
+    "year": 2027,
+    "preparedBy": "Codex — đối chiếu nguồn công khai chính thức",
+    "substituteHolidays": [
+      "2027-02-09",
+      "2027-02-10",
+      "2027-05-03"
+    ],
+    "sourceUrl": "https://xaydungchinhsach.chinhphu.vn/de-xuat-2-phuong-an-nghi-tet-nguyen-dan-2027-tet-dinh-mui-11926080513033257.htm",
+    "confirmedBy": "Người dùng — xác nhận phương án khối cơ quan nhà nước",
+    "confirmedAt": "2026-11-04T14:51:11.861Z",
+    "holidays": [
+      "2027-01-01",
+      "2027-02-04",
+      "2027-02-05",
+      "2027-02-06",
+      "2027-02-07",
+      "2027-02-08",
+      "2027-04-16",
+      "2027-04-30",
+      "2027-05-01",
+      "2027-09-02",
+      "2027-09-03",
+      "2027-11-24"
+    ]
+  }
+]

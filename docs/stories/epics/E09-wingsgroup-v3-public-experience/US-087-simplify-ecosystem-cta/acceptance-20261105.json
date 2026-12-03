@@ -1,0 +1,30 @@
+{
+  "story": "US-087",
+  "run": {
+    "checkedAt": "2026-11-05T15:24:54.439Z",
+    "databaseEngine": "postgresql",
+    "pageID": "3",
+    "baselineVersionID": "297",
+    "savedVersionID": "300",
+    "invalidURLsRejected": 6
+  },
+  "combinedSuite": {
+    "stories": [
+      "US-087",
+      "US-092"
+    ],
+    "passed": 7,
+    "us087Scenarios": 1
+  },
+  "historicalRowsCompared": 10,
+  "historicalRowsUnchanged": true,
+  "historicalRowsSHA256": "56468d35a634c03860e0dad1dbe63e2bf2870d2fe3b945ce7c389315c3fb50c5",
+  "review": "GO for engineering story closure",
+  "knownSuiteLimitation": "The full integration run still reported baseline governance expectations outside this scope.",
+  "originals": {
+    "acceptance-final-r3.log": "2a26e6351124dcadbc1b6297ae271666b64acd561772b41796eb1b4c59e4e3e8",
+    "completion-report.md": "8ccdc1adc4de2da7c02c54ca7b79c6f0527efc0c8c1faaad96e201592e356be1",
+    "codex-closure-review.md": "a9b6665df6cd0350e15ef12f886f3a78e3288c98a625624e681f02ae7b4496e3"
+  },
+  "archiveDirectory": "master-integration-20261123/archive/us092-us087-completion-20261105"
+}

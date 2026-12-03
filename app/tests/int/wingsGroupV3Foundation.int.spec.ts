@@ -124,7 +124,7 @@ describe('WingsGroup v3 Payload foundation', () => {
           originalDoc: { governance: before },
           req: { user: { role: 'editor' } },
         } as never),
-      ).rejects.toThrow(/super-admin/)
+      ).rejects.toMatchObject({ status: 403, message: expect.stringMatching(/super-admin/) })
     }
   })
 

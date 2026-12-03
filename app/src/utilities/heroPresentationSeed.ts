@@ -142,10 +142,11 @@ export const siteHeroPresentationAssignments: Record<
 export async function ensureHeroPresentationPresetSeeds(
   payload: Payload,
   req: PayloadRequest,
+  presets: readonly HeroPresentationPresetSeed[] = heroPresentationPresetSeeds,
 ): Promise<Record<string, number>> {
   const presetIDs: Record<string, number> = {}
 
-  for (const preset of heroPresentationPresetSeeds) {
+  for (const preset of presets) {
     const existing = await payload.find({
       collection: 'hero-presentation-presets',
       depth: 0,

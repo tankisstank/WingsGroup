@@ -432,13 +432,13 @@ describe('E09 local preview correction 3', () => {
           if (!filename) throw new Error('real Payload server found no governed media')
           const mediaCollection = payload.config.collections.find((collection) => collection.slug === 'media')
           const response = await mediaCollection.upload.handlers[0]({}, { doc: media[0], params: { collection: 'media', filename } })
-          console.log(JSON.stringify({ count: media.length, status: response.status, bytes: (await response.arrayBuffer()).byteLength }))
+          console.log(JSON.stringify({ count: media.length, status: response.status, bytes: (await response.arrayBuffer()).byteLength, autoGenerate: payload.config.typescript.autoGenerate }))
           await payload.destroy()
         `,
         environment,
       )
       expect(server.status, server.stderr).toBe(0)
-      expect(parseJSONOutput(server.stdout)).toMatchObject({ count: 13, status: 200 })
+      expect(parseJSONOutput(server.stdout)).toMatchObject({ count: 13, status: 200, autoGenerate: false })
 
       const denied = await runNode(
         `

@@ -15,7 +15,7 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https:",
   "font-src 'self' data: https:",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://utt.impactcdn.com",
   "connect-src 'self' https: wss:",
   "worker-src 'self' blob:",
   "frame-src 'self' https:",

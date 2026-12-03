@@ -1,0 +1,13 @@
+{
+  "releaseSha": "8efdbbf74bef99dad68c478b74699e5ea73bf3bd",
+  "appImageID": "sha256:3acc4453df1e9ba985e449edcaff520ff568cfbe0033acb7d5b221abfe195149",
+  "opsImageID": "sha256:13c723d91ee97c9d2841b9e2f504a5b5fe64d55a27ecfa1224dfb4c57d2c9c85",
+  "appliedMigrations": 52,
+  "pendingMigrations": 0,
+  "migrationWriteSkipped": "Existing dev sentinel prompts for destructive reset; all candidate migrations already applied",
+  "backupSha256": "2eb3d1dd34f5a6b0ddc7e8a74653bc50c481873b7907865611fb7b8b9a413c26",
+  "restoreEvidenceSha256": "b8a50f1c74858c15974034b467127cb1f09536c489b1230e813cb9654fbbb6a9",
+  "restoreStatus": "ok",
+  "databaseName": "wingstravel",
+  "releaseBoundBackup": true
+}

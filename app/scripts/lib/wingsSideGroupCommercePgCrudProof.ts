@@ -311,7 +311,7 @@ try {
       collection: 'tour-products',
       context: { disableRevalidate: true },
       data: {
-        _status: 'published',
+        _status: 'draft',
         durationDays: 1,
         durationNights: 0,
         itineraryDays: [{ dayNumber: 1, summary: 'Ephemeral filler.', title: 'Filler day' }],
@@ -331,7 +331,42 @@ try {
     }
   }
 
+  const tourParent = await payload.create({
+    collection: 'pages',
+    context: { disableRevalidate: true },
+    data: {
+      _status: 'draft',
+      title: 'Tours',
+      slug: 'tour',
+      pathname: '/tour',
+      site: site.id,
+      hero: { type: 'none' },
+      layout: [{ blockType: 'content', columns: [] }],
+    },
+    draft: true,
+    locale: 'en',
+    overrideAccess: true,
+    req,
+  })
   for (const locked of manifest.products) {
+    const slug = `group-commerce-${locked.productId}-${suffix}`
+    const wrapper = await payload.create({
+      collection: 'pages',
+      context: { disableRevalidate: true },
+      data: {
+        _status: 'published',
+        title: `Group commerce product ${locked.productId}`,
+        slug,
+        pathname: `/tour/${slug}`,
+        site: site.id,
+        parentPage: tourParent.id,
+        hero: { type: 'none' },
+        layout: [{ blockType: 'content', columns: [] }],
+      },
+      locale: 'en',
+      overrideAccess: true,
+      req,
+    })
     const product = await payload.create({
       collection: 'tour-products',
       context: { disableRevalidate: true },
@@ -343,7 +378,8 @@ try {
         itineraryDays: [{ dayNumber: 1, summary: 'Scoped proof day.', title: 'Proof day' }],
         market: 'vietnam',
         site: site.id,
-        slug: `group-commerce-${locked.productId}-${suffix}`,
+        slug,
+        wrapperPage: wrapper.id,
         sourceProvenance: {
           importBatchId: manifest.batchId,
           sourceId: locked.sourceId,

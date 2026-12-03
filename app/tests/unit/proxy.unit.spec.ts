@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { webcrypto } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -13,6 +14,7 @@ import {
   WINGSGROUP_LOCAL_PREVIEW_GRANT_COOKIE,
 } from '@/wingsgroup/localPreview'
 import { loadMultisiteAuditInventory } from '../helpers/multisiteAuditInventory'
+import { mintPreviewHandoff, PREVIEW_HANDOFF_COOKIE } from '@/utilities/previewHandoff'
 
 const overriddenRequestHeaders = (response: Response): Headers => {
   const headers = new Headers()
@@ -45,12 +47,42 @@ describe('tenant proxy rewrites', () => {
     vi.stubEnv('SITE_CONTEXT_SECRET', 'proxy-test-context-secret')
   })
 
+  it('marks only an authorized production preview frame as noindex and no-store', async () => {
+    vi.stubGlobal('crypto', webcrypto)
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('PREVIEW_HANDOFF_SECRET', 'proxy-preview-index-test')
+    vi.stubEnv('PREVIEW_PUBLIC_ORIGINS', 'wings-go=https://wingsgo.vn')
+    const token = await mintPreviewHandoff({
+      collection: 'pages', documentID: '501', siteCode: 'wings-go', locale: 'en',
+      defaultLocale: 'vi', path: '/preview-test', mode: 'published',
+    })
+    expect(token).not.toBeNull()
+    const request = (cookie?: string, referer = 'https://wingsgroup.vn/admin/collections/pages/501') =>
+      new NextRequest('https://wingsgo.vn/en/preview-test', {
+        headers: { host: 'wingsgo.vn', referer, ...(cookie ? { cookie } : {}) },
+      })
+    const authorized = await proxy(request(`${PREVIEW_HANDOFF_COOKIE}=${token}`))
+    expect(authorized.status).toBe(200)
+    expect(authorized.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    expect(authorized.headers.get('cache-control')).toBe('private, no-store')
+    expect(authorized.headers.get('content-security-policy')).toContain('https://wingsgroup.vn')
+    for (const response of [
+      await proxy(request()),
+      await proxy(request(`${PREVIEW_HANDOFF_COOKIE}=forged`)),
+      await proxy(request(`${PREVIEW_HANDOFF_COOKIE}=${token}`, 'https://evil.test/')),
+    ]) {
+      expect(response.headers.get('x-robots-tag')).toBeNull()
+      expect(response.headers.get('content-security-policy')).toBeNull()
+    }
+  })
+
   it('runs the signed tenant-context proxy for the WingsGo catalog API', () => {
     expect(config.matcher).toContain('/api/wingsgo/tour-catalog')
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 
   const signedAliasHeaders = async (): Promise<Headers> =>
@@ -152,7 +184,7 @@ describe('tenant proxy rewrites', () => {
 
   it('returns an exact 301 for an auto-created tour slug redirect', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL) => new Response(JSON.stringify({
-      docs: [{ to: { type: 'custom', url: '/tour/new-slug' }, type: '301' }],
+      action: 'redirect', target: '/tour/new-slug',
     }), { headers: { 'content-type': 'application/json' }, status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -163,7 +195,8 @@ describe('tenant proxy rewrites', () => {
 
       expect(response.status).toBe(301)
       expect(response.headers.get('location')).toBe('https://wingsgo.vn/tour/new-slug')
-      expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/redirects?')
+      expect(response.headers.get('cache-control')).toBe('private, no-store')
+      expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/api\/internal-public-tour-route$/u)
     } finally {
       vi.unstubAllGlobals()
     }

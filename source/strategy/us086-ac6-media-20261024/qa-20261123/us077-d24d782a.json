@@ -1,0 +1,125 @@
+{
+  "scope": "Isolated ARM64 application layer; PostgreSQL/Redis clone per viewport; QA reverse proxy supplies socket-derived client IP. Outbound email disabled.",
+  "runs": [
+    {
+      "browser": {
+        "width": 1440,
+        "browser": "142.0.7444.59",
+        "tour": 127,
+        "departure": 198,
+        "submit": 202,
+        "secondTour": 121,
+        "contactPrefilled": true,
+        "contactSubmit": 202,
+        "contactSuccessVisible": true,
+        "invalidPhoneRejected": true,
+        "pageErrors": 0
+      },
+      "artifact": {
+        "revision": "d24d782a30addd34e19fa16e918f9785b79969be",
+        "packagedImage": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+        "appLayer": "sha256:080057f9788ef0c59701d72c2027872534edd562f030cbd50389bc00375a9c37",
+        "scriptSha": "dee5e3738ceb5ed5a947ad53a021814157e1e0f3f3d77d207e78671f6fa2f264"
+      },
+      "rows": [
+        {
+          "marker": "AC6-CONTACT-1440",
+          "site": "wings-go",
+          "form": 16,
+          "tour": null,
+          "departure": null
+        },
+        {
+          "marker": "AC6-QA-1440",
+          "site": "wings-go",
+          "form": 16,
+          "tour": "127",
+          "departure": "198"
+        }
+      ],
+      "readiness": {
+        "code": 503,
+        "checks": {
+          "database": "up",
+          "leadDelivery": "misconfigured",
+          "redis": "up"
+        }
+      },
+      "cleanup": {
+        "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+        "cleaned": true,
+        "productionStable": true
+      },
+      "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00",
+      "log": "qa-210439.log",
+      "sha256": "080a93a189b6043ea03284261de10e5202bf1e0b536644a92cb9497367007ed9"
+    },
+    {
+      "browser": {
+        "width": 390,
+        "browser": "142.0.7444.59",
+        "tour": 127,
+        "departure": 198,
+        "submit": 202,
+        "secondTour": 121,
+        "contactPrefilled": true,
+        "contactSubmit": 202,
+        "contactSuccessVisible": true,
+        "invalidPhoneRejected": true,
+        "pageErrors": 0
+      },
+      "artifact": {
+        "revision": "d24d782a30addd34e19fa16e918f9785b79969be",
+        "packagedImage": "sha256:6e647de989ccd656d7e9da0a37ad128a4fb2e86542bad3e61cdebbd5b85aeda3",
+        "appLayer": "sha256:080057f9788ef0c59701d72c2027872534edd562f030cbd50389bc00375a9c37",
+        "scriptSha": "513c3c2c541df18f0fb0d7095aadadfee9eedfc39b28887139769f2262268650"
+      },
+      "rows": [
+        {
+          "marker": "AC6-CONTACT-390",
+          "site": "wings-go",
+          "form": 16,
+          "tour": null,
+          "departure": null
+        },
+        {
+          "marker": "AC6-QA-390",
+          "site": "wings-go",
+          "form": 16,
+          "tour": "127",
+          "departure": "198"
+        }
+      ],
+      "readiness": {
+        "code": 503,
+        "checks": {
+          "database": "up",
+          "leadDelivery": "misconfigured",
+          "redis": "up"
+        }
+      },
+      "cleanup": {
+        "sha": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+        "cleaned": true,
+        "productionStable": true
+      },
+      "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00",
+      "log": "qa-210539.log",
+      "sha256": "ee3c778728a82e4b692258390276c76ab0ca597f1a233e715fed71d9f7a88e2c"
+    }
+  ],
+  "priorAttempts": [
+    {
+      "log": "qa-210039.log",
+      "finding": "Mobile accepted both leads. Third submission in the shared fixture returned 503. QA has no configured Turnstile challenge; the submission route requires one after two requests. No production conclusion."
+    },
+    {
+      "log": "qa-210251.log",
+      "finding": "Direct-to-app test without ingress returned 400. Final runs pass through an isolated proxy supplying the browser connection address."
+    }
+  ],
+  "limits": [
+    "No SMTP delivery or challenge-provider verification",
+    "No production writes, CDN cutover or Safari iOS test"
+  ]
+}

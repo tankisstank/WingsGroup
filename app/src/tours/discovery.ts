@@ -4,6 +4,7 @@ import type { Payload, Where } from 'payload'
 
 import type { Site } from '@/payload-types'
 import { logOperationalEvent } from '@/observability'
+import { queryPageByPath } from '@/utilities/cmsPageQuery'
 import { getCurrentSite } from '@/utilities/siteContext'
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
 
@@ -23,6 +24,7 @@ import {
   type DiscoveryTourDoc,
   type RelationID,
 } from './discoveryCore'
+import { hydrateWingsSideHomeCuration, projectWingsSideHomeCuration } from './homeCuration'
 import { destinationLabels, styleLabels, type WingSideJourneyLocale } from './journeysCopy'
 
 export * from './discoveryCore'
@@ -149,26 +151,39 @@ const queryDiscoveryCards = async ({
 
   const candidateTours = result.docs as DiscoveryTourDoc[]
   const tourIDs = candidateTours.map((tour) => tour.id).filter((id): id is RelationID => id != null)
-  const departures = tourIDs.length
-    ? await payload.find({
-        collection: tourDeparturesCollection,
-        depth: 0,
-        draft: false,
-        fallbackLocale: 'en',
-        limit: 1000,
-        locale,
-        overrideAccess: false,
-        pagination: false,
-        where: { and: [{ site: { equals: site.id } }, { tourProduct: { in: tourIDs } }] },
-      })
-    : { docs: [] }
-  const departuresByTour = new Map<string, DiscoveryTourDoc['activeDepartures']>()
-  for (const departure of departures.docs as NonNullable<DiscoveryTourDoc['activeDepartures']>) {
-    const productID = typeof departure.tourProduct === 'object' ? departure.tourProduct?.id : departure.tourProduct
-    if (productID == null) continue
-    const existing = departuresByTour.get(String(productID)) || []
-    existing.push(departure)
-    departuresByTour.set(String(productID), existing)
+  const departuresByTour = new Map<string, NonNullable<DiscoveryTourDoc['activeDepartures']>>()
+  const now = new Date().toISOString()
+  for (let page = 1; tourIDs.length > 0; page += 1) {
+    const batch = await payload.find({
+      collection: tourDeparturesCollection,
+      depth: 0,
+      draft: false,
+      fallbackLocale: false,
+      locale,
+      limit: 250,
+      page,
+      sort: 'id',
+      overrideAccess: false,
+      where: { and: [
+        { site: { equals: site.id } },
+        { tourProduct: { in: tourIDs } },
+        { _status: { equals: 'published' } },
+        { departureDate: { greater_than: now } },
+        { verifiedAt: { less_than_equal: now } },
+        { expiresAt: { greater_than: now } },
+        { availabilityStatus: { in: ['open', 'limited'] } },
+        { priceBasis: { equals: 'per-person' } },
+        { priceFrom: { greater_than: 0 } },
+      ] },
+    })
+    for (const departure of batch.docs as NonNullable<DiscoveryTourDoc['activeDepartures']>) {
+      const productID = getRelationID(departure.tourProduct)
+      if (productID == null) continue
+      const existing = departuresByTour.get(String(productID)) || []
+      existing.push(departure)
+      departuresByTour.set(String(productID), existing)
+    }
+    if (!batch.hasNextPage) break
   }
   const withDepartures = candidateTours.map((tour) => ({
     ...tour,
@@ -281,7 +296,23 @@ export const getWingSideDiscoveryContext = async ({
   }
 
   const payload = await getPayload({ config: configPromise })
-  const exactItems = await queryDiscoveryCards({ locale, limit, payload, query: safeQuery, site })
+  const [cards, homePage] = await Promise.all([
+    queryDiscoveryCards({ locale, limit, payload, query: safeQuery, site }),
+    queryPageByPath({ requestedPath: '/', locale, depth: 0, publishedOnly: true }),
+  ])
+  const config = homePage && 'wingsSideHiFi' in homePage ? homePage.wingsSideHiFi : undefined
+  const featuredJourneySelections = config?.enabled && config.routeVariant === 'home'
+    ? config.home?.featuredJourneySelections
+    : undefined
+  const featuredIDs = new Set<string>()
+  if (cards.length && featuredJourneySelections?.length) {
+    const home = await hydrateWingsSideHomeCuration({
+      home: { featuredJourneySelections }, locale, pageSite: site, payload,
+    })
+    const projection = projectWingsSideHomeCuration({ home, locale, pageSite: site })
+    for (const tour of projection.featuredJourneys) featuredIDs.add(String(tour.id))
+  }
+  const exactItems = cards.map((card) => ({ ...card, featured: featuredIDs.has(String(card.id)) }))
   if (exactItems.length > 0 || serializeDiscoveryQuery(safeQuery) === '') {
     const context = {
       query,

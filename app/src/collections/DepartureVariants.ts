@@ -1,9 +1,11 @@
+import { syncVideoAfterChange, syncVideoAfterDelete } from '@/tourVideo/queue'
 import type { CollectionConfig } from 'payload'
 
-import { contentCreateAccess, contentDeleteAccess } from '@/access/roles'
-import { enforceSiteAccess, siteScopedAccess, siteScopedOrAnyone } from '@/access/siteScope'
+import { contentCreateAccess } from '@/access/roles'
+import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScopedOrAnyone } from '@/access/siteScope'
 import { sameSiteFilterOptions, siteField } from '@/fields/site'
 import { adminGroups, adminLabel } from '@/utilities/adminLabels'
+import { lockTourAuthoringOperation } from '@/tours/authoringLock'
 
 import {
   revalidateTourVariant,
@@ -14,7 +16,7 @@ export const DepartureVariants: CollectionConfig = {
   slug: 'departure-variants',
   access: {
     create: contentCreateAccess,
-    delete: contentDeleteAccess,
+    delete: siteManagerScopedAccess(),
     read: siteScopedOrAnyone(),
     update: siteScopedAccess(),
   },
@@ -307,8 +309,9 @@ export const DepartureVariants: CollectionConfig = {
     singular: adminLabel('Departure Variant', 'Departure Variant'),
   },
   hooks: {
-    afterChange: [revalidateTourVariant],
-    afterDelete: [revalidateTourVariantDelete],
+    afterChange: [syncVideoAfterChange, revalidateTourVariant],
+    afterDelete: [syncVideoAfterDelete, revalidateTourVariantDelete],
+    beforeOperation: [lockTourAuthoringOperation],
     beforeChange: [enforceSiteAccess],
   },
 }

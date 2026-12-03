@@ -8,6 +8,13 @@ import type { Media as MediaDocument } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import type { HeroPresentationProps, HeroVideoConfig } from './types'
 
+const hasVisibleArea = (el: HTMLElement | null) => {
+  if (!el) return false
+  const rect = el.getBoundingClientRect()
+  return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight &&
+    rect.right > 0 && rect.left < window.innerWidth
+}
+
 export const asMediaDocument = (value: unknown): MediaDocument | null =>
   value && typeof value === 'object' && ('url' in value || 'filename' in value || 'id' in value)
     ? (value as MediaDocument)
@@ -57,13 +64,14 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const fallbackMediaDoc = asMediaDocument(media)
 
   // Legacy fallback: if video fields are empty, check media prop
-  const resolvedDesktop = desktopDoc || (isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
-  const resolvedMobile = mobileDoc || resolvedDesktop
+  const resolvedDesktop = isVideoMedia(desktopDoc) ? desktopDoc : (isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
+  const resolvedMobile = isVideoMedia(mobileDoc) ? mobileDoc : resolvedDesktop
 
   // Poster resolution: video.poster preferred; if missing and media is image, fallback to media
-  const posterDoc =
-    asMediaDocument(video?.poster) ||
-    (!isVideoMedia(fallbackMediaDoc) ? fallbackMediaDoc : null)
+  const posterDoc = [asMediaDocument(video?.poster), fallbackMediaDoc].find(doc => doc && (
+    doc.mimeType ? doc.mimeType.toLowerCase().startsWith('image/') :
+      /\.(avif|webp|jpe?g|png|gif|svg|bmp|ico)(?:[?#]|$)/i.test(doc.filename || doc.url || '')
+  )) ?? null
 
   const posterKey = posterDoc
     ? `${posterDoc.id ?? ''}:${posterDoc.url ?? posterDoc.filename ?? ''}:${posterDoc.updatedAt ?? ''}`
@@ -75,7 +83,11 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const [isMobile, setIsMobile] = useState(false)
 
   const [isIntersecting, setIsIntersecting] = useState(false)
+  const [pageVisible, setPageVisible] = useState(false)
+  const [idleUrl, setIdleUrl] = useState<string | null>(null)
+  const [manualRequest, setManualRequest] = useState<{ url: string; reduceMotion: boolean; saveData: boolean } | null>(null)
   const [settledPosterKey, setSettledPosterKey] = useState<string | null>(posterKey === null ? '__no_poster__' : null)
+  const [loadedPosterKey, setLoadedPosterKey] = useState<string | null>(null)
   const [failedPosterKey, setFailedPosterKey] = useState<string | null>(null)
 
   // Derived poster error: true only if current posterKey explicitly matches the failed key
@@ -87,7 +99,6 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const [hasFatalError, setHasFatalError] = useState(false)
   const [hasRenderableFrame, setHasRenderableFrame] = useState(false)
   const [isPlaying, setIsPlaying] = useState(true)
-  const [isUserPaused, setIsUserPaused] = useState(false)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -102,6 +113,13 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       controller.isMounted = false
       controller.generation++
     }
+  }, [])
+
+  useEffect(() => {
+    const update = () => setPageVisible(document.visibilityState !== 'hidden')
+    update()
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
   }, [])
 
   // 1. Client policy & viewport inspection (never runs on SSR)
@@ -171,55 +189,44 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return
     const el = containerRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsIntersecting(true)
-      return
+    if (!el) return
+    if (typeof IntersectionObserver === 'undefined') {
+      const update = () => setIsIntersecting(hasVisibleArea(el))
+      update()
+      window.addEventListener('scroll', update, { capture: true, passive: true })
+      window.addEventListener('resize', update)
+      return () => {
+        window.removeEventListener('scroll', update, true)
+        window.removeEventListener('resize', update)
+      }
     }
 
+    let wasEmpty = false
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0]
         if (!entry) return
-        const inView = Boolean(entry.isIntersecting)
+        wasEmpty = entry.boundingClientRect.width === 0 || entry.boundingClientRect.height === 0
+        const inView = entry.isIntersecting && entry.intersectionRatio >= 0.001 &&
+          entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0
         setIsIntersecting(inView)
 
-        if (inView) {
-          const videoEl = videoRef.current
-          if (videoEl && !isUserPausedRef.current) {
-            const generation = ++playControllerRef.current.generation
-            const playPromise = videoEl.play()
-            if (playPromise !== undefined) {
-              playPromise
-                .then(() => {
-                  if (playControllerRef.current.generation === generation && playControllerRef.current.isMounted) {
-                    setIsPlaying(true)
-                  }
-                })
-                .catch(() => {
-                  if (playControllerRef.current.generation === generation && playControllerRef.current.isMounted) {
-                    setIsPlaying(false)
-                  }
-                })
-            } else {
-              setIsPlaying(true)
-            }
-          }
-        } else {
-          // Offscreen: invalidate any pending play promises, pause playback, preserve user pause preference
-          playControllerRef.current.generation++
-          const videoEl = videoRef.current
-          if (videoEl) {
-            videoEl.pause()
-            setIsPlaying(false)
-          }
-        }
       },
-      { rootMargin: '200px 0px' },
+      { threshold: 0.001 },
     )
     observer.observe(el)
+    // A collapsed intersecting target can have ratio 1 both before and after expansion.
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+      if (wasEmpty && hasVisibleArea(el)) {
+        observer.unobserve(el)
+        observer.observe(el)
+      }
+    })
+    resize?.observe(el)
 
     return () => {
       observer.disconnect()
+      resize?.disconnect()
     }
   }, [])
 
@@ -230,33 +237,32 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       return
     }
 
-    const currentKey = posterKey
     const img = containerRef.current?.querySelector('img')
-    if (img) {
-      if (img.complete) {
-        if (img.naturalWidth === 0 && img.src) {
-          setFailedPosterKey(currentKey)
-          setSettledPosterKey(currentKey)
-        } else {
-          setSettledPosterKey(currentKey)
-        }
-      } else {
-        const handleLoad = () => {
-          setSettledPosterKey(currentKey)
-        }
-        const handleError = () => {
-          setFailedPosterKey(currentKey)
-          setSettledPosterKey(currentKey)
-        }
-        img.addEventListener('load', handleLoad, { once: true })
-        img.addEventListener('error', handleError, { once: true })
-        return () => {
-          img.removeEventListener('load', handleLoad)
-          img.removeEventListener('error', handleError)
-        }
-      }
+    if (!img) return
+    let cancelled = false
+    const settle = () => {
+      if (!cancelled) setSettledPosterKey(posterKey)
     }
-  }, [posterKey])
+    const fail = () => {
+      if (!cancelled) setFailedPosterKey(posterKey)
+      settle()
+    }
+    const decode = () => {
+      if (typeof img.decode === 'function') img.decode().then(settle, fail)
+      else settle()
+    }
+    if (img.complete && img.src && !img.naturalWidth) fail()
+    else if (img.complete || loadedPosterKey === posterKey) decode()
+    else {
+      img.addEventListener('load', decode, { once: true })
+      img.addEventListener('error', fail, { once: true })
+    }
+    return () => {
+      cancelled = true
+      img.removeEventListener('load', decode)
+      img.removeEventListener('error', fail)
+    }
+  }, [posterKey, loadedPosterKey])
 
   // Choose exactly ONE active source per viewport to prevent double-fetching desktop + mobile
   const activeDoc = isMobile ? (resolvedMobile || resolvedDesktop) : (resolvedDesktop || resolvedMobile)
@@ -274,27 +280,51 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
     setHasRenderableFrame(false)
   }, [activeUrl])
 
-  // Attach video source ONLY after:
-  // - Client policy settled (not on SSR, motion check completed, SaveData check completed)
-  // - Hero element is currently intersecting viewport (never attach or buffer offscreen)
-  // - Poster is decoded/ready (no empty box, no premature stream)
-  // - Motion is allowed & SaveData is false & no fatal playback error
-  const shouldAttachSource = Boolean(
-    isPolicySettled &&
-    isIntersecting &&
-    isPosterReady &&
-    activeUrl &&
-    !reduceMotion &&
-    !saveData &&
-    !hasFatalError,
-  )
+  const canPrepare = Boolean(isPolicySettled && pageVisible && isIntersecting && isPosterReady && activeUrl && !hasFatalError)
+  const manualOnly = reduceMotion || saveData
+  useEffect(() => { setManualRequest(null) }, [activeUrl, reduceMotion, saveData])
+  useEffect(() => {
+    setIdleUrl(null)
+    if (!canPrepare || manualOnly || !activeUrl) return
+
+    let frame: number | undefined
+    let idle: number | undefined
+    let timer: number | undefined
+    const schedule = () => {
+      frame = window.requestAnimationFrame(() => {
+        const ready = () => {
+          if (hasVisibleArea(containerRef.current)) setIdleUrl(activeUrl)
+          else setIsIntersecting(false)
+        }
+        if (typeof window.requestIdleCallback === 'function') {
+          idle = window.requestIdleCallback(ready, { timeout: 1000 })
+        } else {
+          timer = window.setTimeout(ready, 0)
+        }
+      })
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule, { once: true })
+    else schedule()
+    return () => {
+      document.removeEventListener('DOMContentLoaded', schedule)
+      if (frame !== undefined) window.cancelAnimationFrame(frame)
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+      if (timer !== undefined) window.clearTimeout(timer)
+    }
+  }, [activeUrl, canPrepare, manualOnly])
+  const userRequested = manualRequest?.url === activeUrl && manualRequest?.reduceMotion === reduceMotion && manualRequest?.saveData === saveData
+  const shouldAttachSource = canPrepare && (userRequested || (!manualOnly && idleUrl === activeUrl))
 
   // Autoplay handler with promise rejection guard & race-condition cancellation
   useEffect(() => {
     let isCancelled = false
     const controller = playControllerRef.current
     const generation = ++controller.generation
-    if (!shouldAttachSource || !activeUrl) return
+    if (!shouldAttachSource || !activeUrl) {
+      setHasRenderableFrame(false)
+      setIsPlaying(false)
+      return
+    }
 
     // If user explicitly paused, preserve user pause preference across source/viewport swaps
     if (isUserPausedRef.current) {
@@ -336,17 +366,20 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
 
   const togglePlayback = () => {
     const videoEl = videoRef.current
+    if (!shouldAttachSource && canPrepare && activeUrl) {
+      isUserPausedRef.current = false
+      setManualRequest({ url: activeUrl, reduceMotion, saveData })
+      return
+    }
 
     if (isPlaying) {
       isUserPausedRef.current = true
-      setIsUserPaused(true)
       if (videoEl) {
         videoEl.pause()
       }
       setIsPlaying(false)
     } else {
       isUserPausedRef.current = false
-      setIsUserPaused(false)
       if (videoEl) {
         const generation = ++playControllerRef.current.generation
         const playPromise = videoEl.play()
@@ -377,7 +410,8 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
   const playLabel = isEn ? 'Play hero video' : 'Phát video hero'
 
   // The poster remains visible until a video frame can render (loadeddata/playing) and is actively playing
-  const isPosterCovered = Boolean(hasRenderableFrame && isPlaying && !hasFatalError)
+  const isPosterCovered = Boolean(shouldAttachSource && hasRenderableFrame && isPlaying && !hasFatalError)
+  const controlIsPlaying = shouldAttachSource && isPlaying
 
   return (
     <div
@@ -404,7 +438,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
             }}
             onLoad={() => {
               if (posterKey) {
-                setSettledPosterKey(posterKey)
+                setLoadedPosterKey(posterKey)
               }
             }}
             pictureClassName="absolute inset-0"
@@ -433,8 +467,7 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       {shouldAttachSource ? (
         <video
           aria-hidden="true"
-          autoPlay={!isUserPaused}
-          className={`relative z-10 h-full w-full ${fitClass} ${videoClassName}`}
+          className={`relative z-10 h-full w-full ${fitClass} ${isPosterCovered ? 'opacity-100' : 'opacity-0'} ${videoClassName}`}
           key={activeUrl}
           loop
           muted
@@ -464,15 +497,15 @@ export const ResponsiveHeroVideo: React.FC<ResponsiveHeroVideoProps> = ({
       {overlayNode}
 
       {/* 3. Accessible Pause / Play Toggle (outside aria-hidden) */}
-      {shouldAttachSource && showControls ? (
+      {canPrepare && (shouldAttachSource || manualOnly) && showControls ? (
         <button
-          aria-label={isPlaying ? pauseLabel : playLabel}
+          aria-label={controlIsPlaying ? pauseLabel : playLabel}
           className="pointer-events-auto absolute bottom-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white shadow-md backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           onClick={togglePlayback}
           type="button"
         >
-          {isPlaying ? <Pause aria-hidden="true" size={16} /> : <Play aria-hidden="true" size={16} />}
-          <span className="sr-only">{isPlaying ? pauseLabel : playLabel}</span>
+          {controlIsPlaying ? <Pause aria-hidden="true" size={16} /> : <Play aria-hidden="true" size={16} />}
+          <span className="sr-only">{controlIsPlaying ? pauseLabel : playLabel}</span>
         </button>
       ) : null}
     </div>

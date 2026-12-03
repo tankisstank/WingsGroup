@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Media } from '@/components/Media'
@@ -21,6 +22,45 @@ vi.mock('next/image', () => ({
 }))
 
 describe('Media & ImageMedia Tenant Delivery (AC6 WP1)', () => {
+  it.each(['wingside.vn', 'www.wingside.vn', 'wingsplus.vn', 'wingscare.wingsgroup.vn', 'wingspass.wingsgroup.vn'])(
+    'serves the absolute CMS fallback directly on %s',
+    (host) => {
+      const url = `https://${host}/media/tour-cover.webp`
+      const resource = { url, width: 640, height: 480, mimeType: 'image/webp', alt: 'Cover' } as MediaType
+      const { container } = render(<Media resource={resource} />)
+      const img = container.querySelector('img')
+      expect(img?.getAttribute('src')).toContain(url)
+      expect(img?.getAttribute('data-unoptimized')).toBe('true')
+    },
+  )
+
+  it.each(['avif', 'webp'] as const)('preloads only the first available %s source with the rendered slot size', (format) => {
+    const resource = {
+      url: '/media/cover.jpg',
+      updatedAt: '2026-11-22T00:00:00Z',
+      width: 1440,
+      height: 900,
+      sizes: {
+        ...(format === 'avif' && { 'wingsgroup-v3-960-avif': { filename: 'cover-960.avif', width: 960 } }),
+        'wingsgroup-v3-960-webp': { filename: 'cover-960.webp', width: 960 },
+      },
+    } as MediaType
+    const size = '(max-width: 768px) 67vw, 850px'
+    const page = (preloadResponsive: boolean) => new DOMParser().parseFromString(
+      renderToStaticMarkup(
+        <html><head /><body><Media preloadResponsive={preloadResponsive} priority resource={resource} size={size} /></body></html>,
+      ), 'text/html',
+    )
+    const doc = page(true)
+    const hints = doc.head.querySelectorAll('link[rel="preload"][as="image"][imagesrcset]')
+    expect(hints).toHaveLength(1)
+    expect(hints[0].getAttribute('type')).toBe(`image/${format}`)
+    expect(hints[0].getAttribute('imagesrcset')).toBe(doc.querySelector('picture source')?.getAttribute('srcset'))
+    expect(hints[0].getAttribute('imagesizes')).toBe(size)
+    expect(hints[0].hasAttribute('href')).toBe(false)
+    expect(page(false).head.querySelector('link[imagesrcset]')).toBeNull()
+  })
+
   it('does not render an empty image when no resource is available', () => {
     const { container } = render(<Media resource={null} />)
 

@@ -5,6 +5,7 @@ import { NextRequest } from 'next/server'
 import configPromise from '@payload-config'
 import { normalizeRelationID } from '@/access/roles'
 import { mintPreviewHandoff, type PreviewCollection } from '@/utilities/previewHandoff'
+import { getWingsGoPublicPath } from '@/utilities/wingsGoPageRoles'
 import { getProductionPreviewOrigin } from '@/utilities/previewOrigin'
 import {
   defaultSiteCode,
@@ -285,7 +286,9 @@ export async function GET(req: NextRequest): Promise<Response> {
   // The persisted document route is authoritative. Browser input can only
   // select the record; it cannot redirect the handoff to another path.
   const persistedPath = getCanonicalDocumentPath(collection, document)
-  const path = safePath(persistedPath || null)
+  const path = safePath(persistedPath && collection === 'pages'
+    ? getWingsGoPublicPath(site.code, persistedPath)
+    : persistedPath)
   if (!path) return new Response('Preview path is unavailable', { status: 409 })
 
   const handoff = await mintPreviewHandoff({

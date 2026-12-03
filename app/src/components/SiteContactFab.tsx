@@ -1,27 +1,82 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ProtectedEmailLink } from './ProtectedEmailLink'
+import { wingSideInternationalContacts } from '@/utilities/wingSideInternationalContacts'
 import type { HotlineItem } from '@/utilities/siteHotlines'
 import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotlines'
 import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
+import {
+  readSafeTourEnquiryContext,
+  sanitizeContextSource,
+  type TourEnquiryContext,
+} from '@/tours/enquiryContext'
+import { WingsGoContactRequest } from './WingsGoContactRequest'
+import { useSitePath } from '@/utilities/useSitePath'
+import { holdIdentity, type HoldAttempt } from './WingsGoHoldRequest/model'
 
 type Props = { locale?: string | null; siteCode?: string | null; hotlines?: HotlineItem[] }
 
 export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) => {
   const [open, setOpen] = useState(false)
+  const [clientReady, setClientReady] = useState(false)
   const [footerVisible, setFooterVisible] = useState(false)
+  const [requestContext, setRequestContext] = useState<TourEnquiryContext | null>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
+  const toSitePath = useSitePath()
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const dialogRef = useRef<HTMLElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const wasOpenRef = useRef(false)
+  const pendingHolds = useRef(new Map<string, HoldAttempt>())
   const isSupportedSite = siteCode === 'wings-go' || siteCode === 'wing-side'
   const isVi = locale === 'vi'
   const isWingsGo = siteCode === 'wings-go'
+  const isHold = isWingsGo && requestContext?.intent === 'hold-seat'
+  const requestClose = useCallback(() => {
+    if (isHold && dialogRef.current?.dispatchEvent(new Event('wingsgo-hold-close', { cancelable: true })) === false) return
+    setOpen(false)
+  }, [isHold])
   const contactPath = siteCode === 'wing-side' ? '/contact-us' : '/lien-he'
   const sharedZalo = isWingsGo ? getSharedZaloCTA(siteCode, locale) : null
   const resolvedHotlines =
     hotlines !== undefined ? hotlines : resolveSiteHotlines(undefined, siteCode)
+
+  useEffect(() => setClientReady(true), [])
+
+  useEffect(() => {
+    if (!isWingsGo) return
+    const openRequest = (event: MouseEvent) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return
+      const link =
+        event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+      if (
+        !link ||
+        link.closest('#site-contact-dialog') ||
+        link.target === '_blank' ||
+        link.hasAttribute('download')
+      )
+        return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin || !/\/lien-he\/?$/.test(url.pathname)) return
+      if (link.closest('nav') && !url.searchParams.has('intent')) return
+      if (!url.searchParams.has('intent') && !link.hasAttribute('data-wingsgo-contact')) return
+      event.preventDefault()
+      event.stopPropagation()
+      openerRef.current = link
+      const context = readSafeTourEnquiryContext(url.searchParams)
+      const pending = pendingHolds.current.get(holdIdentity(context))
+      setRequestContext({
+        ...(pending?.context || context),
+        intent: pending ? 'hold-seat' : context.intent || 'contact',
+        source: pending?.context.source || context.source || sanitizeContextSource(link.dataset.wingsgoContact) || 'page-cta',
+      })
+      setOpen(true)
+    }
+    document.addEventListener('click', openRequest, true)
+    return () => document.removeEventListener('click', openRequest, true)
+  }, [isWingsGo])
 
   useEffect(() => {
     if (!isWingsGo || typeof IntersectionObserver === 'undefined') return
@@ -36,30 +91,59 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
 
   useEffect(() => {
     if (!open) {
+      const dialog = dialogRef.current
+      if (dialog?.open) {
+        if (typeof dialog.close === 'function') dialog.close()
+        else dialog.removeAttribute('open')
+      }
       if (wasOpenRef.current) {
         wasOpenRef.current = false
-        const focusTarget = isWingsGo && footerVisible
-          ? document.querySelector<HTMLAnchorElement>('footer .wingsgo-footer__phone')
-          : triggerRef.current
-        ;(focusTarget || triggerRef.current)?.focus()
+        const focusTarget =
+          openerRef.current?.isConnected && !openerRef.current.matches(':disabled, [aria-disabled="true"]') && openerRef.current !== triggerRef.current
+            ? openerRef.current
+            : isHold
+              ? document.querySelector<HTMLElement>('#tour-departure-panel, main h1') || triggerRef.current
+              : isWingsGo && footerVisible
+              ? document.querySelector<HTMLAnchorElement>('footer .wingsgo-footer__phone')
+              : triggerRef.current
+        if (focusTarget && !focusTarget.matches('a,button,input,select,[tabindex]')) focusTarget.setAttribute('tabindex', '-1')
+        ;(focusTarget || triggerRef.current)?.focus({ preventScroll: true })
       }
       return
     }
     wasOpenRef.current = true
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
+    if (isHold) dialogRef.current?.querySelector<HTMLElement>('#site-contact-title')?.focus()
+    else dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const handleDialogKeys = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        setOpen(false)
+        requestClose()
         return
       }
       if (event.key !== 'Tab') return
 
       const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
       )
       if (!focusable?.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
+      const visible = Array.from(focusable).filter(
+        (element) => !element.closest('[hidden], [aria-hidden="true"]') && !element.matches(':disabled') &&
+          (!element.closest('details:not([open])') || element.tagName === 'SUMMARY'),
+      )
+      const first = visible[0]
+      const last = visible[visible.length - 1]
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first)?.focus()
+        return
+      }
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
         last?.focus()
@@ -69,8 +153,11 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
       }
     }
     document.addEventListener('keydown', handleDialogKeys)
-    return () => document.removeEventListener('keydown', handleDialogKeys)
-  }, [open, footerVisible, isWingsGo])
+    return () => {
+      document.removeEventListener('keydown', handleDialogKeys)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open, footerVisible, isWingsGo, isHold, requestClose])
 
   if (!isSupportedSite) return null
 
@@ -78,38 +165,75 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
     <>
       <button
         aria-expanded={open}
+        data-client-ready={clientReady ? 'true' : 'false'}
         aria-controls="site-contact-dialog"
         aria-haspopup="dialog"
         className="fixed bottom-20 right-4 sm:bottom-5 sm:right-5 z-[80] rounded-full bg-[var(--site-brand)] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-xl transition hover:scale-[1.02]"
         hidden={isWingsGo && footerVisible && !open}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          openerRef.current = triggerRef.current
+          if (isWingsGo) setRequestContext({ intent: 'contact', source: 'contact-widget' })
+          setOpen(true)
+        }}
         ref={triggerRef}
         type="button"
       >
         {isVi ? 'Liên hệ' : 'Contact us'}
       </button>
-      {open ? (
+      {open || requestContext ? (
         <div
           className="fixed inset-0 z-[90] flex items-end justify-end bg-slate-950/35 p-3 sm:items-center sm:justify-center sm:p-5"
+          hidden={!open}
           onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false)
+            if (event.target === event.currentTarget) requestClose()
           }}
         >
-          <section
+          <dialog
             aria-labelledby="site-contact-title"
+            aria-describedby={isHold ? 'site-contact-description' : undefined}
             aria-modal="true"
-            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 text-slate-950 shadow-2xl sm:max-h-[calc(100dvh-2.5rem)] sm:p-6"
+            className={isHold ? 'wingsgo-hold-dialog fixed inset-0 m-auto overflow-y-auto bg-white shadow-2xl backdrop:bg-slate-950/35' : 'fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl border-0 bg-white p-4 text-slate-950 shadow-2xl backdrop:bg-slate-950/35 sm:max-h-[calc(100dvh-2.5rem)] sm:p-6'}
             id="site-contact-dialog"
             ref={dialogRef}
             role="dialog"
+            onCancel={(event) => {
+              event.preventDefault()
+              requestClose()
+            }}
+            onClick={(event) => {
+              if (event.target !== event.currentTarget) return
+              const bounds = event.currentTarget.getBoundingClientRect()
+              if (
+                event.clientX < bounds.left ||
+                event.clientX > bounds.right ||
+                event.clientY < bounds.top ||
+                event.clientY > bounds.bottom
+              )
+                requestClose()
+            }}
           >
+            {isHold && requestContext ? <WingsGoContactRequest
+              active={open} context={requestContext} hotlines={resolvedHotlines}
+              key={JSON.stringify(requestContext)} locale={locale} onClose={requestClose}
+              onDismiss={() => setOpen(false)} pending={pendingHolds}
+            /> : <>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
                   {isVi ? 'Kết nối trực tiếp' : 'Direct contact'}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold" id="site-contact-title">
-                  {isVi ? 'Bạn cần hỗ trợ?' : 'How can we help?'}
+                  {requestContext?.intent === 'hold-seat'
+                    ? isVi
+                      ? 'Yêu cầu giữ chỗ'
+                      : 'Request a seat hold'
+                    : requestContext?.tourId || requestContext?.tourSlug
+                      ? isVi
+                        ? 'Hỏi về tour'
+                        : 'Tour enquiry'
+                      : isVi
+                        ? 'Bạn cần hỗ trợ?'
+                        : 'How can we help?'}
                 </h2>
               </div>
               <button
@@ -131,6 +255,18 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
                   ? 'The WingsGo team is ready to help with tours and departure dates.'
                   : 'The WingsSide team will receive your request and follow up.'}
             </p>
+            {isWingsGo && requestContext ? (
+              <WingsGoContactRequest
+                active={open}
+                context={requestContext}
+                hotlines={resolvedHotlines}
+                key={JSON.stringify(requestContext)}
+                locale={locale}
+                onClose={requestClose}
+                onDismiss={() => setOpen(false)}
+                pending={pendingHolds}
+              />
+            ) : null}
             <div className="mt-5 grid gap-3">
               {isWingsGo ? (
                 resolvedHotlines.map((item) => (
@@ -157,14 +293,15 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
                   </a>
                 ))
               ) : (
-                <a
-                  aria-label={isVi ? 'Gọi hotline 0912 910 101' : 'Call hotline 0912 910 101'}
-                  className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 font-medium hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
-                  href="tel:0912910101"
-                >
-                  <span aria-hidden="true">📞</span>
-                  <span>0912 910 101</span>
-                </a>
+                wingSideInternationalContacts(isVi ? 'Gọi' : 'Phone').map((channel) => (
+                  <a
+                    key={channel.href}
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 font-medium"
+                    href={channel.href}
+                  >
+                    {channel.label} {channel.value}
+                  </a>
+                ))
               )}
               {sharedZalo ? (
                 <a
@@ -194,12 +331,13 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
               </div>
               <a
                 className="inline-flex min-h-12 items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-center font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)]"
-                href={contactPath}
+                href={toSitePath(contactPath)}
               >
                 {isVi ? 'Mở trang liên hệ' : 'Open contact page'}
               </a>
             </div>
-          </section>
+            </>}
+          </dialog>
         </div>
       ) : null}
     </>

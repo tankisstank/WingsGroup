@@ -15,3 +15,7 @@
 ## Stop Conditions
 
 Không chạy thao tác DROP dữ liệu, ghi CMS production hoặc deploy trong US này. Nếu phát hiện cần migration phá hủy hoặc thay luồng multisite, ghi lại và xin quyết định trước bước đó. Không thay các validation proof/media không thuộc yêu cầu.
+
+## Completion — 2026-11-05
+
+Missing browser editor save/read and PostgreSQL version/history rehearsal completed. Combined US-087/US-092 acceptance 7/7; independent Codex GO; no schema/data/permission change or new deployment. See validation.md, audit.md and [US-087 acceptance record](acceptance-20261105.json).

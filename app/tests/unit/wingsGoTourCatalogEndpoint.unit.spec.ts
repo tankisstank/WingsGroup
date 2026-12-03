@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   getCurrentLocale: vi.fn(),
@@ -352,6 +352,7 @@ describe('WingsGo tour catalog endpoint', () => {
         id: (i + 1) * 10,
         pathname: `/tour/tour-${i + 1}`,
         site: 7,
+        title: `Tour ${i + 1}`,
       }))
       departuresDocs = Array.from({ length: 14 }, (_, i) => ({
         _status: 'published',
@@ -408,10 +409,17 @@ describe('WingsGo tour catalog endpoint', () => {
     }
 
     beforeEach(() => {
+      // Fixed November departures must not expire against the wall clock.
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
       queryWingsGoTourCatalog.mockImplementation(actualCatalog.queryWingsGoTourCatalog)
       getCurrentLocale.mockResolvedValue('vi')
       getCurrentSite.mockResolvedValue({ code: 'wings-go', id: 7 })
       setupFixtures()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
     })
 
     it('pages through real inventory via nextCursor without duplicates or featured cards in all', async () => {

@@ -36,16 +36,25 @@ const technicalSentencePatterns = technicalSentences.map(
     new RegExp(`(^|\\s+)${sentence.split(/\s+/u).map(escapeRegExp).join('\\s+')}(?=\\s+|$)`, 'giu'),
 )
 
-export const sanitizeWingSidePublicText = (value?: null | string): string => {
+export const sanitizeWingSidePublicText = (
+  value?: null | string,
+  { preserveLineBreaks = false } = {},
+): string => {
   let sanitized = String(value || '').normalize('NFKC')
   for (const pattern of technicalSentencePatterns) sanitized = sanitized.replace(pattern, '$1')
-  sanitized = sanitized
-    .split(/(?<=[.!?])\s+|\n+/u)
-    .filter((sentence) => !sourceBrandPattern.test(sentence))
-    .join(' ')
-  return sanitized
-    .replace(/([\p{Ll}\d][.!?])(?=\p{Lu})/gu, '$1 ')
-    .replace(/\s+/g, ' ')
+
+  const lines = preserveLineBreaks ? sanitized.split(/\r\n?|\n/u) : [sanitized]
+  return lines
+    .map((line) =>
+      line
+        .split(/(?<=[.!?])\s+|\n+/u)
+        .filter((sentence) => !sourceBrandPattern.test(sentence))
+        .join(' ')
+        .replace(/([\p{Ll}\d][.!?])(?=\p{Lu})/gu, '$1 ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .join('\n')
     .trim()
 }
 
@@ -501,6 +510,8 @@ export const normalizeWingSideConsultativeTour = <T extends LooseRecord>(
   const servicesSummary = asRecord(tour.servicesSummary)
   const routeViz = asRecord(tour.routeViz)
   const sanitizeField = (value: unknown) => sanitizeWingSidePublicText(asText(value)) || null
+  const sanitizeMultilineField = (value: unknown) =>
+    sanitizeWingSidePublicText(asText(value), { preserveLineBreaks: true }) || null
   const title = sanitizeField(tour.title)
   const inferredDestination = /northern|\bnorth\b/i.test(String(title || ''))
     ? 'Northern Vietnam'
@@ -534,9 +545,9 @@ export const normalizeWingSideConsultativeTour = <T extends LooseRecord>(
           totalDays: days.length,
           value: day.meals,
         }),
-        notes: sanitizeField(day.notes),
+        notes: sanitizeMultilineField(day.notes),
         route: sanitizeField(day.route),
-        summary: sanitizeField(day.summary),
+        summary: sanitizeMultilineField(day.summary),
         title: sanitizeField(day.title),
       }),
     ),

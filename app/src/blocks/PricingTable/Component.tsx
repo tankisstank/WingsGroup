@@ -30,7 +30,7 @@ export const PricingTableBlock: React.FC<PricingTableBlockProps> = ({
             >
               {item.featured ? <span className="layout-comparison__badge">Đề xuất</span> : null}
               <h3>
-                {item.link?.label && (item.link.url || item.link.reference) ? (
+                {item.enableLink && item.link?.label && (item.link.url || item.link.reference) ? (
                   <CMSLink appearance="inline" {...item.link}>
                     {item.title}
                   </CMSLink>
@@ -47,7 +47,7 @@ export const PricingTableBlock: React.FC<PricingTableBlockProps> = ({
                   ))}
                 </ul>
               ) : null}
-              {item.link?.label && (item.link.url || item.link.reference) ? (
+              {item.enableLink && item.link?.label && (item.link.url || item.link.reference) ? (
                 <div className="pt-1">
                   <CMSLink
                     appearance="default"
@@ -92,7 +92,7 @@ export const PricingTableBlock: React.FC<PricingTableBlockProps> = ({
             <article className="group grid gap-3 px-6 py-5 md:grid-cols-[2fr_1.2fr_1fr_1fr_auto] md:items-center md:gap-4" key={`${item.title}-${index}`}>
               <div>
                 <h3 className="text-lg font-semibold text-foreground">
-                  {item.link?.label && (item.link.url || item.link.reference) ? (
+                  {item.enableLink && item.link?.label && (item.link.url || item.link.reference) ? (
                     <CMSLink
                       appearance="inline"
                       {...item.link}
@@ -120,7 +120,7 @@ export const PricingTableBlock: React.FC<PricingTableBlockProps> = ({
                 {item.price}
               </div>
               <div>
-                {item.link?.label && (item.link.url || item.link.reference) ? (
+                {item.enableLink && item.link?.label && (item.link.url || item.link.reference) ? (
                   <CMSLink
                     appearance="default"
                     {...item.link}

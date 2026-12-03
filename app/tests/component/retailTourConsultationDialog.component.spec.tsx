@@ -21,6 +21,8 @@ vi.mock('@/components/SiteLink', () => ({
 
 // Mock HTMLDialogElement methods in jsdom
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
   HTMLDialogElement.prototype.showModal = vi.fn(function mockShowModal(this: HTMLDialogElement) {
     this.open = true
   })
@@ -31,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -54,7 +57,30 @@ const sampleDeparture = {
 }
 
 describe('RetailTourConsultationDialog Component (Phase 4)', () => {
-  it('renders snapshot card with tour details, departure info, and pax count', () => {
+  it.each([
+    ['2026-11-20T16:59:59Z', 12000000, 'hold-seat'],
+    ['2026-11-20T17:00:00Z', 12000000, 'inquiry'],
+    ['2026-11-20T16:59:59Z', 0, 'inquiry'],
+  ] as const)('uses the WingsGo booking rule at %s with price %i', async (now, priceFrom, intent) => {
+    vi.setSystemTime(new Date(now))
+    const departure = { ...sampleDeparture, priceFrom }
+    render(
+      <TourDepartureSelectionProvider initialDeparture={departure}>
+        <RetailTourConsultationDialog
+          isOpen
+          nextDeparture={departure}
+          onClose={vi.fn()}
+          siteCode="wings-go"
+          tour={baseTour}
+        />
+      </TourDepartureSelectionProvider>,
+    )
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy())
+    const href = document.querySelector<HTMLAnchorElement>('[data-od-id="consultation-form-cta"]')!.href
+    expect(new URL(href).searchParams.get('intent')).toBe(intent)
+  })
+
+  it('renders snapshot card with tour details, departure info, and pax count', async () => {
     const handleClose = vi.fn()
     render(
       <TourDepartureSelectionProvider
@@ -70,6 +96,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
       </TourDepartureSelectionProvider>,
     )
 
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy())
     const snapshot = document.querySelector('[data-od-id="consultation-snapshot"]')!
     expect(snapshot).toBeTruthy()
     expect(snapshot.textContent).toContain('Seoul - Nami - Everland 5N4D')
@@ -81,7 +108,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
     expect(snapshot.textContent).toContain('/ khách')
   })
 
-  it('updates snapshot when in private tour mode', () => {
+  it('updates snapshot when in private tour mode', async () => {
     const PrivateConsumer = () => {
       const context = useTourDepartureSelection()
       return (
@@ -110,6 +137,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
 
     fireEvent.click(screen.getByText('Set Private'))
 
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-snapshot"]')).toBeTruthy())
     const snapshot = document.querySelector('[data-od-id="consultation-snapshot"]')!
     expect(snapshot.textContent).toContain('Tour riêng thiết kế')
     expect(snapshot.textContent).toContain('Tour riêng thiết kế theo lịch hẹn')
@@ -138,6 +166,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
       </TourDepartureSelectionProvider>,
     )
 
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-copy-btn"]')).toBeTruthy())
     const copyBtn = document.querySelector('[data-od-id="consultation-copy-btn"]')!
     fireEvent.click(copyBtn)
 
@@ -158,7 +187,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
     })
   })
 
-  it('renders direct contact channels and canonical inquiry form CTA with query parameters', () => {
+  it('renders direct contact channels and canonical inquiry form CTA with query parameters', async () => {
     render(
       <TourDepartureSelectionProvider
         departures={[sampleDeparture]}
@@ -173,6 +202,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
       </TourDepartureSelectionProvider>,
     )
 
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-hotline-btn"]')).toBeTruthy())
     const hotline = document.querySelector('[data-od-id="consultation-hotline-btn"]')!
     expect(hotline.getAttribute('href')).toBe('tel:0948786775')
     const channels = document.querySelector('[data-od-id="consultation-channels"]')!
@@ -193,7 +223,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
     expect(formHref).toContain('source=retail-modal')
   })
 
-  it('honors an empty hotline list without restoring defaults', () => {
+  it('honors an empty hotline list without restoring defaults', async () => {
     render(
       <TourDepartureSelectionProvider departures={[sampleDeparture]} initialDeparture={sampleDeparture}>
         <RetailTourConsultationDialog
@@ -205,6 +235,7 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
         />
       </TourDepartureSelectionProvider>,
     )
+    await waitFor(() => expect(document.querySelector('[data-od-id="consultation-zalo-btn"]')).toBeTruthy())
     expect(document.querySelector('[data-od-id="consultation-channels"] a[href^="tel:"]')).toBeNull()
     expect(document.querySelector('[data-od-id="consultation-zalo-btn"]')?.getAttribute('href'))
       .toBe('https://zalo.me/4142059657526524531')
@@ -266,6 +297,8 @@ describe('RetailTourConsultationDialog Component (Phase 4)', () => {
 
     await waitFor(() => {
       expect(dialog.open).toBe(true)
+      expect(Array.from(dialog.querySelectorAll('a[href^="tel:"]'), (link) => link.getAttribute('href')))
+        .toEqual(['tel:0919000000'])
     })
     expect(Array.from(dialog.querySelectorAll('a[href^="tel:"]'), (link) => link.getAttribute('href')))
       .toEqual(['tel:0919000000'])

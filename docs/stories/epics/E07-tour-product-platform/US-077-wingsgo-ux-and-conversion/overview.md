@@ -2,7 +2,9 @@
 
 ## Status
 
-in_progress
+implemented
+
+Đã đóng theo yêu cầu ngày 22/11/2026 sau khi phát hành `5be32d77` và xác minh một lead giữ chỗ thử trong CMS. Hiệu năng tiếp tục ở US-086 AC6 và kiểm thư thực nhận thuộc US-107.
 
 ## Lane
 
@@ -46,8 +48,13 @@ vi US-077.
   và badge do CMS chọn, và section `🔥 Tour đang được quan tâm nhất` khôi phục lại Grid 4
   card tour lớn đầy đủ ảnh/badge/giá, cùng ba card thị trường điểm đến.
 - TASK-13: tour detail có accordion, tải PDF khi tour được gắn PDF, bảng giá
-  theo tháng/năm và CTA theo trạng thái chỗ. CTA truyền departure đã chọn vào
-  form; thông tin loyalty chỉ là dữ liệu do sales nhập.
+  theo tháng/năm và CTA theo trạng thái chỗ. Khi khách bấm “Giữ chỗ ngay”, form
+  ngắn mở ngay trên trang tour, hiển thị tour và ngày khởi hành đã chọn. Khách
+  chỉ nhập thông tin cần để WingsGo liên hệ lại. Form giữ chỗ và Liên hệ WingsGo
+  gửi trực tiếp từ nút gửi, không có ô đồng ý riêng.
+  Form dùng chung luồng kiểm tra và lưu lead của TASK-04. Sau khi lưu thành công,
+  trang báo đã nhận yêu cầu và WingsGo sẽ liên hệ xác nhận chỗ. Thông tin loyalty
+  chỉ là dữ liệu do sales nhập.
 - TASK-14: lịch khởi hành có tiêu đề/intro, ba card tour theo thị trường và
   khối tư vấn cuối trang.
 - Các thay đổi chỉ áp dụng WingsGo; không làm lệch site dùng chung khác.

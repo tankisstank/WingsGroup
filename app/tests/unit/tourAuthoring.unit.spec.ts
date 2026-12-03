@@ -10,6 +10,7 @@ import {
   normalizeAuthoringError,
   parseAuthoringBody,
   provisionAuthoring,
+  relinkAuthoring,
 } from '@/tours/authoring'
 import {
   buildTourAuthoringDepartureQuery,
@@ -167,6 +168,33 @@ describe('WingsGo tour authoring', () => {
     expect(rollback).toHaveBeenCalledWith('tx')
     expect(commit).not.toHaveBeenCalled()
     expect(update).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ draft: true }))
+  })
+
+  it('keeps relink relationship writes in the draft transaction', async () => {
+    const rollback = vi.fn(async () => undefined)
+    const update = vi.fn(async () => { throw new Error('injected relink failure') })
+    const payload = {
+      db: {
+        packageName: '@payloadcms/db-postgres',
+        beginTransaction: vi.fn(async () => 'tx'),
+        sessions: { tx: { db: {} } },
+        execute: vi.fn(async () => ({ rows: [] })),
+        commitTransaction: vi.fn(),
+        rollbackTransaction: rollback,
+      },
+      findByID: vi.fn(async ({ collection }: { collection: string }) => {
+        if (collection === 'tour-products') return { id: 1, site: 10, slug: 'demo', title: 'Demo', wrapperPage: null }
+        if (collection === 'sites') return { id: 10, code: 'wings-go' }
+        return { id: 30, site: 10, pathname: '/tour/demo', _status: 'draft' }
+      }),
+      find: vi.fn(async () => ({ docs: [] })),
+      update,
+    }
+    await expect(relinkAuthoring({ id: 1, locale: 'vi', wrapperID: 30, payload, req: { ...request, payload } as any }))
+      .rejects.toThrow('injected relink failure')
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ draft: true, data: { wrapperPage: 30 } }))
+    expect(rollback).toHaveBeenCalledWith('tx')
   })
 
   it('provisions from the registered tour preset and classifies page validation failures', async () => {

@@ -21,13 +21,14 @@ import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotli
 import { ChevronDownIcon, FileTextIcon, Globe2Icon, MenuIcon, PhoneIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useSitePath } from '@/utilities/useSitePath'
 import { getWingsGroupSwitcherLocales } from '@/components/WingsGroupV3/model'
+import { getWingsGoVietnameseFallbackPath } from '@/utilities/wingsGoLocalePolicy'
 
 const WINGSGO_NAV = [
   { href: '/', label: 'Trang chủ' },
   { href: '/thi-truong', label: 'Thị trường' },
   { href: '/lich-khoi-hanh', label: 'Lịch khởi hành' },
   { href: '/campaign', label: 'Tour theo mùa' },
-  { href: '/tour', label: 'Tour' },
+  { href: '/ve-wingsgo', label: 'Giới thiệu' },
 ] as const
 
 const WINGSGO_NAV_EN = [
@@ -35,7 +36,7 @@ const WINGSGO_NAV_EN = [
   { href: '/thi-truong', label: 'Destinations' },
   { href: '/lich-khoi-hanh', label: 'Departure schedule' },
   { href: '/campaign', label: 'Seasonal tours' },
-  { href: '/tour', label: 'Tours' },
+  { href: '/ve-wingsgo', label: 'About' },
 ] as const
 
 export const WINGSGROUP_HOME_NAV = [
@@ -121,6 +122,7 @@ export const HeaderNav: React.FC<{
   showSearch?: boolean
   siteCode?: string
   supportedLocales?: SupportedLocaleCode[]
+  tourPageLocales?: { path: string; locales: SupportedLocaleCode[] }
   themeKey?: string
   wingsGroupV3Home?: boolean
   wingsGroupV3Surface?: boolean
@@ -135,6 +137,7 @@ export const HeaderNav: React.FC<{
   showSearch = true,
   siteCode,
   supportedLocales,
+  tourPageLocales,
   themeKey,
   wingsGroupV3Home,
   wingsGroupV3Surface,
@@ -213,7 +216,50 @@ export const HeaderNav: React.FC<{
   const pathname = useSitePublicPathname()
   const searchParams = useSearchParams()
   const localeSwitchPathname = pathname || publicPathname || '/'
-  const availableLocales = getPublicLocaleMetadataForSite(supportedLocales)
+  const localeSwitchRoute = getPublicRoutePathname(localeSwitchPathname)
+  const [tourAvailability, setTourAvailability] = useState({
+    route: localeSwitchRoute, initial: true, metadata: undefined as typeof tourPageLocales,
+  })
+  if (tourAvailability.route !== localeSwitchRoute) {
+    setTourAvailability({ route: localeSwitchRoute, initial: false, metadata: undefined })
+  }
+  useEffect(() => {
+    if (!isWingsGo || !/^\/tour\/[^/]+$/u.test(localeSwitchRoute)) return
+    const readCurrentMetadata = () => {
+      const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      const canonicalURL = canonical ? new URL(canonical.href, window.location.href) : null
+      if (!canonicalURL || getPublicRoutePathname(canonicalURL.pathname) !== localeSwitchRoute) {
+        setTourAvailability((previous) => previous.initial || previous.metadata
+          ? { ...previous, initial: false, metadata: undefined } : previous)
+        return
+      }
+      const hasEnglish = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="en"]'))
+        .some((link) => {
+          const alternate = new URL(link.href, window.location.href)
+          return alternate.origin === canonicalURL.origin &&
+            getPublicRoutePathname(alternate.pathname) === localeSwitchRoute
+        })
+      setTourAvailability((previous) =>
+        !previous.initial && previous.metadata?.path === localeSwitchRoute && previous.metadata.locales.includes('en') === hasEnglish
+          ? previous
+          : { ...previous, initial: false, metadata: { path: localeSwitchRoute, locales: hasEnglish ? ['vi', 'en'] : ['vi'] } },
+      )
+    }
+    readCurrentMetadata()
+    const observer = new MutationObserver(readCurrentMetadata)
+    observer.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'hreflang'] })
+    return () => observer.disconnect()
+  }, [isWingsGo, localeSwitchRoute])
+  const currentTourLocales = tourAvailability.route === localeSwitchRoute
+    ? tourAvailability.metadata || (tourAvailability.initial ? tourPageLocales : undefined)
+    : undefined
+  const availableLocales = getPublicLocaleMetadataForSite(supportedLocales).filter(
+    (candidateLocale) =>
+      !(isWingsGo && candidateLocale.code === 'en' &&
+        (getWingsGoVietnameseFallbackPath(localeSwitchRoute) ||
+          (/^\/tour\/[^/]+$/u.test(localeSwitchRoute) &&
+            !(currentTourLocales?.path === localeSwitchRoute && currentTourLocales.locales.includes('en'))))),
+  )
   const switcherLocales =
     siteCode === 'wings-group'
       ? getWingsGroupSwitcherLocales(availableLocales, englishPublicationState)

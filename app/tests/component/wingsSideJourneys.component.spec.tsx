@@ -2,6 +2,12 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+const navigation = vi.hoisted(() => ({
+  replaceDocumentLocation: vi.fn((href: string) => {
+    window.history.replaceState(null, '', href)
+  }),
+}))
+
 const restoreKey = 'wingsside:journeys:navigation-restore'
 const router = { refresh: vi.fn(), replace: vi.fn() }
 let params = new URLSearchParams('destination=hanoi&style=culture&duration=8-14&utm_source=pm')
@@ -11,6 +17,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
   useSearchParams: () => params,
 }))
+vi.mock('@/utilities/fullDocumentNavigation', () => navigation)
 vi.mock('@/components/SiteLink', () => ({
   SiteLink: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={String(href)} {...props}>
@@ -58,6 +65,10 @@ afterEach(() => {
 beforeEach(() => {
   router.replace.mockReset()
   router.refresh.mockReset()
+  navigation.replaceDocumentLocation.mockReset()
+  navigation.replaceDocumentLocation.mockImplementation((href: string) => {
+    window.history.replaceState(null, '', href)
+  })
   window.sessionStorage.clear()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
@@ -70,6 +81,15 @@ beforeEach(() => {
 })
 
 describe('WingSideJourneysClient', () => {
+  it('updates the Vietnamese featured label when the published selection changes', () => {
+    const selected = context()
+    selected.result.items = selected.result.items.map((item) => ({ ...item, featured: true }))
+    const { rerender } = render(<WingSideJourneysClient context={selected} locale="vi" />)
+    expect(screen.getByText('Hành trình nổi bật')).toBeTruthy()
+    rerender(<WingSideJourneysClient context={context()} locale="vi" />)
+    expect(screen.queryByText('Hành trình nổi bật')).toBeNull()
+  })
+
   it('renders typed cards with safe detail, plan and contact context links', () => {
     render(<WingSideJourneysClient context={context()} locale="en" />)
 
@@ -173,7 +193,7 @@ describe('WingSideJourneysClient', () => {
                   availability: 'Guaranteed departure',
                   canBook: false,
                   departureDate: '2026-12-23',
-                  price: { currency: 'USD', kind: 'from', value: 741 },
+                  price: { currency: 'USD', kind: 'from', value: 741, originalPrice: 890, promoLabel: 'Winter journey' },
                 },
                 title: 'Hybrid Northern Vietnam',
                 tourType: 'hybrid',
@@ -189,6 +209,8 @@ describe('WingSideJourneysClient', () => {
     expect(within(card).getByText('Small group / Private')).toBeTruthy()
     expect(within(card).getByText('View departures')).toBeTruthy()
     expect(card.textContent).toMatch(/741/)
+    expect(card.querySelector('del')?.textContent).toMatch(/890/)
+    expect(within(card).getByText('Winter journey')).toBeTruthy()
     expect(card.textContent).toContain('Tailor-made quote')
     expect(card.textContent).not.toMatch(/\bbook\b|instant booking|available seats/i)
   })
@@ -372,6 +394,7 @@ describe('WingSideJourneysClient', () => {
 
     const href = '/wing-side/journeys?destination=hanoi&style=culture&duration=1-7'
     expect(router.replace).toHaveBeenCalledWith(href, { scroll: false })
+    expect(navigation.replaceDocumentLocation).not.toHaveBeenCalled()
     expect(router.refresh).not.toHaveBeenCalled()
     expect(window.sessionStorage.getItem(restoreKey)).toBeNull()
     expect(document.activeElement).toBe(screen.getByLabelText('Duration'))
@@ -392,6 +415,7 @@ describe('WingSideJourneysClient', () => {
 
     const href = '/wing-side/vi/journeys?destination=hue&style=culture&duration=8-14'
     expect(router.replace).toHaveBeenCalledWith(href, { scroll: false })
+    expect(navigation.replaceDocumentLocation).not.toHaveBeenCalled()
     expect(router.refresh).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(screen.getByLabelText('Điểm đến'))
   })
@@ -431,6 +455,7 @@ describe('WingSideJourneysClient', () => {
       '/wing-side/journeys?destination=hanoi&style=family&duration=15-plus',
       { scroll: false },
     )
+    expect(navigation.replaceDocumentLocation).not.toHaveBeenCalled()
     expect(router.refresh).not.toHaveBeenCalled()
   })
 
@@ -510,5 +535,6 @@ describe('WingSideJourneysClient', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Style'))
     expect(window.scrollTo).toHaveBeenCalledWith(0, 246)
     expect(window.sessionStorage.getItem(restoreKey)).toBeNull()
+    expect(navigation.replaceDocumentLocation).not.toHaveBeenCalled()
   })
 })

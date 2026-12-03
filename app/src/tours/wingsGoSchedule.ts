@@ -4,6 +4,8 @@ import { getPayload } from 'payload'
 import { appendSiteWhere, getCurrentSite } from '@/utilities/siteContext'
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
 import { normalizePublicMediaURL } from '@/utilities/getMediaUrl'
+import { validateMediaGovernance } from '@/fields/wingsGroupV3'
+import { getGeneratedDerivativeEntries } from '@/utilities/mediaDerivatives'
 
 import {
   toBusinessCalendarDay,
@@ -33,9 +35,11 @@ export * from './wingsGoScheduleModel'
 import {
   type ScheduleMoney,
   type ScheduleSnapshotFacts,
+  type WingsGoScheduleMedia,
   type WingsGoScheduleTour,
   type WingsGoScheduleRow,
   type WingsGoScheduleMarketCard,
+  type WingsGoScheduleMediaVariant,
   type WingsGoScheduleStats,
   type WingsGoScheduleSnapshot,
   asDoc,
@@ -52,6 +56,74 @@ const tourDeparturesCollection = 'tour-departures' as never
 /** Snapshot build time above which a warning is logged (release review P3.1). */
 export const SCHEDULE_SNAPSHOT_SLOW_MS = 1500
 
+const normalizeScheduleMediaURL = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null
+  const rawUrl = value.trim()
+  if (!rawUrl) return null
+
+  if (rawUrl.startsWith('/')) return normalizePublicMediaURL(rawUrl) || null
+  if (!rawUrl.startsWith('https://')) return null
+
+  try {
+    new URL(rawUrl)
+  } catch {
+    return null
+  }
+
+  return normalizePublicMediaURL(rawUrl) || null
+}
+
+const getVerifiedTourMediaVariants = (
+  media: Record<string, unknown>,
+): WingsGoScheduleMediaVariant[] | undefined => {
+  const rawGovernance = media.governance
+  const governance =
+    rawGovernance && typeof rawGovernance === 'object' && !Array.isArray(rawGovernance)
+      ? rawGovernance as Record<string, unknown>
+      : null
+  if (governance?.managedBy !== 'wingsgroup-v3') {
+    const variants: WingsGoScheduleMediaVariant[] = []
+    for (const entry of getGeneratedDerivativeEntries(media)) {
+      const url = normalizeScheduleMediaURL(entry.url)
+      if (!url || variants.some((variant) =>
+        variant.format === entry.format && variant.width === entry.width)) continue
+      variants.push({ ...entry, url })
+    }
+    return variants.length ? variants : undefined
+  }
+  if (
+    governance?.managedBy !== 'wingsgroup-v3' ||
+    governance.publicationState !== 'published' ||
+    governance.rightsState !== 'approved' ||
+    governance.usageScope !== 'editorial-service' ||
+    governance.derivativeState !== 'verified' ||
+    validateMediaGovernance(governance) !== true ||
+    !Array.isArray(governance.responsiveDerivatives)
+  ) {
+    return undefined
+  }
+
+  const variants: WingsGoScheduleMediaVariant[] = []
+  for (const rawDerivative of governance.responsiveDerivatives) {
+    if (!rawDerivative || typeof rawDerivative !== 'object' || Array.isArray(rawDerivative)) {
+      return undefined
+    }
+    const derivative = rawDerivative as Record<string, unknown>
+    if (
+      (derivative.format !== 'avif' && derivative.format !== 'webp') ||
+      typeof derivative.width !== 'number' ||
+      !Number.isInteger(derivative.width)
+    ) {
+      return undefined
+    }
+    const url = normalizeScheduleMediaURL(derivative.url)
+    if (!url) return undefined
+    variants.push({ format: derivative.format, width: derivative.width, url })
+  }
+
+  return variants.length === 6 ? variants : undefined
+}
+
 /**
  * Validate and extract media for a tour, checking site ownership.
  * F3: Media without site is rejected (null). Only accepted if site matches siteId.
@@ -59,37 +131,23 @@ export const SCHEDULE_SNAPSHOT_SLOW_MS = 1500
  *     only accepts paths starting with '/' or valid 'https://' URLs.
  */
 export const extractTourMedia = (
-  media: Record<string, any> | null | undefined,
+  media: Record<string, unknown> | null | undefined,
   siteId: number | string,
-): { url: string; alt: string } | null => {
+): WingsGoScheduleMedia | null => {
   if (!media || typeof media !== 'object') return null
+  const mediaSite = media.site
   const mediaSiteId =
-    media.site && typeof media.site === 'object' ? media.site.id : media.site
+    mediaSite && typeof mediaSite === 'object' && 'id' in mediaSite
+      ? mediaSite.id
+      : mediaSite
   // F3 fail closed: media without site or site mismatch -> return null
   if (mediaSiteId == null || String(mediaSiteId) !== String(siteId)) return null
 
-  // Must have a valid URL string
-  if (!media.url || typeof media.url !== 'string') return null
-  const rawUrl = media.url.trim()
-  if (!rawUrl) return null
-
-  let normalizedUrl = ''
-  if (rawUrl.startsWith('/')) {
-    normalizedUrl = normalizePublicMediaURL(rawUrl)
-  } else if (rawUrl.startsWith('https://')) {
-    try {
-      new URL(rawUrl)
-      normalizedUrl = normalizePublicMediaURL(rawUrl)
-    } catch {
-      return null
-    }
-  } else {
-    return null
-  }
-
+  const normalizedUrl = normalizeScheduleMediaURL(media.url)
   if (!normalizedUrl) return null
   const alt = typeof media.alt === 'string' ? media.alt.trim() : ''
-  return { url: normalizedUrl, alt }
+  const variants = getVerifiedTourMediaVariants(media)
+  return { url: normalizedUrl, alt, ...(variants ? { variants } : {}) }
 }
 
 /**
@@ -375,6 +433,7 @@ export const getWingsGoScheduleSnapshot = async ({
           durationNights: true,
           heroMedia: true,
           editorialBadges: true,
+          ...(locale === 'en' && !draft ? { wrapperPage: true } : {}),
         },
       } as any,
     })
@@ -434,37 +493,41 @@ export const getWingsGoScheduleSnapshot = async ({
     }
   }
 
-  // D11 locale fallback: if EN and some products have no title, fetch VI products
-  let viProductsById: Map<string, Record<string, any>> | null = null
-  if (locale === 'en') {
-    const productIds = new Set<string>()
+  // A published product alone does not make its English detail route available.
+  const englishWrappers = new Map<string, Record<string, any>>()
+  if (locale === 'en' && !draft) {
+    const wrapperIds = new Set<string>()
     for (const doc of allDocs) {
       const product = asDoc<Record<string, any>>(doc.tourProduct)
-      if (product?.id && !product.title) {
-        productIds.add(String(product.id))
+      const wrapper = product?.wrapperPage
+      const wrapperId = wrapper && typeof wrapper === 'object' ? wrapper.id : wrapper
+      if (wrapperId != null && product?.title?.trim()) {
+        wrapperIds.add(String(wrapperId))
       }
     }
-    if (productIds.size > 0) {
-      // F4: Scope by site and published for VI fallback query
-      const viResult = await payload.find({
-        collection: 'tour-products' as never,
-        depth: 1,
+    const ids = Array.from(wrapperIds)
+    for (let offset = 0; offset < ids.length; offset += batchSize) {
+      const result = await payload.find({
+        collection: 'pages',
+        depth: 0,
         draft: false,
-        locale: 'vi' as any,
-        limit: 0,
+        fallbackLocale: false,
+        locale: 'en',
+        limit: batchSize,
         overrideAccess: false,
         pagination: false,
+        select: { _status: true, pathname: true, site: true, title: true },
         where: {
           and: [
-            { id: { in: Array.from(productIds) } },
+            { id: { in: ids.slice(offset, offset + batchSize) } },
             { site: { equals: siteId } },
             { _status: { equals: 'published' } },
           ],
         },
       })
-      viProductsById = new Map(
-        ((viResult.docs || []) as any[]).map((p) => [String(p.id), p]),
-      )
+      for (const wrapper of result.docs) {
+        englishWrappers.set(String(wrapper.id), wrapper)
+      }
     }
   }
 
@@ -494,15 +557,25 @@ export const getWingsGoScheduleSnapshot = async ({
 
     const productId = String(rawProduct.id)
 
-    // D11: EN products missing title → use VI content but keep EN badges
-    let productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(rawProduct.title))
-    if (!productTitle && viProductsById) {
-      const viProduct = viProductsById.get(productId)
-      if (viProduct) {
-        productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(viProduct.title))
-      }
+    const productTitle = normalizeTourPublicText(sanitizeWingSidePublicText(rawProduct.title))
+    if (!productTitle?.trim()) continue
+
+    if (locale === 'en' && !draft) {
+      const wrapperRelation = rawProduct.wrapperPage
+      const wrapperId = wrapperRelation && typeof wrapperRelation === 'object'
+        ? wrapperRelation.id
+        : wrapperRelation
+      const wrapper = englishWrappers.get(String(wrapperId))
+      const wrapperSite = wrapper?.site && typeof wrapper.site === 'object'
+        ? wrapper.site.id
+        : wrapper?.site
+      if (
+        !wrapper?.title?.trim() ||
+        wrapper._status !== 'published' ||
+        String(wrapperSite) !== String(siteId) ||
+        wrapper.pathname !== `/tour/${rawProduct.slug}`
+      ) continue
     }
-    if (!productTitle) productTitle = ''
 
     // Badge always from EN strict read
     const { editorialBadges, hasHotEditorialBadge } = normalizeEditorialBadges(
@@ -650,9 +723,7 @@ export const getWingsGoScheduleSnapshot = async ({
   const backdropTour =
     marketCards.map((card) => toursMap[card.tourId]).find((tour) => tour?.media?.url) ||
     rows.map((row) => toursMap[row.tourId]).find((tour) => tour?.media?.url)
-  const chartBackdrop = backdropTour?.media?.url
-    ? { url: backdropTour.media.url, alt: backdropTour.media.alt || '' }
-    : null
+  const chartBackdrop = backdropTour?.media || null
 
   // Initial filters parsed from URL searchParams
   const snapshotFacts: ScheduleSnapshotFacts = {

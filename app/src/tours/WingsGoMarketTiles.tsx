@@ -4,6 +4,7 @@
 import React, { useTransition } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
+import { ImageMedia } from '@/components/Media/ImageMedia'
 import { PromotionPrice } from './PromotionPrice'
 import type { WingsGoCatalogMarketSummary } from './wingsGoCatalog'
 import {
@@ -115,12 +116,26 @@ export const WingsGoMarketTiles: React.FC<WingsGoMarketTilesProps> = ({
             >
               {item.image?.url ? (
                 <>
-                  <img
-                    alt={item.image.alt || label}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="lazy"
-                    src={item.image.url}
-                  />
+                  {item.image.resource ? (
+                    <ImageMedia
+                      alt={item.image.alt || label}
+                      fill
+                      imgClassName="object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                      pictureClassName="absolute inset-0 h-full w-full"
+                      placeholder="empty"
+                      resource={item.image.resource}
+                      // (Container - inline padding - column gaps) / columns; smaller presets fit within these bounds.
+                      size="(min-width: 1376px) 15.6rem, (min-width: 1280px) 14.4rem, (min-width: 1024px) 14.25rem, (min-width: 768px) 14rem, (min-width: 640px) 12rem, calc((100vw - 3rem) / 2)"
+                    />
+                  ) : (
+                    <img
+                      alt={item.image.alt || label}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                      src={item.image.url}
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent" />
                 </>
               ) : (

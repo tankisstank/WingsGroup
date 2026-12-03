@@ -1,0 +1,80 @@
+[
+  {
+    "name": "noPage",
+    "tourID": 1,
+    "pageID": null,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-no-page",
+    "pagePathname": null,
+    "tourStatus": "draft",
+    "pageStatus": null,
+    "publishedTourVersionID": null,
+    "publishedPageVersionID": null,
+    "tourUpdatedAt": "2026-11-26T17:08:57.199Z",
+    "pageUpdatedAt": null
+  },
+  {
+    "name": "draftPage",
+    "tourID": 2,
+    "pageID": 3,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-draft-page",
+    "pagePathname": "/tour/us110-draft-page",
+    "tourStatus": "draft",
+    "pageStatus": "draft",
+    "publishedTourVersionID": null,
+    "publishedPageVersionID": null,
+    "tourUpdatedAt": "2026-11-26T17:08:58.136Z",
+    "pageUpdatedAt": "2026-11-26T17:08:57.466Z"
+  },
+  {
+    "name": "pageOnlyPublished",
+    "tourID": 3,
+    "pageID": 4,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-page-only-published",
+    "pagePathname": "/tour/us110-page-only-published",
+    "tourStatus": "draft",
+    "pageStatus": "published",
+    "publishedTourVersionID": null,
+    "publishedPageVersionID": 4,
+    "tourUpdatedAt": "2026-11-26T17:08:59.149Z",
+    "pageUpdatedAt": "2026-11-26T17:08:58.589Z"
+  },
+  {
+    "name": "published",
+    "tourID": 4,
+    "pageID": 5,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-published",
+    "pagePathname": "/tour/us110-published",
+    "tourStatus": "published",
+    "pageStatus": "published",
+    "publishedTourVersionID": 4,
+    "publishedPageVersionID": 5,
+    "tourUpdatedAt": "2026-11-26T17:09:00.483Z",
+    "pageUpdatedAt": "2026-11-26T17:08:59.653Z"
+  },
+  {
+    "name": "legacyCorrect",
+    "tourID": 5,
+    "pageID": 6,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-legacy-correct",
+    "pagePathname": "/tour/us110-legacy-correct",
+    "tourStatus": "published",
+    "pageStatus": "published",
+    "publishedTourVersionID": 5,
+    "publishedPageVersionID": 6,
+    "tourUpdatedAt": "2026-11-26T17:09:01.624Z",
+    "pageUpdatedAt": "2026-11-26T17:09:00.917Z"
+  },
+  {
+    "name": "legacyWrong",
+    "tourID": 6,
+    "pageID": 7,
+    "url": "http://127.0.0.1:32207/wing-side/tour/us110-legacy-wrong",
+    "pagePathname": "/tour/wings-side-us110-legacy-wrong",
+    "tourStatus": "published",
+    "pageStatus": "published",
+    "publishedTourVersionID": 6,
+    "publishedPageVersionID": 7,
+    "tourUpdatedAt": "2026-11-26T17:09:02.817Z",
+    "pageUpdatedAt": "2026-11-26T17:09:02.945Z"
+  }
+]

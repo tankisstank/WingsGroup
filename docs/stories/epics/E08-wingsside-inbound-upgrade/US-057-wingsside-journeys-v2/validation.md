@@ -1,13 +1,84 @@
 # US-057 Validation
 
-Production implementation and QA completed on 2026-07-31. Stakeholder
-confirmation was received, so US057 is accepted and complete.
+The original production commerce delivery was accepted on 2026-07-31, then
+reopened the same day for a scoped visual-fidelity remediation. The live
+classification and departure data remain accepted; US057 is not complete until
+the public Journeys page meets the locked hi-fi v2 visual review.
 
 The implementation is a surgical upgrade of the existing `/journeys` route,
 Payload query, URL state and tenant shell. It adds strict localized
 q/type/destination/style/duration AND matching, group/private/hybrid card
 posture, verified-departure commerce and structured enquiry context without
 replacing the catalog data layer.
+
+## Visual remediation exit gate
+
+- Poster hero, desktop filter overlap, card overlays, editorial paths band,
+  image-led destination rail, three decision FAQ entries and bottom CTA match
+  the canonical v2 structure and visual posture with real production data.
+- Desktop 1440px and mobile 390px have no horizontal overflow, clipped type or
+  duration badge, console error or retail claim unsupported by data.
+- Existing strict-AND URLs, zero-result recovery, group/private/hybrid CTA
+  semantics, expiry fallback and enquiry context regressions remain green.
+- The remediation is app-only: no migration, CMS write or production data
+  mutation is permitted.
+
+## 2026-07-31 visual remediation evidence
+
+- Independent implementation and read-only visual reviews accepted the final
+  remediation commit after a second review cycle. The review specifically
+  verified the stable three-image destination rail, canonical FAQ sequence,
+  full-bleed editorial band, token-only color treatment, WingSide-only scope
+  and unchanged discovery/commerce/context behavior.
+- Focused Journeys component suite: 16/16 pass. TypeScript, scoped ESLint
+  (0 errors, 0 warnings), `git diff --check`, and production build pass.
+- Local `agent-browser` startup reached the repository's local bootstrap but
+  cannot resolve a WingSide tenant with production catalog data in this
+  worktree; `/journeys` therefore returns its expected tenant 404. This was
+  closed by the isolated VPS app-only canary below, without mutating catalog
+  data or public traffic.
+
+## 2026-07-31 app-only canary visual QA
+
+- Immutable canary SHA `ee69e4a9e2c52ba9440805f5ecf7f44d09470403` built on
+  the VPS as ARM64 image
+  `sha256:1c8209a26ea472bb284da2563d7a71fe0be06e4dec8345b087a4990f762448f4`.
+- The private port-3001 canary used the same PostgreSQL/Redis runtime contract
+  as production, passed live/tenant Journeys probes, then was removed after
+  QA. No migration, CMS write, data import, symlink switch or public traffic
+  promotion occurred.
+- `agent-browser` visual QA through a local tunnel/proxy verified the real
+  WingSide tenant: Plus Jakarta Sans was the computed hero font; desktop and
+  mobile had no horizontal overflow; mobile card grid and decision band stacked
+  to one column; all three stable destination images loaded; group inventory
+  exposed zero `Book` CTAs; and a strict five-filter zero result retained its
+  full brief and recovery actions.
+- The public rollback point was continuously preserved and rechecked after
+  cleanup: `/home/ubuntu/wings-travel/releases/wingsside-us057-1dc91b0`, SHA
+  `1dc91b0de859626e2ba233065117b2be61aa670d`, with live health still `ok`.
+
+## 2026-07-31 app-only public promotion
+
+- Approved public promotion moved only the application symlink/container to
+  `ee69e4a9e2c52ba9440805f5ecf7f44d09470403` and immutable image
+  `sha256:1c8209a26ea472bb284da2563d7a71fe0be06e4dec8345b087a4990f762448f4`.
+  PostgreSQL and Redis container IDs were verified unchanged.
+- Direct `agent-browser` QA at `https://wingside.vn/journeys` confirmed Plus
+  Jakarta Sans, desktop three-column grid with three loaded destination images
+  and no overflow. At 390px the group deep link rendered one-column cards and
+  decision band, no overflow and zero `Book` CTA.
+- The prior app release `1dc91b0de859626e2ba233065117b2be61aa670d` remains
+  the recorded app rollback target. No migration or production data mutation
+  was performed.
+
+## 2026-07-31 decision-band hotfix
+
+- Public app-only hotfix `00add94b3e2c510b7d66ee68c62f5e80d1c2ee5a` corrects
+  the decision-list body placement into the content column below its title.
+  Browser measurement on `wingside.vn` confirmed title/body share x=839.3px
+  with a 449.2px content column; no horizontal overflow was introduced.
+- PostgreSQL and Redis remained unchanged. The immediate app rollback target is
+  the prior visual remediation release `ee69e4a9e2c52ba9440805f5ecf7f44d09470403`.
 
 ## Automated gates
 

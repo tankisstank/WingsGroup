@@ -398,6 +398,29 @@ describe('lead form hardened submission', () => {
     expect(screen.getByRole('alert').id).toBe('ws-plan-consent-error')
   })
 
+  it('adds the missing guests field only for the WingsGo direct hold fallback and submits its selected value', async () => {
+    const previousLanguage = document.documentElement.lang
+    document.documentElement.lang = 'vi'
+    window.history.replaceState({}, '', '/lien-he?intent=hold-seat&tourId=23&departureId=87&departureDate=2027-05-21&guests=6&source=schedule')
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ status: 'accepted' }), { status: 202 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const missingGuests = { ...form, fields: [
+      { blockType: 'text', label: 'Họ và tên', name: 'full-name', required: true },
+      { blockType: 'text', label: 'Số điện thoại', name: 'phone', required: true },
+    ] }
+    render(<FormBlock enableIntro={false} form={missingGuests as never} publicPathname="/lien-he" siteCode="wings-go" />)
+    const guests = await screen.findByLabelText(/Số lượng khách/)
+    expect(guests).toHaveProperty('value', '6')
+    fireEvent.change(screen.getByLabelText(/Họ và tên/), { target: { value: 'QA fallback' } })
+    fireEvent.change(screen.getByLabelText(/Số điện thoại/), { target: { value: '0903000222' } })
+    fireEvent.submit(guests.closest('form')!)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))
+    expect(body.submissionData).toContainEqual({ field: 'guests', value: '6' })
+    expect(body.context).toMatchObject({ departureId: '87', tourId: '23' })
+    document.documentElement.lang = previousLanguage
+  })
+
   it('keeps Journeys q/type in hidden plan context without changing the visitor message', async () => {
     window.history.replaceState(
       {},
@@ -426,12 +449,20 @@ describe('lead form hardened submission', () => {
           style: 'culture',
           duration: '8-14',
           source: 'journeys',
+          tourId: '69',
+          departureId: '81',
+          departureDate: '2027-01-10',
+          intent: 'request-quote',
         }}
       />,
     )
     const planForm = document.querySelector<HTMLFormElement>('.ws-hifi-plan-form form')!
     await waitFor(() => expect(planForm.dataset.wsEnquiryContext).toBeTruthy())
     expect(JSON.parse(planForm.dataset.wsEnquiryContext!)).toMatchObject({
+      tourId: '69',
+      departureId: '81',
+      departureDate: '2027-01-10',
+      intent: 'request-quote',
       discovery: {
         q: 'Hà Nội',
         type: 'group',

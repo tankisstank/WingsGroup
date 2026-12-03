@@ -136,6 +136,7 @@ export const WingsGoScheduleEmpty: React.FC<WingsGoScheduleEmptyProps> = ({
         <SiteLink
           className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--site-brand)] px-6 text-sm font-semibold text-white no-underline hover:bg-[var(--site-brand)]/90 transition-colors shadow-sm"
           href="/lien-he"
+          data-wingsgo-contact="schedule-empty"
         >
           {copy.emptyContactExpert}
         </SiteLink>
@@ -191,6 +192,7 @@ export const WingsGoScheduleEmpty: React.FC<WingsGoScheduleEmptyProps> = ({
           className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground hover:border-[var(--site-brand)] hover:text-[var(--site-brand)] no-underline transition-colors"
           data-contact="true"
           href="/lien-he"
+          data-wingsgo-contact="schedule-empty"
         >
           {copy.emptyContactExpert}
         </SiteLink>

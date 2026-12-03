@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-30",
+  "environment": "local",
+  "source": "https://wingsgo.vn/tour/ha-noi-busan-gyeongju-seoul-dao-nami-tau-dien-ven-bien-haeundae-co-hong-muhly-lang-van-hoa-huinnyeoul-vna",
+  "input": "../korea-public-itinerary.json",
+  "days": 6,
+  "state": "needs_input",
+  "extractorReason": "The itinerary does not establish the proposed route and transport clearly.",
+  "editorialEvidence": [
+    "Nghỉ đêm tại khách sạn ở Busan / Gyeongju / Daegu.",
+    "Trải nghiệm tàu cao tốc KTX đến Seoul"
+  ],
+  "operatorDecision": "Giữ needs_input cho tour Hàn Quốc",
+  "delivery": "local acceptance only",
+  "rendered": false,
+  "youtubeVideoId": null
+}

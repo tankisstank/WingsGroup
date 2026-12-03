@@ -52,11 +52,13 @@ export const Number: React.FC<
         defaultValue={defaultValue}
         id={fieldID}
         min={name === 'guests' ? 1 : undefined}
+        max={name === 'guests' ? 99 : undefined}
         required={Boolean(required)}
         step={name === 'guests' ? 1 : undefined}
         type="number"
         {...register(name, {
           min: name === 'guests' ? { message: requiredMessage, value: 1 } : undefined,
+          max: name === 'guests' ? { message: requiredMessage, value: 99 } : undefined,
           required: required ? requiredMessage : false,
           validate:
             name === 'guests'

@@ -3,9 +3,10 @@ import { getPayload } from 'payload'
 import type { PayloadRequest } from 'payload'
 import { appendFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 
 import type { Form } from '@/payload-types'
-import { createLeadRedisStore, getClientIP } from '@/lead-capture/redis'
+import { createLeadRedisStore, getClientIP, getLeadIdempotencyKey } from '@/lead-capture/redis'
 import {
   parseLeadRequest,
   LeadValidationError,
@@ -33,7 +34,9 @@ import {
   hasExplicitWingsGroupLocalDraftPreviewSignal,
   isExplicitWingsGroupLocalDraftPreviewRequest,
 } from '@/wingsgroup/localPreview'
-import { resolveDepartureLeadContext } from '@/lead-capture/departureLeadContext'
+import { DepartureSoldOutError, resolveDepartureLeadContext } from '@/lead-capture/departureLeadContext'
+import { hasInvalidHoldFields, readHoldRequestStatus } from '@/lead-capture/holdRequestStatus'
+import { getWingsGoHoldForm, isWingsGoContactConsent, resolveWingsGoContactForm } from '@/lead-capture/wingsGoContactForm'
 
 const json = (body: Record<string, unknown>, status: number): Response =>
   Response.json(body, {
@@ -210,11 +213,11 @@ export async function POST(request: Request): Promise<Response> {
 
   // A release may intentionally defer email-provider configuration. The only
   // local exception is the authenticated, explicit preview sink above.
-  if (process.env.LEAD_DELIVERY_REQUIRED === 'false' && !previewLeadPath) {
-    return json({ error: 'Lead delivery is temporarily unavailable.' }, 503)
-  }
-
   const ip = getClientIP(request.headers)
+  const isStatusLookup = new URL(request.url).searchParams.get('mode') === 'status'
+  if (isStatusLookup && (site.code !== 'wings-go' || input.context?.intent !== 'hold-seat' || previewLeadPath)) {
+    return json({ error: 'Not found.' }, 404)
+  }
   let store: ReturnType<typeof createLeadRedisStore> | undefined
   let rate: { allowed: boolean; requiresChallenge: boolean } = {
     allowed: true,
@@ -223,14 +226,18 @@ export async function POST(request: Request): Promise<Response> {
   if (!previewLeadPath) {
     try {
       store = createLeadRedisStore()
-      rate = await store.checkIPRateLimit({ ip })
+      rate = await store.checkIPRateLimit({ ip: isStatusLookup ? `hold-status:${ip}` : ip })
     } catch {
-      return json({ error: 'Service temporarily unavailable.' }, 503)
+      if (isStatusLookup) return json({ status: 'unknown' }, 503)
+      // Only a persisted match may proceed when Redis admission is unavailable.
+      store = undefined
+    }
+    if (!rate.allowed) {
+      return isStatusLookup
+        ? json({ status: 'unknown' }, 429)
+        : json({ error: 'Please try again later.' }, 429)
     }
   }
-
-  if (!rate.allowed) return json({ error: 'Please try again later.' }, 429)
-
   const forms = await payload.find({
     collection: 'forms',
     depth: 0,
@@ -246,10 +253,54 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'Invalid submission.' }, 400)
   }
 
+  if (isStatusLookup) {
+    if (input.honeypot) return json({ status: 'unknown' }, 200)
+    try {
+      return await readHoldRequestStatus({ payload, input, siteID: site.id, formID: form.id, locale: resolvedLocale })
+    } catch {
+      return json({ status: 'unknown' }, 503)
+    }
+  }
+
   // A filled honeypot receives the same success response as a real lead so it
   // cannot be used to tune a bot. No submission or email is created.
   if (input.honeypot) return accepted()
 
+  const scopedKey = getLeadIdempotencyKey(input, site.id, form.id)
+  const idempotencyKey = createHash('sha256').update(scopedKey).digest('hex')
+  const findSavedSubmission = async () => {
+    // No request/transaction is reused, including after an uncertain create.
+    const saved = await payload.find({
+      collection: 'form-submissions',
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      pagination: false,
+      select: { form: true },
+      where: {
+        and: [
+          { idempotencyKey: { equals: idempotencyKey } },
+          { site: { equals: site.id } },
+          { form: { equals: form.id } },
+        ],
+      },
+    })
+    return saved.docs[0]
+  }
+  if (!previewLeadPath) {
+    try {
+      if (await findSavedSubmission()) return accepted()
+      if (!store) return json({ error: 'Service temporarily unavailable.' }, 503)
+      if (await store.preserveLegacyIdempotency(scopedKey, input.idempotencyKey)) {
+        return json({ error: 'Submission requires reconciliation. Please contact WingsTravel.' }, 409)
+      }
+      if (process.env.LEAD_DELIVERY_REQUIRED === 'false') {
+        return json({ error: 'Lead delivery is temporarily unavailable.' }, 503)
+      }
+    } catch {
+      return json({ error: 'Service temporarily unavailable.' }, 503)
+    }
+  }
   if (rate.requiresChallenge) {
     if (!process.env.TURNSTILE_SECRET_KEY || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
       return json({ error: 'Service temporarily unavailable.' }, 503)
@@ -280,9 +331,38 @@ export async function POST(request: Request): Promise<Response> {
 
   let normalizedFields
   try {
-    normalizedFields = validateFieldsForForm(form, input.submissionData, {
+    const isWingsGoHold = site.code === 'wings-go' && input.context?.intent === 'hold-seat'
+    let validationForm = form
+    if (isWingsGoHold) {
+      if (hasInvalidHoldFields(input)) {
+        return json({ status: 'not_saved', code: 'invalid_hold_fields' }, 422)
+      }
+      const contactForm = await resolveWingsGoContactForm({ locale: resolvedLocale, payload, siteID: site.id })
+      if (!contactForm || String(contactForm.id) !== String(form.id)) {
+        return json({ error: 'Invalid submission.' }, 400)
+      }
+      validationForm = getWingsGoHoldForm(form, false)
+    } else if (site.code === 'wings-go' && form.fields?.some(isWingsGoContactConsent)) {
+      const contactForm = await resolveWingsGoContactForm({ locale: resolvedLocale, payload, siteID: site.id })
+      if (contactForm && String(contactForm.id) === String(form.id)) {
+        validationForm = {
+          ...form,
+          fields: form.fields.map((field) =>
+            isWingsGoContactConsent(field) ? { ...field, required: false } : field,
+          ),
+        }
+      }
+    }
+    normalizedFields = validateFieldsForForm(validationForm, input.submissionData, {
       phonePattern: site.code === 'wings-go' ? /^0\d{9}$/u : undefined,
     })
+    if (isWingsGoHold) {
+      const guests = Number(normalizedFields.find(({ field }) => field === 'guests')?.value)
+      if (!Number.isInteger(guests) || guests < 1 || guests > 99) {
+        return json({ error: 'Invalid submission.' }, 400)
+      }
+      input.context = { ...input.context, guests }
+    }
   } catch {
     return json({ error: 'Invalid submission.' }, 400)
   }
@@ -374,22 +454,21 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'Service temporarily unavailable.' }, 503)
   }
 
-  const resolvedContext = isWingsGroupV3
-    ? input.context
-    : await resolveDepartureLeadContext({
+  let resolvedContext
+  try {
+    resolvedContext = isWingsGroupV3 ? input.context : await resolveDepartureLeadContext({
         context: input.context,
         payload,
         siteID: site.id,
+        reportSoldOut: site.code === 'wings-go',
       })
-  if (resolvedContext === null) return json({ error: 'Invalid submission.' }, 400)
-
-  let reserved
-  try {
-    reserved = await store!.reserveIdempotency(input.idempotencyKey)
-  } catch {
+  } catch (error) {
+    if (error instanceof DepartureSoldOutError) {
+      return json({ code: 'departure_sold_out', context: error.context }, 409)
+    }
     return json({ error: 'Service temporarily unavailable.' }, 503)
   }
-  if (!reserved) return accepted()
+  if (resolvedContext === null) return json({ error: 'Invalid submission.' }, 400)
 
   let submission
   try {
@@ -409,16 +488,16 @@ export async function POST(request: Request): Promise<Response> {
         deliveryUpdatedAt: new Date().toISOString(),
         enquiryContext,
         form: form.id,
+        idempotencyKey,
         site: site.id,
         submissionData: normalizedFields.map(({ field, value }) => ({ field, value })),
         wingsGroupLead: wingsGroupContext,
       },
       overrideAccess: true,
     })
-    await store!.completeIdempotency(input.idempotencyKey, submission.id)
-    incrementMetric('wingstravel_lead_submissions_total', { site: site.code })
   } catch (error) {
-    await store!.releaseIdempotency(input.idempotencyKey).catch(() => undefined)
+    // Uniqueness races and a lost commit response both need durable evidence.
+    if (await findSavedSubmission().catch(() => undefined)) return accepted()
     payload.logger.error({
       msg: 'Lead submission persistence failed.',
       siteCode: site.code,
@@ -426,6 +505,7 @@ export async function POST(request: Request): Promise<Response> {
     })
     return json({ error: 'Service temporarily unavailable.' }, 503)
   }
+  incrementMetric('wingstravel_lead_submissions_total', { site: site.code })
 
   try {
     // The task is persisted by Payload. Its configured exponential retries and

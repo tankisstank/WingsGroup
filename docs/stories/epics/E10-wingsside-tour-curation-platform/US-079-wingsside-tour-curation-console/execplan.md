@@ -1,5 +1,12 @@
 # Execution Plan — US-079: WingSide Visual Tour Curation Console & Live Inbound Simulator
 
+## Đóng kế hoạch — 31/10/2026
+
+US-079 `retired` theo chỉ đạo owner; các phase/checklist bên dưới được lưu
+như kế hoạch lịch sử, không tiếp tục triển khai dưới mã này. Chưa xác định được
+successor đầy đủ trong workspace; không đánh dấu các bước cũ đã thực hiện.
+Quyết định và kiểm chứng tracking nằm trong `validation.md`.
+
 ## 1. Giai đoạn Triển khai (Execution Phases)
 
 ### Giai đoạn 1: Chuẩn bị Cấu trúc & Kế thừa Mã nguồn

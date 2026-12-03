@@ -249,14 +249,14 @@ export const hero: Field = disableListColumnRecursively({
       label: 'Video hero',
       type: 'group',
       admin: {
-        condition: (_, { type } = {}) => type === 'highImpact',
+        condition: (_, { type } = {}) => type === 'highImpact' || type === 'mediumImpact',
         description:
-          'Dùng cho Video background. Poster nên luôn có trước khi publish để làm fallback khi reduced-motion hoặc lỗi phát video.',
+          'Chọn poster và các bản video desktop/mobile. Poster hiển thị trước khi phát và khi trình duyệt bật giảm chuyển động.',
       },
       fields: [
-        { name: 'desktopVideo', label: 'Video desktop', type: 'upload', relationTo: 'media' },
-        { name: 'mobileVideo', label: 'Video mobile', type: 'upload', relationTo: 'media' },
-        { name: 'poster', label: 'Poster', type: 'upload', relationTo: 'media' },
+        { name: 'desktopVideo', label: 'Video desktop', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
+        { name: 'mobileVideo', label: 'Video mobile', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
+        { name: 'poster', label: 'Poster', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image/' } } },
       ],
     },
   ],

@@ -58,6 +58,28 @@ const tourData: TourResolvedData = {
 afterEach(cleanup)
 
 describe('WingSideTourDetailPage', () => {
+  it('renders formatted itinerary text and falls back for empty or internal copy', () => {
+    const withText = (text: string) => ({
+      ...tourData,
+      tour: {
+        ...tourData.tour,
+        itineraryDays: [{
+          ...tourData.tour.itineraryDays[0],
+          content: { root: { type: 'root', children: [
+            { type: 'paragraph', children: [{ type: 'text', text, format: 1, version: 1 }], version: 1 },
+          ], version: 1 } },
+        }],
+      },
+    })
+    const view = render(<WingSideTourDetailPage data={withText('Meet at 08:20')} locale="en" />)
+    expect(screen.getByText('Meet at 08:20').closest('strong')).toBeTruthy()
+    expect(screen.queryByText('Arrive and settle in.')).toBeNull()
+    for (const text of ['', 'Imported from BestPrice Travel raw crawl for WingSide editorial review.']) {
+      view.rerender(<WingSideTourDetailPage data={withText(text)} locale="en" />)
+      expect(screen.getByText('Arrive and settle in.')).toBeTruthy()
+    }
+  })
+
   it('renders complete consultative sections without retail or importer leakage', () => {
     render(
       <>

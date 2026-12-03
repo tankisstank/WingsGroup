@@ -1,0 +1,62 @@
+{
+  "release": "release-us110-7e678ada-20261127",
+  "source": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "activationId": "0e116f5a-dcca-4156-8706-dd480dc26774",
+  "status": "failed",
+  "observedAt": "2026-11-27T05:08:18.522263+00:00",
+  "reason": "Confirmed public mobile schedule LCP regression in two independent post-cutover batches; automatic paired rollback required",
+  "url": "https://wingsgo.vn/lich-khoi-hanh",
+  "viewport": 390,
+  "metric": "LCP milliseconds",
+  "before": [
+    6053.976000000001,
+    6258.469,
+    6229.326
+  ],
+  "after": [
+    7399.072,
+    7594.472000000002,
+    7651.792000000001
+  ],
+  "recheck": [
+    7252.439999999999,
+    7787.421999999999,
+    8127.817000000001,
+    7451.371000000001,
+    7412.005999999999
+  ],
+  "medians": {
+    "before": 6229.326,
+    "after": 7594.472000000002,
+    "recheck": 7451.371000000001
+  },
+  "otherInitialFlags": [
+    {
+      "route": "wingsgo.vn_lich-khoi-hanh-390",
+      "metric": "lcp",
+      "before": 6229.326,
+      "after": 7594.472000000002,
+      "delta": 1365.1460000000015,
+      "percent": 21.91,
+      "flag": true
+    }
+  ],
+  "rollback": {
+    "source": "a25e81a1faca623f197159c796fe7c407c5db4a9",
+    "ready": true,
+    "reportedStatus": "rolled-back",
+    "site": "wingsgo.vn",
+    "publicScheduleH1": "Lịch khởi hành 2026 – 2027.",
+    "decodedImagesAt390": 5,
+    "horizontalOverflow": false,
+    "postRollbackLcpMs": [
+      7658.530000000001,
+      7958.726499999998,
+      7703.400499999998,
+      7719.548000000001,
+      7729.122500000001
+    ],
+    "medianLcpMs": 7719.548000000001,
+    "observedAt": "2026-11-27T05:11:50.948086+00:00"
+  }
+}

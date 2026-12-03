@@ -207,6 +207,8 @@ export default buildConfig({
     ? postgresAdapter({
         pool: {
           connectionString: databaseURL,
+          // Bound pool acquisition without making normal CMS cold starts fail at the resolver budget.
+          connectionTimeoutMillis: 5000,
         },
         push: shouldPushDatabaseSchema,
       })
@@ -258,6 +260,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {
+    autoGenerate: !localPreviewStore && process.env.PAYLOAD_IMPORT_ORIGINALS_ONLY !== 'true',
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   jobs: {

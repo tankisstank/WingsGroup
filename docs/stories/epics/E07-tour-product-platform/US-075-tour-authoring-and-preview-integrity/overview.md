@@ -2,11 +2,21 @@
 
 ## Status
 
+Đã bàn giao ngày 30/11/2026 theo xác nhận của chủ dự án. Production chạy ‘554bedaa’. CMS production xác nhận tour #203 liên kết Page #279, có nút xuất bản đồng thời và đúng liên kết công khai. Kiểm tra live ở chế độ chỉ đọc.
+
+### Lịch sử trước khi bàn giao
+
 in_progress / Chờ xác nhận — đối soát 2026-11-04, proof Partial. Lỗi edit tour181 đã sửa trên production `2265e13`; form, 11 ngày lịch trình và departure hiện hữu render đúng, local lưu/reload departure nháp đạt.
 
 Còn thiếu UAT toàn luồng Save→Preview→Publish, gallery, itinerary validation và phân quyền VI/EN WingsGo/WingSide trên runtime hiện hành. Chưa đóng toàn bộ bảy AC bằng bằng chứng của riêng tour181.
 
+Production UAT 2026-11-04 qua AGY: **chưa đạt nghiệm thu**. Super-admin `sites=[]` không chọn được Site bắt buộc ở màn hình tạo tour; Save draft báo required ở Site và itinerary. Không tạo được fixture, chưa chạy hết Preview/Publish. Query PostgreSQL xác nhận fixtureProducts=0, public fixture404; baseline có thay đổi nonfixture đồng thời chưa xác định actor, không tuyên bố dữ liệu bất biến. Báo cáo: `docs/releases/us075-production-uat-20261104.md`. Giữ Partial và bảy AC chưa đóng.
+
 Trạng thái hiện tại: `docs/releases/us-status-20261104.md`. Các finding/checkpoint bên dưới là lịch sử; giữ nguyên ngày và bằng chứng đã ghi nhận.
+
+### Đối soát ngày 27/11/2026
+
+US-075 đang chờ xác nhận. Đã triển khai lại 98715a10 sau khi chủ dự án duyệt TTFB cho Tour #69. Hai cảnh báo CLS và LCP đã đạt. TBT trên trang chủ WingsGroup ở 390 px vượt ngưỡng khi đo lại; đã hoàn nguyên về US-110 lúc 15:38 ICT. Trung vị TBT sau rollback trên bản cũ cũng cao hơn mốc ban đầu. [Bằng chứng triển khai lại](production-redeploy-20261127.json) và [kết quả lần phát hành đầu](production-20261127.json).
 
 ## Lane
 
@@ -445,3 +455,9 @@ Trang chủ WingsGroup (`https://wingsgroup.vn`) gặp hiện tượng hiển th
 
 - **Nguyên nhân gốc rễ**: Tại `app/src/components/WingsGroupV3/model.ts`, hàm `isWingsGroupPublishedMedia` chỉ chấp nhận các tài sản chứa bộ metadata mock governance chặt chẽ (`governance.managedBy === 'wingsgroup-v3'`, SHA-256 hashes, và mảng phái sinh `responsiveDerivatives` AVIF/WebP). Khi biên tập viên tải ảnh thực tế lên qua CMS Admin, Payload thiết lập mặc định `managedBy = NULL` và `publicationState = 'pending'`. Do đó, `areAllHeroMediaGoverned` kích hoạt cơ chế fail-closed, triệt tiêu `slide.media = null` cho toàn bộ hero carousel.
 - **Giải pháp căn cơ (Source Fix)**: Cập nhật `isWingsGroupPublishedMedia` trong `model.ts` để công nhận các media chuẩn thuộc site `wings-group` (có `url` và `alt` hoặc `filename`) là hợp lệ để render công khai; đồng thời duy trì kiểm tra khắt khe đối với các tài sản do hệ thống quản trị (`governance.managedBy === 'wingsgroup-v3'`) và chặn ảnh ngoại lai từ tenant khác (`wings-go`, v.v.). Bổ sung unit test suite hoàn chỉnh trong `wingsGroupV3PublicModel.unit.spec.ts`.
+
+### Candidate sửa lỗi Site và phục hồi validation — 2026-11-04
+
+AGY sửa picker Site cho super-admin không assignment; giữ quyền site của editor/manager, readOnly và tour hiện hữu. Navigator tự mở ngày đầu sau khi Payload tải xong, mở dòng lỗi và focus vào field hiển thị. Root kiểm độc lập 74 component/25 unit và browser PostgreSQL riêng: Save Draft/reload giữ hai ngày trên WingsGo VI/WingSide EN. Codex delta GO cho patch. Chi tiết build/static, review và giới hạn: `docs/releases/us075-remediation-20261104.md`.
+
+Candidate chưa triển khai; US-075 vẫn Partial / Chờ xác nhận. Cần hoàn tất UAT production preview/publish, gallery/freshness/mobile, quyền và rollback trước nghiệm thu Full. Không đổi dữ liệu production để xử lý khác biệt baseline chưa rõ actor.

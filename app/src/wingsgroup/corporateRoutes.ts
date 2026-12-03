@@ -183,6 +183,9 @@ export const hasTrustedWingsGroupSettings = (value: unknown): boolean => {
 
   const legalIdentity = asRecord(wingsGroupV3.legalIdentity)
   return Object.entries(WINGSGROUP_LEGAL_IDENTITY).every(([field, expected]) => {
+    if (field === 'travelOffice') {
+      return legalIdentity[field] === expected || legalIdentity[field] === 'Số 1 Phạm Huy Thông, Giảng Võ, Hà Nội'
+    }
     if (field === 'relationshipStatement') {
       return (
         legalIdentity[field] === expected ||

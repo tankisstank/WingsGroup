@@ -17,6 +17,10 @@ vi.mock('@/utilities/siteContext', () => ({
   getCurrentSite: mocks.getCurrentSite,
 }))
 
+vi.mock('@/utilities/pageLocaleInventory', () => ({
+  queryPublishedPageLocalesByExactPath: vi.fn(),
+}))
+
 import { Header } from '@/Header/Component'
 
 describe('Header site identity', () => {

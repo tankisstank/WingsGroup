@@ -601,3 +601,130 @@ Redis operation, or Plane-date repair occurred during this UAT.
 - Production release `release-5585697` activated. Existing authenticated Edge tab now renders tour 181, title input enabled, published departure loaded, itinerary tab has 11 rows. Flight resolves `default`, with no new browser errors or server invalid-element errors.
 - No production tour/departure content was saved during QA. Earlier US-075 acceptance gaps remain separate; this follow-up does not mark the entire story accepted.
 - Full report and rollback: `docs/releases/cms-tour-edit-20261103.md`. Local evidence: `cms-tour-edit-20261103/production-qa.json`, `local-flight.json`, `codex-review.md`, build/test/deployment logs.
+
+## Production UAT qua AGY — 2026-11-04
+
+- Người dùng yêu cầu dùng pane AGY hiện có để kiểm thử/nghiệm thu toàn luồng. Pane chính `wP:p1`, session `c16b0794-77d4-4ee3-b1c0-dcb713baf22b`; giữ phiên AGY US-093.
+- Mã ứng dụng candidate `55c5b0f7` trùng production `2265e13`. Focused tests: 43 unit / 39 component pass; không thay thế live UAT.
+- Tour 181: form mở, departure 411, wrapper 381 và 11 ngày lịch trình quan sát được; không sửa nội dung tour này.
+- AC1 FAIL: super-admin có sites rỗng, đọc đủ 6 site qua API nhưng form tạo tour không có picker Site; vẫn báo “Tài khoản chưa được gán site.” sau chọn phạm vi WingsGo/WingSide. Component chỉ render picker nếu `getTourAuthoringSiteState` trả `choose`, không xử lý global admin có sites rỗng.
+- Synthetic Save draft bị required ở Site và itinerary; chưa xác nhận các field khác hợp lệ. Không bypass bằng API seed hoặc đổi quyền. Query DB sau test xác nhận `fixtureProducts=0`; public fixture trên WingsGo trả 404. Preview/publish, gallery/freshness/mobile, quyền và PostgreSQL rollback còn thiếu proof; chưa nghiệm thu.
+- Backup mã hóa và disposable restore đạt, không restore production. Baseline hash đối soát FAIL: 79 hash cũ khác, 1186 hash mới; metadata thấy nonfixture tour 184/185, pages 388/389, departures 414–418, media 1523–1526 thay đổi sau probe. Chưa xác định actor. Không sửa/xóa/restore các record đó; không tuyên bố dữ liệu bất biến.
+- Screenshot phase 2 lỗi 10060, nguyên nhân chưa rõ. Browser sau gián đoạn ở `about:blank`; JSON tái dựng từ pane phải ghi provenance, không coi là raw DOM mới.
+- Codex preflight yêu cầu làm rõ implicit writes và residual cleanup; delta GO cho một draft probe sau chỉnh cleanup chỉ qua UI. Finding về role/transaction/coverage vẫn mở trước Full. Final review chỉ duyệt tính chính xác của báo cáo không đạt UAT.
+- Chi tiết finding và AC ledger: `docs/releases/us075-production-uat-20261104.md`; artefact: `us075-production-uat-20261104/`.
+
+## Candidate remediation sau production UAT — 2026-11-04
+
+- AGY hiện hữu sửa Site selector và itinerary validation navigator trên candidate base38c1bd2b. Super-admin dùng site API-readable; vai trò thường giao assignment/API. Chờ fetch trước prefill, giữ readOnly/existing, bảo toàn ID native. Server access/schema/migration không đổi.
+- Browser PostgreSQL riêng xác nhận lỗi UX: ngày đầu collapsed, ngày lỗi không mở/focus. Sửa dùng Payload SET_ROW_COLLAPSED, chờ first-row isLoading kết thúc và target visible; giữ thao tác collapse chủ ý. Nhập đầy đủ rồi Save/reload không mất hai ngày, không kết luận lỗi mất dữ liệu.
+- Root independent: 74 component / 25 unit pass; browser manager chọn WingSide EN, dòng lỗi mở và focus đúng, Save Draft/reload giữ hai ngày. Admin WingsGo VI và editor fixed-site đã kiểm local. Logs mới, các vòng FAIL trước sửa và giới hạn seed/runtime được lưu trong report.
+- Codex delta GO cho patch, ba finding trước đã có regression và sửa. Không coi code review hoặc local QA là nghiệm thu production. Static/build outcome được ghi ở report cuối.
+- US-075 vẫn Partial / in_progress / Chờ xác nhận, không đóng task con. Chưa deploy/push/ghi CMS production đợt này; full preview/publish/gallery/freshness/mobile/role/rollback UAT còn mở. Không đổi các US005/081/088/095 đã accepted.
+- Report: `docs/releases/us075-remediation-20261104.md`; artefact: `us075-remediation-20261104/`.
+- Gate cuối: scoped ESLint, production webpack build (gồm TypeScript/static generation) và postbuild standalone đều exit0. Recovery tests chạy lại sau sửa lint mock: 9/9 pass. Build Windows x64; ARM64/production chưa kiểm trong đợt này.
+# Continuation and fresh PostgreSQL/browser evidence — 2026-11-06
+
+- Fixed two wrapper relationship writes (`provisionAuthoring`, `relinkAuthoring`) to save with `draft:true`. Previously preparing a replacement wrapper could overwrite the published snapshot with pending slug/content. Existing transactions/access checks remain unchanged.
+- Fixed readiness Preview to initialize the TourProduct draft rather than its published Page wrapper. Regression component test1/1 passed; actual browser now shows latest saved draft and anonymous browser retains the published title.
+- Fresh disposable PostgreSQL prefix `us075-20261105-08d1f354`:6/6 gates passed, including rollback/version preservation, idempotent wrapper creation, relink and published-old-slug/saved-draft preservation after injected publication failure. Evidence `us-remaining-20261105/us075-final-postgres.log` and candidate app/artifacts/us075-postgres-proof.json.
+- Main-workspace focused unit suites:5 files/33 tests passed, including17 authoring tests; component1/1; TypeScript exit0. Candidate webpack production build/postbuild exit0. Explicit browser suite on production standalone:16 passed/1 failed. Passes include four creation roles/sites, gallery add/remove/save/reload, quick-add and freshness on Go VI/Side EN, selected publication, saved-draft preview/public isolation, failclosed preview, assigned-site editor publish per US090, and390/768/1440 controls with loaded gallery images.
+- First redirect case was blocked by a legitimate document lock left by the editor test. Repeated using the same authorized editor, without lock bypass: slug save, replacement wrapper, publish and exactly one301 redirect record all succeeded; actual old URL still returns200 instead of301. This is an OPEN product defect, not a passing HTTP redirect gate. Evidence `us-remaining-20261105/us075-parent-final.log` and `us075-redirect-final.log`.
+- Independent Codex review approved retaining the two draft-write fixes only (`us-remaining-20261105/us075-fix-review.md`). Its editor-publish finding is superseded by implemented US090, which explicitly permits assigned-site editor publication; no role restriction was introduced. Its concurrency finding remains open: ordinary CMS autosave does not share the authoring lock after revision checking. No claim of deterministic race safety or full relink published/draft regression coverage.
+- Keep Partial / in_progress / Chờ xác nhận; no deployment, push or production CMS write. Remaining: actual HTTP301 delivery, concurrency proof/remediation, linked-variant/full UAT matrix and final release review. Existing production data was not repaired by the local fix.
+
+
+## Fresh integrated evidence — 2026-11-06
+
+This section supersedes the earlier local16/17 redirect and open concurrency findings; historical production failures remain historical.
+
+- Actual PostgreSQL concurrency33/33 and fresh fixture6/6 passed. Shared transaction/site lock now covers ordinary CMS saves/restores and authoring, pinned bulk membership, delete role/site enforcement, selected departure checks and timeout recovery. Versions remain enabled; variants retain their existing unversioned behavior.
+- Fresh browser17/17 passed including Save/Preview/publish, gallery remove/add/save/reload, quick-add/freshness Go VI/Side EN, roles,390/768/1440 and actual old-slug301 to a200 target. Log: `us-closure-20261106/us075-browser-fixed.log`.
+- Separate own fixture proves published wrapper + draft product GET/HEAD404 before HTML, actual publish200/warm200, revoke immediately404 without explicit cache invalidation. Four gates passed. `us075-draft-boundary-result.md` does not claim internal cache HIT or CDN coverage.
+- Main integrated routing/authoring8 unit files185/185 passed. Native HTTP16/16, cold CMS login200/authenticated860ms and actual Payload pool acquire5003ms/recovery passed; pool timeout is not hard cancellation of an entire request.
+- Independent `us075-release-review-final.md` and `routing-runtime-review.md`: P3 limits recorded (site serialization, unversioned variants, narrower provision/relink path and partial cache warning). No new P1/P2 security delta in reviewed source. Tenant-proven historical redirects are supported; unsafe global fallback was not reintroduced.
+- Source/build and evidence are local Windows/PostgreSQL; production ARM64/performance/release/UAT remain open. Current image followup must pass fresh build before release. In_progress/Partial retained. Full ledger: `docs/releases/us-closure-20261106.md`. No production deploy or CMS write in this pass.
+
+## Fresh integrated redirect and shared-lock proof — 2026-11-06
+
+Main integrated routing/locale/authoring unit233/233 plus final render redirect exclusion11/11 passed. Unknown uppercase/double-hyphen raw single-slug tour paths cannot fall through to global redirects; nested marketing paths retain the existing behavior. Finite SQL-backed legacy registry actual PG proof:22 mappings,18 redirect/4 draft deny,10 ambiguity/foreign/revocation negatives; original database writes0. Sources/proof independently checked (`legacy-pg-proof.json`, `legacy-pg-verify.py`).
+
+Actual CMS-versus-version-repair concurrency proof passed01:08:05Z: waiter observed, stale repair rejects after CMS commit, independent tenant progresses, timeout5040ms503 preserves ledger and session/pool recovery succeeds. Existing17/17 browser and33 PG gates retain their scopes. Final raw-guard HTTP/build evidence and production ARM64 release gate are recorded centrally in docs/releases/us-closure-20261106.md; no production deploy/write or story closure inferred.
+
+
+## Clean release regression — November 6, 2026
+
+Independent clean8054e258-based checkout: full unit1786/1786 and component541/541 exit0; scoped lint0errors/148warnings. Independent integration review confirms productionUS094 calendar/departure fields, strict EN publication, routing and locks retained. Actual preview10/10 now includes noindex/private-no-store. Earlier PG33 and browser17/17 retain their scopes. Initial localhost-public-env package is superseded; corrected production-public-env rebuild/package/fresh HTTP tracked centrally. Exact-image ARM64/performance and production UAT remain open; in_progress/Partial, no deploy/write. docs/releases/us-closure-20261106.md; us-closure-20261106/release-candidate-review.md.
+# Final package follow-up — 2026-11-06
+
+Final source `f98fb3f7ee5d0e14e262af377a9839bf95ed60ef`, Build ID `n8f2YRHKn99KLGfW2OwlU`, archive SHA256 `7fb7cf961fbe0214472248791ec7ed44209d53b7b99886ab0b57a250268efd9a`. Actual CRC/extraction/public build environment checks pass. Exact-build native boundary16/16, raw tour GET/HEAD12/12, EN26/26 and CMS mint/cross-domain/authorization preview10/10 pass; preview includes noindex/private-no-store. Initial stopped-proxy ECONNREFUSED is retained; fresh retry passes after proxy restart without code changes.
+
+Full1786 unit/541 component suites precede the final two-file projection delta. Focused71 tests and fresh actual read-only PG10 resolutions23.66–43.47ms cover that delta; default750ms remains. Independent review for this delta returned quota error and supplies no approval. No production authoring/content mutation or deployment occurred. ARM64/release and actual production authoring acceptance remain open. Story remains in progress; see `docs/releases/us-closure-20261106.md` for exact logs and limits.
+
+
+## Kiểm tra US-075 ngày 27/11/2026
+
+Ngày 20/11, trên production, tour thử WingsGo #193 đã qua tạo, lưu, xem trước, xuất bản và dọn dữ liệu. Khi sửa tiêu đề và ảnh sau lần tạo trang, form đã làm mất liên kết Page #397. Ngày 27/11, production chạy 7e678ada. Ca hồi quy component trên mã đó thất bại trước khi sửa.
+
+Ứng viên 98715a10f53ae29b188c6c90b5f44f4f073af721 kế thừa đúng 7e678ada. Bản sửa đồng bộ giá trị wrapper trong form với kết quả đã lưu, chờ autosave kết thúc trước khi cho tạo/gán trang, ngăn chỉnh form trong lúc xử lý và loại bỏ phản hồi cũ khi chuyển tour hoặc ngôn ngữ. Review đầu phát hiện xung đột autosave (P1) và GET trả muộn (P2). Review độc lập lần hai xác nhận cả hai đã được xử lý.
+
+- Ba file kiểm thử component đạt 42/42. Kiểm tra TypeScript và ESLint phạm vi sửa đạt.
+- Trên Chromium và PostgreSQL riêng, editor WingsGo tạo wrapper, chờ phản hồi bị trì hoãn, sửa tiêu đề trên cùng form, chờ PATCH autosave, rồi reload. API bản nháp trả đúng tiêu đề mới và cùng Page ID. Lần chạy cuối đạt trong 17,4 giây.
+- Sáu kiểm tra giao dịch PostgreSQL đạt, gồm tạo lặp, gán lại và hoàn nguyên khi tạo, gán, xuất bản hoặc ghi redirect gặp lỗi.
+
+Ứng viên đang được đóng gói và nghiệm thu ARM64. US-075 giữ trạng thái đang thực hiện cho tới khi xác nhận kết quả trên production.
+
+## Production và rollback ngày 27/11/2026
+
+Bản 98715a10 được kích hoạt lúc 14:07 ICT, kế thừa 7e678ada. Khôi phục backup mã hóa vào PostgreSQL riêng đạt 229 trang, 152 tour và 56 dòng lịch sử migration. Image Linux ARM64 encode/decode WebP dưới UID 1001. Trên bản sao riêng, editor WingsGo tạo, sửa, tự lưu và tải lại Tour #198, vẫn giữ Page #402. Đủ 18 tổ hợp trang/kích thước màn hình và chín đường dẫn TTFB trong ngưỡng trước phát hành sau lượt đo đối chứng TBT WingsGroup.
+
+Sau khi chuyển production, CMS WingsGo Tour #181 hiển thị Page #381 và lịch #411. CMS WingSide Tour #69 hiển thị nút xuất bản Tour và Page. Tour #69 và lịch WingsGo hiển thị đúng H1, tải ảnh và không tràn chiều ngang ở 390 px. Mẫu cũ #62 không còn trong PostgreSQL production. Mẫu cùng slug hiện là tour nháp #203 chưa liên kết Page #279. Page #279 vẫn công khai dưới dạng trang nội dung. Chưa xác định người thay đổi. Phiên phát hành không sửa dữ liệu này.
+
+Trang Tour #69 vượt ngưỡng TTFB công khai. Trung vị 20 mẫu trước phát hành là 898,5 ms; sau phát hành là 1.008 ms; lượt kiểm độc lập là 1.101,5 ms. Đã rollback cặp image về US-110 lúc 14:37 ICT. Con trỏ current/previous đúng, kiểm tra sẵn sàng đạt, số lần restart bằng 0. Đo lại 20 lượt trên bản US-110 cho trung vị 1.070 ms. Chưa kết luận được nguyên nhân do mã US-075. Hai lượt kiểm lại Lighthouse cho CLS trang chủ WingsGroup ở 390 px và LCP trang danh sách hành trình tiếng Việt ở desktop chưa hoàn tất trên ứng viên khi rollback.
+
+US-075 giữ trạng thái Chờ xác nhận. Đã dọn bảy container riêng, mạng thử và hai bản tar upload trùng. Đã giữ các image theo danh sách bảo vệ. [Biên nhận, các mẫu đo và kiểm tra sau rollback](production-20261127.json).
+
+## Triển khai lại ngày 27/11/2026 sau khi duyệt ngoại lệ TTFB
+
+Chủ dự án duyệt ngoại lệ riêng cho TTFB của trang tour WingSide #69 trên bản 98715a10. Lần r2 tự hoàn nguyên khi đang giám sát; script chỉ lưu lý do chung. Các mẫu có thể thuộc hai revision đã được loại khỏi nghiệm thu r3.
+
+Lần r3 đã chuyển production sang đúng cặp image ARM64. CMS Tour #181 hiển thị Page #381 và lịch #411, Tour #69 có nút xuất bản tour và trang. Hai trang công khai hiển thị đúng H1, ảnh và lịch trình liên quan; không tràn ở 390 px. Cả 180 lượt đọc công khai đều trả HTTP 200. TTFB Tour #69 là 1.046,5 ms và 891 ms khi đo lại. CLS trung vị trang chủ WingsGroup ở 390 px là 0; LCP trang danh sách hành trình tiếng Việt trên desktop là 2.769 ms so với 3.170 ms ở lượt đối chứng. Cả hai đạt sau năm mẫu.
+
+TBT trang chủ WingsGroup ở 390 px vượt ngưỡng trong hai loạt độc lập, mỗi loạt năm mẫu. Trung vị đối chứng là 278 ms, trên ứng viên là 336 ms rồi 544 ms. Đã hoàn nguyên về US-110 lúc 15:38:03 ICT theo runbook. Bản US-110 sau rollback đo được 871,5 ms; điểm hiệu chuẩn của máy đo cũng giảm từ 4.754 ở đối chứng đầu xuống 3.461 ở đối chứng cuối. Nguyên nhân chênh lệch chưa được xác định. CMS, hai trang public, DB, Redis và số restart 0 đã được kiểm lại sau hoàn nguyên. US-075 giữ trạng thái Chờ xác nhận. [Bằng chứng phát hành, phép đo và đối chứng sau rollback](production-redeploy-20261127.json).
+
+## Bản ghép sau US-109 kiểm tra ngày 28/11/2026
+
+Trên PostgreSQL thử nghiệm, bản `de01f14e` ghép thay đổi US-075 lên `bc8db04f` đã đạt 33/33 trường hợp kiểm tra đồng thời. Trên Chrome, biên tập viên tạo tour nháp #25 cùng Page #27, sửa tiêu đề rồi tải lại. Autosave trả HTTP 200 và tour vẫn liên kết với Page #27. Các ID này thuộc dữ liệu thử. Bản ghép chưa bao gồm sửa TBT của US-109 và US-075 vẫn chờ xác nhận trên production.
+
+[Bộ kiểm tra đồng thời](../../../../../us075-after-us109-proof-20261128/concurrency.log) · [Kết quả thao tác biên tập](../../../../../us075-after-us109-proof-20261128/local-editor-proof.json)
+
+## Kiểm tra bản ghép ARM64 ngày 29/11/2026
+
+Trên bản `49616975` và bản sao PostgreSQL dành riêng cho editor, trình duyệt tạo tour nháp #208 và Page #404. Autosave trả HTTP 200. Sau khi tải lại, tour vẫn ở trạng thái nháp và giữ liên kết tới Page #404. Lần thử này chỉ ghi dữ liệu vào bản sao. Việc nghiệm thu production phụ thuộc vào kết quả phát hành chung.
+
+[Bằng chứng lưu và tải lại trên ARM64](../../../../../us108-us109-us075-release-proof-20261128/r2/local-editor-proof.json)
+
+### Kết quả phát hành chung ngày 29/11/2026
+
+Bản `162be132` đã phục vụ khách trong cửa sổ kiểm tra, sau đó rollback về US-110. Trên bản sao, autosave draft trả HTTP 200 và Page liên kết còn nguyên sau tải lại. Trên production đã đọc thành công tour #181, Page #381 và lịch #411, đồng thời thấy nút xuất bản chung trên tour #69. So với năm lượt trên US-110 ngay sau rollback, bản ghép có LCP trang chủ WingsGo cao hơn 407,8 ms ở 1440 px và 1.257,5 ms ở 390 px. TBT tại `/tour` ở 390 px cao hơn 85,5 ms. Cả hai image và trạng thái sẵn sàng của bản rollback đã được xác nhận. Story tiếp tục mở.
+
+[So sánh sau rollback](../../../../../us108-us109-us075-release-proof-20261128/r5/rollback-comparison.json) · [Kiểm tra kỹ thuật trước phát hành](../../../../../us108-us109-us075-release-proof-20261128/r5/technical-preflight.json)
+
+### Production ngày 30/11/2026
+
+Bản `f10eb740` đã phục vụ traffic trong cửa sổ kiểm chứng. CMS đã xác nhận xung đột đường dẫn của tour #203 với hai Page #279 và #401. Cả 11 URL đạt ngưỡng TTFB công khai. Lighthouse thu được 15/72 lượt trước khi lỗi ghi trace `NO_NAVSTART`; LCP trung vị WingsSide `/journeys` tại 1440 px tăng từ 2.535 lên 3.100 ms. Lúc 08:15 (UTC+7), VPS đã phục hồi cặp image US-110 `7e678ada`, readiness đạt, 0 lần khởi động lại. Kiểm tra lại Impact trên WingsSide và WingsGo khớp đối chứng. Story tiếp tục mở.
+
+[Nhật ký triển khai và xác minh rollback](../../../../../release-public-performance-r3/artifacts/release-f10eb740/execute.log)
+
+R4 ngày 30/11/2026 đã qua review độc lập, 74 lượt Lighthouse đối chứng, diễn tập khôi phục và kiểm tra catalog, CMS, Impact trên production. Sau 220 lần đo TTFB công khai, trung vị tại WingsSide `/vi/journeys` tăng từ 1.022,83 lên 1.133,62 ms, vượt trần 1.125,113 ms. Đã ngừng Lighthouse sau 3/74 lượt và rollback cả cặp image. Lúc 10:01 (UTC+7), US-110 `7e678ada` phục vụ trở lại, readiness đạt, 0 lần khởi động lại. Hành vi Impact trên WingsSide và WingsGo khớp đối chứng; manifest revision 168. Ba US tiếp tục mở.
+
+[Kiểm chứng production R4 và biên bản rollback](../../../../../release-public-performance-r3/artifacts/release-f10eb740-r4/execute.log)
+
+R5 ngày 30/11/2026 áp dụng ngoại lệ tối đa 8,507 ms cho TTFB trung vị công khai tại WingsSide `/vi/journeys` trên `f10eb740`. URL này đạt ngưỡng thông thường (1.079,605 → 1.176,045 ms). Trên `/journeys` tiếng Anh, 20 lượt đo cho trung vị 1.270,985 ms so với 1.107,905 ms trên US-110, vượt trần 1.218,696 ms. VPS đã rollback về cặp US-110, readiness đạt, không khởi động lại. Hai host đã qua kiểm tra Impact sau khôi phục, manifest revision 170. CMS trên bản ứng viên đã xác nhận tour #203 có hai Page #279 và #401 cùng URL và chặn tạo thêm trang. Story tiếp tục mở.
+
+[Biên bản khôi phục R5](../../../../../release-public-performance-r3/artifacts/release-f10eb740-r5/recovery.log)
+
+
+## Bàn giao production ngày 30/11/2026
+
+CMS production xác nhận tour #203 liên kết Page #279, có nút xuất bản đồng thời và đúng liên kết công khai. Kiểm tra live ở chế độ chỉ đọc. Chủ dự án xác nhận phát hành thành công và yêu cầu đóng US-075. [Biên bản bàn giao](../../../../releases/closure-554bedaa.md).

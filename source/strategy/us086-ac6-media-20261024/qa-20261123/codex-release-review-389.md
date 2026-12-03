@@ -1,0 +1,15 @@
+**Chưa nên duyệt phát hành nếu WingsGroup yêu cầu thu hồi ảnh ngay.** `git rev-parse` xác nhận HEAD là `389f745feb5eb67e02b3d3f92cbc70fc36791ae9`. Tôi đã đối chiếu với `5be32d774e1299a4c6ec46c49a1a022279426298` bằng `git diff 5be32d77..389f745f` và đọc caller/test tại SHA đích. Diff có 16 file. Không thấy P1 mới do release này gây ra.
+
+| Mức | Phát hiện và phạm vi |
+|---|---|
+| **P2 · Thu hồi ảnh WingsGroup** | `api/public-media/[filename]/route.ts:169–171` cho phép cache ảnh đã duyệt trong 300 giây ở trình duyệt, 3.600 giây ở cache dùng chung và cho phép phục vụ bản cũ khi tái xác thực thêm 86.400 giây. Bản mới trả `403 no-store` khi hook từ chối, nhưng chỉ khi request tới origin. URL cũ đã cache vẫn có thể trả ảnh. Lỗi có ở cả hai SHA, rollback không khắc phục. Nên đặt `no-store` cho cả GET/HEAD thành công của ảnh chịu quản trị và xử lý các bản đã cache. |
+| **P3 · Hydration ở giao ngày UTC** | `TourDetailPage.tsx:450–464` tính quyền hiển thị CTA từ `new Date()` trong lúc render client component. Với chuyến khởi hành đúng ngày đó, SSR trước nửa đêm UTC và hydration sau nửa đêm có thể chọn hai trạng thái CTA khác nhau. Logic đã có trong `StructuredPages.tsx` của bản cũ. Dùng cùng một mốc ngày từ server cho lần render đầu sẽ loại bỏ sai lệch này. |
+
+**Các đường đã lần theo**
+
+- **Site, locale và preview.** Metadata và nội dung gọi cùng truy vấn tại `cmsPage.tsx:106,566`. `appendSiteWhere` ràng buộc `site.id`, truy vấn truyền `locale`, tắt `fallbackLocale` và lọc `published` ở luồng công khai. `cmsPageQuery.ts:165–173` dùng React `cache` theo request với khóa path/locale/depth. Request có cookie đi thẳng vào hàm đọc và kiểm tra lại quyền preview. Không thấy đường chia sẻ kết quả giữa hai tenant qua thay đổi này.
+- **Media range và lỗi.** Kiểm tra site và governance chạy trước `stat` và xử lý Range. GET một dải hợp lệ trả `206`, dải ngoài file trả `416`, HEAD bỏ qua Range, `If-Range` trả toàn bộ file. Test tại `publicMediaRoute.unit.spec.ts:163–307` kiểm tra cả nội dung byte. Wrapper mới chỉ chuyển `APIError` 403 thành phản hồi chung `no-store`. Lỗi khác tiếp tục được ném lên.
+- **CMS, lead và ranh giới server/client.** Trang lịch, thị trường và chiến dịch chuyển sang render server. Trang chi tiết tour giữ `'use client'`, export cũ và các thành phần chọn chuyến, mở form tư vấn. Caller WingSide vẫn đọc trang liên hệ với `depth: 0` rồi resolve form ID. Diff không đổi schema, migration, endpoint hay payload gửi lead. Không thấy bước hoàn tác dữ liệu khi quay về SHA cũ.
+- **Hiệu năng chưa đủ bằng chứng để chốt AC6.** Test xác nhận markup preload, `srcset`, `sizes` và `fetchPriority`. Chúng chưa đo ảnh trình duyệt thực tải, JS sau khi tách component, LCP hay CLS. Vì vậy chưa thể kết luận hiệu năng tốt lên hoặc xấu đi.
+
+Đây là audit tĩnh. Tôi đã đọc test, chưa chạy build, test, trình duyệt hay rollback. `5be32d77` là mốc production theo thông tin bạn cung cấp. Tôi không truy cập mạng, sửa file, triển khai hay gọi agent khác.

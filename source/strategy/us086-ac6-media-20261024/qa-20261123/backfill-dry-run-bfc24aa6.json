@@ -1,0 +1,468 @@
+{
+ "revision": "bfc24aa640cdce9fa758b43198072e9e11c3ef6f",
+ "image": "sha256:b445b85eee665b5502d4217204533b88aad83fb34b9a273033f2928eb1aef98d",
+ "live": "5be32d774e1299a4c6ec46c49a1a022279426298",
+ "uniqueIDs": 73,
+ "references": 111,
+ "blockBytes": 4096,
+ "oldThumbnailBytes": 6594812,
+ "newWebpBytes": 1012914,
+ "allocatedWebpBytes": 1085440,
+ "slotsChecked": 595,
+ "issuesByMedia": {
+  "115": [
+   {
+    "slot": "thumbnail",
+    "error": "ENOENT"
+   },
+   {
+    "slot": "square",
+    "error": "ENOENT"
+   },
+   {
+    "slot": "small",
+    "error": "ENOENT"
+   },
+   {
+    "slot": "medium",
+    "error": "ENOENT"
+   }
+  ]
+ },
+ "columns": [
+  "mediaID",
+  "oldBytes",
+  "webpBytes",
+  "compatibleBytes",
+  "webpRGB_RMS_0_255",
+  "webpSha256"
+ ],
+ "targets": [
+  [
+   119,
+   123359,
+   11016,
+   30696,
+   6.49,
+   "98a8b4a684f34608e665653a113bf1dc524d78ab12e68df2e713de55e8892314"
+  ],
+  [
+   1192,
+   165074,
+   22190,
+   43914,
+   10.4759,
+   "441ab25471f2106c8e0f9e770a5e82bd9dc6e1bfe488ccd3b6fcb5191c1e708e"
+  ],
+  [
+   1204,
+   153420,
+   15106,
+   38441,
+   6.5531,
+   "6c598f46ac2ea3f999773a83b16acf0fb86b09c9c02b982ad19482c872fcf392"
+  ],
+  [
+   1193,
+   353573,
+   50916,
+   93121,
+   11.7784,
+   "c7ecdf4258ee1f8a5d181e3a28c60f000beb329aa85c03aa048978cf69aa3f09"
+  ],
+  [
+   1215,
+   165130,
+   19924,
+   47454,
+   8.6338,
+   "f4b3a9e3d406e6b473818575890d6efabe684e0662a2b6dadb77746875cd55e9"
+  ],
+  [
+   1208,
+   343562,
+   43778,
+   91508,
+   12.7547,
+   "aece36894a736b622fbb894055595ce49bcc8b47ba9f390ef7499d2e85b9447b"
+  ],
+  [
+   1218,
+   357811,
+   48494,
+   98457,
+   13.4031,
+   "f0e249f18c20d57ab947c0001d84d3a928fcbee6c643f47e6ff8039ca0e29ce6"
+  ],
+  [
+   1235,
+   354830,
+   44038,
+   92291,
+   11.2943,
+   "c8ae053acf2c2572b1118b6e69a546501830217ae7fed7c1ebca2b2035dd4feb"
+  ],
+  [
+   1258,
+   354575,
+   46422,
+   97861,
+   11.4088,
+   "93ddca6dc9a4012e76ca2774ec32db429c26f6299be815c85cc16ee7a4864a65"
+  ],
+  [
+   1270,
+   181027,
+   27208,
+   53517,
+   8.9194,
+   "e2c4b57eaa04c17da4aa282999b6a7b1721a1f1973186e4ded15014ddc27d797"
+  ],
+  [
+   1276,
+   299373,
+   44116,
+   82928,
+   10.6602,
+   "64661783ab74a345167432924c990df674bc4293a5ab1689c7d1cdbe2f65026d"
+  ],
+  [
+   1284,
+   53139,
+   46384,
+   44479,
+   8.7331,
+   "d5308b21332255f408ac13f3289217038d69a5deff1d1f864fcec381464f2b75"
+  ],
+  [
+   1306,
+   179572,
+   28868,
+   52408,
+   11.4512,
+   "c802fdfd7c5e1a927972cdf4833bba0f1debc44e6a0e0da4693b031dcfeee27d"
+  ],
+  [
+   1312,
+   181088,
+   29434,
+   50716,
+   12.0034,
+   "b98678b98dc1c513fd42241bc432d65c8aad2a6e8413ee552bd180e008627449"
+  ],
+  [
+   1317,
+   182299,
+   31700,
+   51622,
+   13.4999,
+   "3e7cee5480b7d780c9acb75053a08145e88978a061d42381a25f4b870a5d0762"
+  ],
+  [
+   1329,
+   181377,
+   30724,
+   51136,
+   13.6692,
+   "ba52d9a5fcbe43ace2a0dc638283982098b9567c5bf3de1158a08b6b37a825b1"
+  ],
+  [
+   1334,
+   177518,
+   29344,
+   49739,
+   13.6757,
+   "18cd1a5dbd1dbbab846ea7378d90c905da45516dc63ac344eafa27e734534401"
+  ],
+  [
+   1342,
+   163395,
+   15240,
+   38613,
+   8.2352,
+   "b47ec713da10afd766490589e6851dc1126172eca2fb755d3d37c56e310ca23b"
+  ],
+  [
+   1358,
+   172155,
+   25508,
+   45177,
+   12.6566,
+   "4290a53cf33ddbb95639026909193a861235e12ab327ab1422e8cf4ab69d1178"
+  ],
+  [
+   1369,
+   134369,
+   18834,
+   35243,
+   22.8822,
+   "28e355cee3c1f8e94db4287309f1227baeff524739d07f5673ce1c8f6e2a98f7"
+  ],
+  [
+   1390,
+   177929,
+   28878,
+   48674,
+   13.209,
+   "24de069899316e0421430c0f59469f2a46d105853facc8705dd0cfecc12775d1"
+  ],
+  [
+   1403,
+   179203,
+   28194,
+   45588,
+   14.0665,
+   "7e7d1ca072ea730bfaed278197019e3ff0556c54949cc1b3eeaa66d9c989f513"
+  ],
+  [
+   1425,
+   165204,
+   25364,
+   44922,
+   12.2883,
+   "239612132a2878f69263b0dce571a88b2e9fa8e42000ceb42b712420fd15e3bf"
+  ],
+  [
+   1464,
+   183090,
+   30966,
+   52373,
+   12.7205,
+   "9ff7983ac36b2c97cf181d64ce2b1ec1b33dbde34573a41b12073fccf6aef8cc"
+  ],
+  [
+   1488,
+   180655,
+   30754,
+   50021,
+   13.0845,
+   "9337755b0613b094b8d00b35bdc97afb9d078cd300c0e32b5f6fdb684cf7607a"
+  ],
+  [
+   1507,
+   179261,
+   30804,
+   50101,
+   13.3917,
+   "3834fd67f91d8c9b558fc6bd7ba4520864e080b93f638c725d1463080958b5b2"
+  ],
+  [
+   1514,
+   181068,
+   28844,
+   51335,
+   11.1277,
+   "7e68094dd0fe4bf989c1941cab13592fbf307617f4fd32d3fe1180d8bd209545"
+  ],
+  [
+   1523,
+   173855,
+   29056,
+   52323,
+   11.4133,
+   "48fc9b87c93da159daf0291dcf6b79d1dd302af82554faa8b64b90b5786ab452"
+  ],
+  [
+   1526,
+   180297,
+   31032,
+   53076,
+   12.0666,
+   "c4cf2a59fbd44a0897b9692c11070336764839f3f89cb6b99c997b2f08cd33a7"
+  ],
+  [
+   1536,
+   177930,
+   29550,
+   52017,
+   11.8973,
+   "88abaff4506896de559f4ce3cb5257603052d07d727f2d45c2de97a77c3adf3e"
+  ],
+  [
+   1540,
+   178854,
+   30882,
+   53014,
+   12.4799,
+   "ed8e608008e53e54584ac84a0f546fb0cff1b7365cc8e641ecdebd45e60149c0"
+  ],
+  [
+   1544,
+   176242,
+   30366,
+   52953,
+   11.8894,
+   "67670a5f611d744a047ebd02fd72db891b76d3b50e3e1075c1c91ae524440821"
+  ],
+  [
+   1545,
+   184578,
+   28980,
+   51134,
+   11.1055,
+   "b3135cad9ecfc1f5cb0bae956778e11011004e19fa2deb7b5feca8801b9dc3ef"
+  ]
+ ],
+ "webpAlphaPixelsChanged": 0,
+ "fileCanary1192": {
+  "scope": "file copy on private tmpfs",
+  "format": "png",
+  "bytes": 43914,
+  "restoredSha": "0647a99220c8aea71b86f2b20f9294ececa4a51116c7dbf1bcfba96b726264df",
+  "sourceSha": "b61762cf9c95550ad899177bbb9cf3b357cef2b59642df9ac361c1f31248b54a",
+  "compatible": {
+   "differentAlphaPixels": 168,
+   "rgbRms": 4.874247330310295
+  }
+ },
+ "groupCanary": {
+  "id": 1100,
+  "width": 1086,
+  "height": 1448,
+  "variants": [
+   {
+    "width": 640,
+    "format": "webp",
+    "sha256": "025e30d59a590d7691cda68e6838a26177424891b7a4d227cb152f2ced9f492d"
+   },
+   {
+    "width": 640,
+    "format": "avif",
+    "sha256": "d412c08bb36c32ec41de86e0e32b8e8449cdd77afe7f1c492e40dc149c128b74"
+   },
+   {
+    "width": 960,
+    "format": "webp",
+    "sha256": "6cb677884b652411b1bee7194ca34d79b105de9d7b3f904cdfcb0b497ecc2a58"
+   },
+   {
+    "width": 960,
+    "format": "avif",
+    "sha256": "3ea35a3b5ccf76d60e2abd1fbf71382ed21f94d789d4c316bfe060f00f8b8244"
+   }
+  ]
+ },
+ "cdn115": {
+  "utc": "2026-11-24T00:01:00.643150+00:00",
+  "results": [
+   {
+    "name": "video webs.mp4",
+    "status": 206,
+    "sampleSha256": "6f63135300e1a16360b563e66ea7f211de207828e02ccec5c7fc15f5f76f995e",
+    "headers": {
+     "Content-Type": "video/mp4",
+     "Content-Range": "bytes 0-255/11546189",
+     "CF-Cache-Status": "BYPASS",
+     "Cache-Control": "no-store"
+    }
+   },
+   {
+    "name": "338651170296767688-6-300x375.jpg",
+    "status": 404,
+    "sampleSha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f",
+    "headers": {
+     "Content-Type": "application/json",
+     "Content-Range": null,
+     "CF-Cache-Status": "BYPASS",
+     "Cache-Control": "no-store"
+    }
+   },
+   {
+    "name": "338651170296767688-6-500x500.jpg",
+    "status": 404,
+    "sampleSha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f",
+    "headers": {
+     "Content-Type": "application/json",
+     "Content-Range": null,
+     "CF-Cache-Status": "BYPASS",
+     "Cache-Control": "no-store"
+    }
+   },
+   {
+    "name": "338651170296767688-6-600x750.jpg",
+    "status": 404,
+    "sampleSha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f",
+    "headers": {
+     "Content-Type": "application/json",
+     "Content-Range": null,
+     "CF-Cache-Status": "BYPASS",
+     "Cache-Control": "no-store"
+    }
+   },
+   {
+    "name": "338651170296767688-6-900x1125.jpg",
+    "status": 404,
+    "sampleSha256": "4b80ef7d1bd194ffa5d01eeea9677741f3cc5a4770ecade985f6739fb2097d6f",
+    "headers": {
+     "Content-Type": "application/json",
+     "Content-Range": null,
+     "CF-Cache-Status": "BYPASS",
+     "Cache-Control": "no-store"
+    }
+   }
+  ]
+ },
+ "initialHtml115": [
+  {
+   "path": "/",
+   "final": "https://wingsgo.vn/",
+   "status": 200,
+   "brokenInHTML": [],
+   "originalInHTML": false,
+   "inSerializedOrOtherText": []
+  },
+  {
+   "path": "/campaign",
+   "final": "https://wingsgo.vn/campaign",
+   "status": 200,
+   "brokenInHTML": [],
+   "originalInHTML": true,
+   "inSerializedOrOtherText": [
+    "338651170296767688-6-300x375.jpg",
+    "338651170296767688-6-500x500.jpg",
+    "338651170296767688-6-600x750.jpg",
+    "338651170296767688-6-900x1125.jpg"
+   ]
+  },
+  {
+   "path": "/en/",
+   "final": "https://wingsgo.vn/",
+   "status": 200,
+   "brokenInHTML": [],
+   "originalInHTML": false,
+   "inSerializedOrOtherText": []
+  },
+  {
+   "path": "/en/campaign",
+   "final": "https://wingsgo.vn/campaign",
+   "status": 200,
+   "brokenInHTML": [],
+   "originalInHTML": true,
+   "inSerializedOrOtherText": [
+    "338651170296767688-6-300x375.jpg",
+    "338651170296767688-6-500x500.jpg",
+    "338651170296767688-6-600x750.jpg",
+    "338651170296767688-6-900x1125.jpg"
+   ]
+  },
+  {
+   "path": "/thi-truong",
+   "final": "https://wingsgo.vn/thi-truong",
+   "status": 200,
+   "brokenInHTML": [],
+   "originalInHTML": false,
+   "inSerializedOrOtherText": []
+  }
+ ],
+ "inputs": {
+  "allowlist.json": "34c18e9480194c9157ef78eb65adde45b0d1df0d958f3a172ed4a10e4a40c2e3",
+  "uses-current.json": "b26f0e4b5301457a40ab2f8c9c88810c1d5a10224e36721bde3bae4c3fb689d2",
+  "inspect.cjs": "980654524eb2b1fababf2402c24f9423063322f27da7efd6135e60f2933022f2",
+  "inspect.py": "d5e00f0c1bdff9dc6039f422e7e6a931eb7a0bbab6dbf1b318355dc10570df9e",
+  "canary.cjs": "e56499a0dffd972cd17d261f30d534799a3ede089bacb9a761312d67fec1a0dd",
+  "measured.json": "fba3759fb77a0adfe73020caf4aae02d4e441edb3500e4edc3795d25ec5d6b30",
+  "canary.json": "f95fd786a9b1084ffd8a6e523b8d218d560fc5989eda18a6956d0844e8ddbc46",
+  "cdn-115.json": "cf3e200daea5afd21b514d8e737e2c956d6257095d855fdc0930313cff8fed9f",
+  "markup-115.json": "ce59f5c148537a482aee512fa1c3c282617f0b28acb09d91d668ea681c5ca477"
+ }
+}

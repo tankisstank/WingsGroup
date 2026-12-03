@@ -10,7 +10,7 @@ export default defineConfig({
     // A fresh Payload SQLite schema and the source-derived editorial inventory
     // both exceed Vitest's small defaults on Windows release-gate runners.
     hookTimeout: 60_000,
-    include: ['tests/int/**/*.int.spec.ts'],
+    include: ['tests/int/**/*.int.spec.ts', 'tests/int/**/*.pg.spec.ts'],
     testTimeout: 30_000,
   },
 })

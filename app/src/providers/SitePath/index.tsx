@@ -8,20 +8,27 @@ import { getLocaleFromPathname } from '@/utilities/sitePaths'
 
 const SitePublicPathContext = createContext<string | null>(null)
 const SitePublicLocaleContext = createContext<SupportedLocaleCode | null>(null)
+const SiteCodeContext = createContext('')
 
 export const SitePathProvider = ({
   children,
   publicLocale,
   publicPathname,
+  siteCode = '',
 }: {
   children: React.ReactNode
   publicLocale: SupportedLocaleCode
   publicPathname: string
+  siteCode?: string
 }) => (
   <SitePublicPathContext.Provider value={publicPathname}>
-    <SitePublicLocaleContext.Provider value={publicLocale}>{children}</SitePublicLocaleContext.Provider>
+    <SitePublicLocaleContext.Provider value={publicLocale}>
+      <SiteCodeContext.Provider value={siteCode}>{children}</SiteCodeContext.Provider>
+    </SitePublicLocaleContext.Provider>
   </SitePublicPathContext.Provider>
 )
+
+export const useSiteCode = (): string => useContext(SiteCodeContext)
 
 export const useSitePublicPathname = (): string => {
   const serverResolvedPathname = useContext(SitePublicPathContext)

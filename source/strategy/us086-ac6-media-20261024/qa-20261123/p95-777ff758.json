@@ -1,0 +1,191 @@
+{
+  "samples": [
+    {
+      "batch": 1,
+      "site": "wings-go",
+      "idle": 556.1421379999992,
+      "during": 2268.14905,
+      "operation": "upload",
+      "mediaMs": 9245.121787,
+      "rssFraction": 0.15165798611111111
+    },
+    {
+      "batch": 2,
+      "site": "wings-group",
+      "idle": 404.1840579999989,
+      "during": 2551.1428810000034,
+      "operation": "upload",
+      "mediaMs": 7637.323439,
+      "rssFraction": 0.14807508680555556
+    },
+    {
+      "batch": 3,
+      "site": "wings-group",
+      "idle": 489.0448830000023,
+      "during": 1143.5525330000019,
+      "operation": "replace",
+      "mediaMs": 6630.779481999998,
+      "rssFraction": 0.17179036458333333
+    },
+    {
+      "batch": 4,
+      "site": "wings-go",
+      "idle": 346.5083739999973,
+      "during": 1785.346329,
+      "operation": "replace",
+      "mediaMs": 8547.298765,
+      "rssFraction": 0.14735026041666666
+    },
+    {
+      "batch": 5,
+      "site": "wings-go",
+      "idle": 348.0288020000007,
+      "during": 2584.144096,
+      "operation": "upload",
+      "mediaMs": 9373.532808999997,
+      "rssFraction": 0.14639322916666667
+    },
+    {
+      "batch": 6,
+      "site": "wings-group",
+      "idle": 548.3399200000022,
+      "during": 1951.42267,
+      "operation": "upload",
+      "mediaMs": 7399.127868000003,
+      "rssFraction": 0.15302734375
+    },
+    {
+      "batch": 7,
+      "site": "wings-group",
+      "idle": 319.34518599999865,
+      "during": 1457.5749359999973,
+      "operation": "replace",
+      "mediaMs": 6720.609736999999,
+      "rssFraction": 0.15778862847222222
+    },
+    {
+      "batch": 8,
+      "site": "wings-go",
+      "idle": 416.9713199999969,
+      "during": 1407.471255999997,
+      "operation": "replace",
+      "mediaMs": 8465.147729000004,
+      "rssFraction": 0.16063802083333334
+    },
+    {
+      "batch": 9,
+      "site": "wings-go",
+      "idle": 497.6158720000021,
+      "during": 2064.2200630000007,
+      "operation": "upload",
+      "mediaMs": 9043.283053,
+      "rssFraction": 0.15556206597222222
+    },
+    {
+      "batch": 10,
+      "site": "wings-group",
+      "idle": 328.80509399999573,
+      "during": 2519.4055320000007,
+      "operation": "upload",
+      "mediaMs": 7685.849539999999,
+      "rssFraction": 0.14674913194444444
+    },
+    {
+      "batch": 11,
+      "site": "wings-group",
+      "idle": 454.6829249999937,
+      "during": 960.9798900000023,
+      "operation": "replace",
+      "mediaMs": 6561.646507999998,
+      "rssFraction": 0.1693207465277778
+    },
+    {
+      "batch": 12,
+      "site": "wings-go",
+      "idle": 343.4993469999972,
+      "during": 1680.683649999999,
+      "operation": "replace",
+      "mediaMs": 8600.899904000005,
+      "rssFraction": 0.14876302083333334
+    },
+    {
+      "batch": 13,
+      "site": "wings-go",
+      "idle": 351.3583260000014,
+      "during": 3162.1047789999975,
+      "operation": "upload",
+      "mediaMs": 9350.041382000003,
+      "rssFraction": 0.14620008680555555
+    },
+    {
+      "batch": 14,
+      "site": "wings-group",
+      "idle": 530.1429399999979,
+      "during": 2056.4200579999997,
+      "operation": "upload",
+      "mediaMs": 7369.580425999997,
+      "rssFraction": 0.16095486111111112
+    },
+    {
+      "batch": 15,
+      "site": "wings-group",
+      "idle": 368.0521479999952,
+      "during": 1533.3795860000027,
+      "operation": "replace",
+      "mediaMs": 6770.584110000003,
+      "rssFraction": 0.15262152777777777
+    },
+    {
+      "batch": 16,
+      "site": "wings-go",
+      "idle": 441.37652399999934,
+      "during": 1326.3457900000067,
+      "operation": "replace",
+      "mediaMs": 8478.368314,
+      "rssFraction": 0.15815538194444445
+    },
+    {
+      "batch": 17,
+      "site": "wings-go",
+      "idle": 570.2095030000019,
+      "during": 1979.7622389999997,
+      "operation": "upload",
+      "mediaMs": 9190.670540000003,
+      "rssFraction": 0.1567404513888889
+    },
+    {
+      "batch": 18,
+      "site": "wings-group",
+      "idle": 348.9543110000013,
+      "during": 2774.405917,
+      "operation": "upload",
+      "mediaMs": 7630.6646489999985,
+      "rssFraction": 0.1512717013888889
+    },
+    {
+      "batch": 19,
+      "site": "wings-group",
+      "idle": 472.0232190000024,
+      "during": 1061.3569480000006,
+      "operation": "replace",
+      "mediaMs": 6739.871810999997,
+      "rssFraction": 0.16989800347222223
+    },
+    {
+      "batch": 20,
+      "site": "wings-go",
+      "idle": 339.7070379999932,
+      "during": 1752.7470130000002,
+      "operation": "replace",
+      "mediaMs": 8557.025617,
+      "rssFraction": 0.15010633680555555
+    }
+  ],
+  "content": "6|2026-09-15 08:47:53.725+00|2026-08-28 17:40:20.416+00|2026-11-20 02:50:45.559+00|2026-11-09 09:24:10.792+00|2026-11-20 02:50:52.375+00",
+  "idleP95Ms": 556.1421379999992,
+  "underLoadP95Ms": 2774.405917,
+  "percent": 398.8663378353833,
+  "uploadP95Ms": 9373.532808999997,
+  "replaceP95Ms": 8600.899904000005,
+  "maxRssFraction": 0.17179036458333333
+}

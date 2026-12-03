@@ -65,6 +65,15 @@ const ContactBody = ({
   const copy = getWingsSideHiFiCopy(locale)
   const content = model.routeContent || {}
   const channels = asArray<{ label?: string; value?: string; href?: string }>(content.channels)
+  const siteChannels = copy.contact.channels
+  const configuredChannels = channels.length ? channels : siteChannels
+  const isPhoneOrWhatsApp = (channel: { href?: string }) =>
+    channel.href?.startsWith('tel:') || channel.href?.startsWith('https://wa.me/') ||
+    channel.href?.startsWith('https://api.whatsapp.com/')
+  const publicChannels = [
+    ...configuredChannels.filter((channel) => !isPhoneOrWhatsApp(channel)),
+    ...siteChannels.filter(isPhoneOrWhatsApp),
+  ]
   const nextSteps = asArray<{ title?: string; body?: string } | string>(content.nextSteps)
   const form = resolveForm(content.form)
   const tourContext = readSafeTourEnquiryContext(searchParams)
@@ -77,7 +86,8 @@ const ContactBody = ({
     .filter(Boolean)
     .join(' · ')
   const hasTourContext = Boolean(
-    contextLabel || tourContext.discovery?.q || tourContext.discovery?.type,
+    contextLabel || tourContext.discovery?.q || tourContext.discovery?.type ||
+    tourContext.source || tourContext.intent || tourContext.tourId || tourContext.departureId,
   )
 
   return (
@@ -94,7 +104,7 @@ const ContactBody = ({
                 : 'Enough for high-intent visitors. For full qualification, open Plan your trip.',
             )}
           </p>
-          {hasTourContext ? (
+          {contextLabel ? (
             <div className="ws-secondary-contact__tour-context" data-od-id="contact-tour-context">
               <span>{locale === 'vi' ? 'Tour đang quan tâm' : 'Journey in context'}</span>
               <strong>{contextLabel}</strong>
@@ -145,7 +155,7 @@ const ContactBody = ({
             </li>
           </ul>
           <div className="ws-secondary-channel-list">
-            {(channels.length ? channels : copy.contact.channels).map((channel, index) => {
+            {publicChannels.map((channel, index) => {
               const odId = getChannelOdId(channel.href)
               const content = (
                 <>

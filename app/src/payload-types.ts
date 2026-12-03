@@ -512,8 +512,20 @@ export interface SiteSetting {
         }[]
       | null;
   };
-  updatedAt: string;
   createdAt: string;
+  /**
+   * Chính sách hiển thị lịch khởi hành trang chủ WingsGo (quy tắc tuyến, ngưỡng ngày làm việc và lịch nghỉ lễ). Chỉ áp dụng cho site WingsGo.
+   */
+  homepageDeparturePolicy?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -832,7 +844,7 @@ export interface Page {
         }[]
       | null;
     /**
-     * Dùng cho Video background. Poster nên luôn có trước khi publish để làm fallback khi reduced-motion hoặc lỗi phát video.
+     * Chọn poster và các bản video desktop/mobile. Poster hiển thị trước khi phát và khi trình duyệt bật giảm chuyển động.
      */
     video?: {
       desktopVideo?: (number | null) | Media;
@@ -2151,6 +2163,18 @@ export interface TourProduct {
   id: number;
   title: string;
   site: number | Site;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  /**
+   * Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.
+   */
+  slug: string;
+  /**
+   * Tạo hoặc chọn trang cùng site cho tour. Có thể lưu nháp tour khi chưa có trang.
+   */
+  wrapperPage?: (number | null) | Page;
   market:
     | 'korea'
     | 'japan'
@@ -2219,10 +2243,6 @@ export interface TourProduct {
   currency?: string | null;
   durationDays: number;
   durationNights: number;
-  /**
-   * Wrapper là trang Page hiển thị tour ở /tour/<slug>. Có thể tạo từ panel Lịch bay & xuất bản hoặc gán một Page cùng site và đúng đường dẫn trước khi dùng Preview/publish.
-   */
-  wrapperPage?: (number | null) | Page;
   /**
    * Nhãn biên tập trên card tour (homepage, /tour, thị trường). hot = viền gradient cầu vồng 2px; specialized/vip = sticker góc trên trái. Tối đa 3 nhãn, mỗi loại (hot, specialized, vip) tối đa 1 nhãn.
    */
@@ -2450,14 +2470,6 @@ export interface TourProduct {
     description?: string | null;
     breadcrumbLabel?: string | null;
   };
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  /**
-   * Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.
-   */
-  slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2477,7 +2489,7 @@ export interface TourCuration {
    */
   isDefault?: boolean | null;
   /**
-   * Kéo thả để sắp xếp vị trí hiển thị. 3 vị trí đầu tiên sẽ xuất hiện trên Hero panel.
+   * Kéo thả để sắp xếp: Hero chính #1, ô phụ #2–#3, thẻ rộng Tour nổi bật #4–#6. Mô phỏng dùng dữ liệu cùng site và ngôn ngữ CMS; kiểm tra cảnh báo lịch khởi hành và giá đã xác minh.
    */
   featuredTours?: (number | TourProduct)[] | null;
   /**
@@ -2674,6 +2686,7 @@ export interface Redirect {
 export interface FormSubmission {
   id: number;
   site?: (number | null) | Site;
+  idempotencyKey?: string | null;
   /**
    * Metadata riêng do server ghi sau khi xác thực tenant và consent; không chỉnh sửa thủ công.
    */
@@ -3311,8 +3324,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  updatedAt?: T;
   createdAt?: T;
+  homepageDeparturePolicy?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4279,6 +4293,9 @@ export interface PostsSelect<T extends boolean = true> {
 export interface TourProductsSelect<T extends boolean = true> {
   title?: T;
   site?: T;
+  generateSlug?: T;
+  slug?: T;
+  wrapperPage?: T;
   market?: T;
   tourCode?: T;
   tourType?: T;
@@ -4290,7 +4307,6 @@ export interface TourProductsSelect<T extends boolean = true> {
   currency?: T;
   durationDays?: T;
   durationNights?: T;
-  wrapperPage?: T;
   editorialBadges?:
     | T
     | {
@@ -4461,8 +4477,6 @@ export interface TourProductsSelect<T extends boolean = true> {
         description?: T;
         breadcrumbLabel?: T;
       };
-  generateSlug?: T;
-  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -5002,6 +5016,7 @@ export interface FormsSelect<T extends boolean = true> {
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
   site?: T;
+  idempotencyKey?: T;
   wingsGroupLead?:
     | T
     | {

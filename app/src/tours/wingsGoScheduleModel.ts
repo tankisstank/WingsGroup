@@ -13,6 +13,18 @@ export type ScheduleMoney = {
   original: number | null
 }
 
+export type WingsGoScheduleMediaVariant = {
+  format: 'avif' | 'webp'
+  width: number
+  url: string
+}
+
+export type WingsGoScheduleMedia = {
+  url: string
+  alt: string
+  variants?: WingsGoScheduleMediaVariant[]
+}
+
 export type WingsGoScheduleTour = {
   id: string
   slug: string
@@ -21,7 +33,7 @@ export type WingsGoScheduleTour = {
   routeTitle: string
   market: string | null
   durationLabel: string | null
-  media: { url: string; alt: string } | null
+  media: WingsGoScheduleMedia | null
   badges: { kind: string; label: string }[]
   hasHot: boolean
 }
@@ -105,7 +117,7 @@ export type WingsGoScheduleSnapshot = {
   airlines: { key: string; label: string }[]
   marketCards: WingsGoScheduleMarketCard[]
   /** Faint photo behind the month chart: a same-site tour hero image, or null. */
-  chartBackdrop: { url: string; alt: string } | null
+  chartBackdrop: WingsGoScheduleMedia | null
   stats: WingsGoScheduleStats
   initialFilters: ScheduleFilters
 }

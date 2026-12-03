@@ -1,5 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import React from 'react'
+import React, { act } from 'react'
+import { hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TourDetailPage } from '@/tours/StructuredPages'
@@ -62,6 +64,49 @@ const data: TourResolvedData = {
 afterEach(cleanup)
 
 describe('consultative TourDetailPage contract', () => {
+  it('hydrates the server price then updates the quote when verification expires', async () => {
+    const expiry = Date.parse('2026-11-24T10:00:00Z')
+    const departure = {
+      availabilityStatus: 'open', currency: 'USD', expiresAt: new Date(expiry).toISOString(),
+      priceBasis: 'per-person', priceFrom: 180, verifiedAt: '2026-11-23T10:00:00Z',
+    }
+    const fixture: TourResolvedData = {
+      ...data,
+      nextDeparture: departure,
+      sectionOrder: ['departures'],
+      sectionVisibility: ['departures'],
+      tour: { ...data.tour, tourType: 'group' },
+    }
+    const page = (
+      <TourDetailPage
+        data={fixture}
+        initialRenderTime={expiry - 1}
+        locale="en"
+        presentation="consultative"
+        siteCode="wing-side"
+      />
+    )
+    const container = document.createElement('div')
+    const recover = vi.fn()
+    let root: Root | undefined
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(expiry - 1)
+      container.innerHTML = renderToString(page)
+      const panel = container.querySelector('[data-od-id="tour-price"]')
+      expect(panel?.textContent).toContain('180')
+      vi.setSystemTime(expiry)
+      await act(async () => { root = hydrateRoot(container, page, { onRecoverableError: recover }) })
+      expect(recover).not.toHaveBeenCalled()
+      expect(container.querySelector('[data-od-id="tour-price"]')).toBe(panel)
+      expect(panel?.textContent).toContain('On request')
+      expect(panel?.textContent).not.toContain('180')
+    } finally {
+      await act(async () => root?.unmount())
+      vi.useRealTimers()
+    }
+  })
+
   it('renders one CMS enquiry form with stable form and submit markers', () => {
     render(
       <TourDetailPage
@@ -193,7 +238,13 @@ describe('consultative TourDetailPage contract', () => {
           { label: 'Peak season surcharge & compulsory dinner at the hotel' },
         ],
         itineraryDays: [
-          { dayNumber: 1, route: 'Hanoi - Sapa', summary: 'Arrive.', title: 'Hanoi arrival' },
+          {
+            dayNumber: 1,
+            dayHighlight: 'Meet your guide\nVisit the Old Quarter',
+            route: 'Hanoi - Sapa',
+            summary: 'Arrive.\r\n\r\nMeet your guide. Imported from BestPrice Travel raw crawl for WingSide editorial review.\r\nVisit the Old Quarter.',
+            title: 'Hanoi arrival',
+          },
           { dayNumber: 2, route: 'Fansipan - Halong', summary: 'Travel.', title: 'North route' },
         ],
         slug: 'hanoi-ninh-binh-sapa-halong-6-days',
@@ -218,6 +269,16 @@ describe('consultative TourDetailPage contract', () => {
     expect(screen.getByText('Vietnam Visa')).toBeTruthy()
     expect(screen.getByText('Peak season surcharge & compulsory dinner at the hotel')).toBeTruthy()
     expect(screen.queryByText(/Imported from BestPrice/i)).toBeNull()
+    expect(
+      screen.getByText('Arrive. Meet your guide. Visit the Old Quarter.', {
+        selector: 'p.whitespace-pre-line',
+      }).textContent,
+    ).toBe('Arrive.\n\nMeet your guide.\nVisit the Old Quarter.')
+    expect(
+      screen.getByText('Meet your guide Visit the Old Quarter', {
+        selector: 'p.whitespace-pre-line',
+      }).textContent,
+    ).toBe('Meet your guide\nVisit the Old Quarter')
     expect(screen.queryByText('vietnam-tours')).toBeNull()
     expect(screen.getByText('Socialize with local hosts.')).toBeTruthy()
     expect(screen.queryByText(/experience\.Socialize/)).toBeNull()

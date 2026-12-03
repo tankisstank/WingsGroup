@@ -125,7 +125,12 @@ if (isPostgres) {
     removeSQLiteFiles(sqlitePath)
     fs.mkdirSync(path.dirname(sqlitePath), { recursive: true })
     console.log('[phase1-e2e-db] Seeding opt-in local SQLite bootstrap database')
-    if (runPnpm(['exec', 'tsx', 'scripts/seed-subsites.ts'], { PAYLOAD_DB_PUSH: 'true' }) !== 0) {
+    if (
+      runPnpm(['exec', 'tsx', 'scripts/seed-subsites.ts'], {
+        PAYLOAD_DB_PUSH: 'true',
+        WINGSSIDE_REHEARSAL_EXIT_AFTER_SEED: 'true',
+      }) !== 0
+    ) {
       process.exit(1)
     }
   } else {

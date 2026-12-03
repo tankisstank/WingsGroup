@@ -35,7 +35,7 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return relationTo === 'posts' ? `/posts/${slug}` : `/${slug}`
 }
 
-const getSerializedText = (value: unknown): string => {
+export const getSerializedText = (value: unknown): string => {
   if (!value || typeof value !== 'object') return ''
   if ('text' in value && typeof value.text === 'string') return value.text
   if ('children' in value && Array.isArray(value.children)) {

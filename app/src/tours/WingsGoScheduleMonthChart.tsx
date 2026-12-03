@@ -2,7 +2,9 @@
 
 import React from 'react'
 import type { SupportedLocaleCode } from '@/utilities/sitePaths'
+import type { WingsGoScheduleMedia } from './wingsGoScheduleModel'
 import { getWingsGoScheduleCopy } from './wingsGoScheduleCopy'
+import { detectFailedImage } from './wingsGoScheduleImage'
 import { cn } from '@/utilities/ui'
 
 export type WingsGoScheduleMonthChartProps = {
@@ -19,10 +21,20 @@ export type WingsGoScheduleMonthChartProps = {
    */
   totalCounts?: Record<string, number>
   /** Same-site tour photo shown faintly behind the chart. */
-  backdrop?: { url: string; alt: string } | null
+  backdrop?: WingsGoScheduleMedia | null
   /** VN calendar day (YYYY-MM-DD) of the latest current verification. */
   verifiedDay?: string | null
 }
+
+// The retail container has 1rem/2rem gutters. From lg the chart takes 7/12 of the grid after its 3.5rem gap.
+const backdropSizes = [
+  '(min-width: 86rem) 25.5rem',
+  '(min-width: 80rem) 24rem',
+  '(min-width: 64rem) 20.5rem',
+  '(min-width: 48rem) 27.25rem',
+  '(min-width: 40rem) 23.5rem',
+  'calc(100vw - 2rem - 2px)',
+].join(', ')
 
 const formatDayMonthYear = (day?: string | null): string | null => {
   const match = day?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
@@ -52,6 +64,30 @@ export const WingsGoScheduleMonthChart: React.FC<WingsGoScheduleMonthChartProps>
 }) => {
   const isEn = locale === 'en'
   const copy = getWingsGoScheduleCopy(locale)
+  const [backdropStates, setBackdropStates] = React.useState<
+    Record<string, 'original' | 'failed'>
+  >({})
+  const variants = backdrop?.variants || []
+  const avifSrcSet = variants
+    .filter((variant) => variant.format === 'avif')
+    .sort((left, right) => left.width - right.width)
+    .map((variant) => `${variant.url} ${variant.width}w`)
+    .join(', ')
+  const webpSrcSet = variants
+    .filter((variant) => variant.format === 'webp')
+    .sort((left, right) => left.width - right.width)
+    .map((variant) => `${variant.url} ${variant.width}w`)
+    .join(', ')
+  const hasResponsiveBackdrop = Boolean(avifSrcSet || webpSrcSet)
+  const backdropState = backdrop ? backdropStates[backdrop.url] : undefined
+  const handleBackdropError = () => {
+    if (!backdrop?.url) return
+    setBackdropStates((previous) => ({
+      ...previous,
+      [backdrop.url]:
+        hasResponsiveBackdrop && previous[backdrop.url] !== 'original' ? 'original' : 'failed',
+    }))
+  }
 
   const visibleMonths = totalCounts
     ? months.filter((m) => (totalCounts[m] || 0) > 0 || m === selected)
@@ -80,13 +116,38 @@ export const WingsGoScheduleMonthChart: React.FC<WingsGoScheduleMonthChartProps>
       )}
       data-od-id="month-chart"
     >
-      {backdrop?.url ? (
+      {backdrop?.url && backdropState !== 'failed' ? (
         <span
           aria-hidden="true"
           className="wingsgo-schedule-months-backdrop"
           data-testid="month-chart-backdrop"
-          style={{ backgroundImage: `url("${backdrop.url.replace(/"/g, '%22')}")` }}
-        />
+        >
+          <picture className="block h-full w-full">
+            {backdropState !== 'original' && avifSrcSet ? (
+              <source
+                sizes={backdropSizes}
+                srcSet={avifSrcSet}
+                type="image/avif"
+              />
+            ) : null}
+            {backdropState !== 'original' && webpSrcSet ? (
+              <source
+                sizes={backdropSizes}
+                srcSet={webpSrcSet}
+                type="image/webp"
+              />
+            ) : null}
+            <img
+              alt=""
+              className="h-full w-full object-cover object-center"
+              fetchPriority="high"
+              key={backdropState || 'responsive'}
+              onError={handleBackdropError}
+              ref={detectFailedImage(handleBackdropError)}
+              src={backdrop.url}
+            />
+          </picture>
+        </span>
       ) : null}
       <div className="wingsgo-schedule-months-head relative mb-4 sm:mb-5">
         <h2 className="wingsgo-display text-xl sm:text-2xl font-normal leading-tight text-foreground">
