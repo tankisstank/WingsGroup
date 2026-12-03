@@ -238,7 +238,13 @@ describe('consultative TourDetailPage contract', () => {
           { label: 'Peak season surcharge & compulsory dinner at the hotel' },
         ],
         itineraryDays: [
-          { dayNumber: 1, route: 'Hanoi - Sapa', summary: 'Arrive.', title: 'Hanoi arrival' },
+          {
+            dayNumber: 1,
+            dayHighlight: 'Meet your guide\nVisit the Old Quarter',
+            route: 'Hanoi - Sapa',
+            summary: 'Arrive.\r\n\r\nMeet your guide. Imported from BestPrice Travel raw crawl for WingSide editorial review.\r\nVisit the Old Quarter.',
+            title: 'Hanoi arrival',
+          },
           { dayNumber: 2, route: 'Fansipan - Halong', summary: 'Travel.', title: 'North route' },
         ],
         slug: 'hanoi-ninh-binh-sapa-halong-6-days',
@@ -263,6 +269,16 @@ describe('consultative TourDetailPage contract', () => {
     expect(screen.getByText('Vietnam Visa')).toBeTruthy()
     expect(screen.getByText('Peak season surcharge & compulsory dinner at the hotel')).toBeTruthy()
     expect(screen.queryByText(/Imported from BestPrice/i)).toBeNull()
+    expect(
+      screen.getByText('Arrive. Meet your guide. Visit the Old Quarter.', {
+        selector: 'p.whitespace-pre-line',
+      }).textContent,
+    ).toBe('Arrive.\n\nMeet your guide.\nVisit the Old Quarter.')
+    expect(
+      screen.getByText('Meet your guide Visit the Old Quarter', {
+        selector: 'p.whitespace-pre-line',
+      }).textContent,
+    ).toBe('Meet your guide\nVisit the Old Quarter')
     expect(screen.queryByText('vietnam-tours')).toBeNull()
     expect(screen.getByText('Socialize with local hosts.')).toBeTruthy()
     expect(screen.queryByText(/experience\.Socialize/)).toBeNull()

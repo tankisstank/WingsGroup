@@ -1,3 +1,4 @@
+import { syncVideoAfterChange, syncVideoAfterDelete } from '@/tourVideo/queue'
 import type { CollectionConfig } from 'payload'
 
 import { contentCreateAccess } from '@/access/roles'
@@ -308,8 +309,8 @@ export const DepartureVariants: CollectionConfig = {
     singular: adminLabel('Departure Variant', 'Departure Variant'),
   },
   hooks: {
-    afterChange: [revalidateTourVariant],
-    afterDelete: [revalidateTourVariantDelete],
+    afterChange: [syncVideoAfterChange, revalidateTourVariant],
+    afterDelete: [syncVideoAfterDelete, revalidateTourVariantDelete],
     beforeOperation: [lockTourAuthoringOperation],
     beforeChange: [enforceSiteAccess],
   },

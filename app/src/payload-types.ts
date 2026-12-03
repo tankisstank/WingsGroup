@@ -844,7 +844,7 @@ export interface Page {
         }[]
       | null;
     /**
-     * Dùng cho Video background. Poster nên luôn có trước khi publish để làm fallback khi reduced-motion hoặc lỗi phát video.
+     * Chọn poster và các bản video desktop/mobile. Poster hiển thị trước khi phát và khi trình duyệt bật giảm chuyển động.
      */
     video?: {
       desktopVideo?: (number | null) | Media;
@@ -2163,6 +2163,18 @@ export interface TourProduct {
   id: number;
   title: string;
   site: number | Site;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  /**
+   * Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.
+   */
+  slug: string;
+  /**
+   * Tạo hoặc chọn trang cùng site cho tour. Có thể lưu nháp tour khi chưa có trang.
+   */
+  wrapperPage?: (number | null) | Page;
   market:
     | 'korea'
     | 'japan'
@@ -2231,10 +2243,6 @@ export interface TourProduct {
   currency?: string | null;
   durationDays: number;
   durationNights: number;
-  /**
-   * Wrapper là trang Page hiển thị tour ở /tour/<slug>. Có thể tạo từ panel Lịch bay & xuất bản hoặc gán một Page cùng site và đúng đường dẫn trước khi dùng Preview/publish.
-   */
-  wrapperPage?: (number | null) | Page;
   /**
    * Nhãn biên tập trên card tour (homepage, /tour, thị trường). hot = viền gradient cầu vồng 2px; specialized/vip = sticker góc trên trái. Tối đa 3 nhãn, mỗi loại (hot, specialized, vip) tối đa 1 nhãn.
    */
@@ -2462,14 +2470,6 @@ export interface TourProduct {
     description?: string | null;
     breadcrumbLabel?: string | null;
   };
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  /**
-   * Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.
-   */
-  slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4293,6 +4293,9 @@ export interface PostsSelect<T extends boolean = true> {
 export interface TourProductsSelect<T extends boolean = true> {
   title?: T;
   site?: T;
+  generateSlug?: T;
+  slug?: T;
+  wrapperPage?: T;
   market?: T;
   tourCode?: T;
   tourType?: T;
@@ -4304,7 +4307,6 @@ export interface TourProductsSelect<T extends boolean = true> {
   currency?: T;
   durationDays?: T;
   durationNights?: T;
-  wrapperPage?: T;
   editorialBadges?:
     | T
     | {
@@ -4475,8 +4477,6 @@ export interface TourProductsSelect<T extends boolean = true> {
         description?: T;
         breadcrumbLabel?: T;
       };
-  generateSlug?: T;
-  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

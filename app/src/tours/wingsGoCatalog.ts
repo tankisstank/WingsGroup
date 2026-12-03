@@ -85,7 +85,7 @@ export type WingsGoCatalogCard = {
 
 export type WingsGoCatalogMarketSummary = {
   count: number
-  image: { alt: string; url: string; resource?: Media } | null
+  image: { alt: string; url: string } | null
   lowestPrice:
     | { currency: string; kind: 'verified'; originalPrice?: number | null; value: number }
     | null
@@ -616,6 +616,7 @@ const createCursorStubCard = (after: CatalogCursorPayload): WingsGoCatalogCard =
 export const selectWingsGoCatalogCards = ({
   after,
   cards,
+  onSelection,
   excludeIDs = [],
   filters = {},
   limit = WINGSGO_CATALOG_BATCH_SIZE,
@@ -623,6 +624,7 @@ export const selectWingsGoCatalogCards = ({
 }: {
   after?: CatalogCursorPayload | null
   cards: WingsGoCatalogCard[]
+  onSelection?: (ordered: WingsGoCatalogCard[]) => void
   excludeIDs?: Array<number | string>
   filters?: WingsGoCatalogFilters
   limit?: number
@@ -658,6 +660,7 @@ export const selectWingsGoCatalogCards = ({
 
   const sort = filters.sort || 'next-departure'
   deduped.sort((left, right) => compareCards(left, right, sort))
+  onSelection?.(deduped)
 
   if (after) {
     if (after.sort === sort) {
@@ -752,14 +755,15 @@ const selectDeterministicMarketImage = ({
   market: string
   now: Date
   siteID: number | string
-}): WingsGoCatalogMarketSummary['image'] => {
+}): { alt: string; url: string } | null => {
   const cardsWithImage = cardsInMarket.filter(
-    (card): card is WingsGoCatalogCard & { image: NonNullable<WingsGoCatalogCard['image']> } =>
+    (card): card is WingsGoCatalogCard & { image: { alt: string; url: string } } =>
       Boolean(card.image),
   )
   if (cardsWithImage.length === 0) return null
   if (cardsWithImage.length === 1) {
-    return cardsWithImage[0].image
+    const { alt, url } = cardsWithImage[0].image
+    return { alt, url }
   }
 
   const nonFeatured = featuredSlot1ID
@@ -775,7 +779,8 @@ const selectDeterministicMarketImage = ({
   const calendarDay = toBusinessCalendarDay(now) || ''
   const seed = `${siteID}|${market}|${calendarDay}`
   const index = fnv1a32(seed) % candidates.length
-  return candidates[index].image
+  const { alt, url } = candidates[index].image
+  return { alt, url }
 }
 
 const queryDocs = async (
@@ -854,6 +859,7 @@ export const resolveWingsGoFeaturedCards = (
 
 export const queryWingsGoTourCatalog = async ({
   cursor,
+  onSelection,
   filters = {},
   limit = WINGSGO_CATALOG_BATCH_SIZE,
   locale = 'vi',
@@ -864,6 +870,7 @@ export const queryWingsGoTourCatalog = async ({
   site,
 }: {
   cursor?: string | null
+  onSelection?: (ordered: WingsGoCatalogCard[]) => void
   filters?: WingsGoCatalogFilters
   limit?: number
   locale?: string
@@ -1021,6 +1028,7 @@ export const queryWingsGoTourCatalog = async ({
 
   const all = selectWingsGoCatalogCards({
     after: validCursor,
+    onSelection,
     cards: windowCards,
     excludeIDs: excludeIDsFromFeatured,
     filters,

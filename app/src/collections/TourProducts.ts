@@ -1,3 +1,4 @@
+import { syncVideoAfterChange, syncVideoAfterDelete } from '@/tourVideo/queue'
 import type { CollectionBeforeValidateHook, CollectionConfig, PayloadRequest } from 'payload'
 import type { Site } from '@/payload-types'
 
@@ -6,7 +7,7 @@ import { enforceSiteAccess, siteManagerScopedAccess, siteScopedAccess, siteScope
 import { sameSiteFilterOptions, siteField } from '@/fields/site'
 import { adminGroups, adminLabel } from '@/utilities/adminLabels'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
-import { slugField } from 'payload'
+import { APIError, slugField } from 'payload'
 
 import {
   MetaDescriptionField,
@@ -32,6 +33,7 @@ import {
 } from './Tours/hooks/revalidateTourContent'
 import { tourDestinationOptions, tourTravelStyleOptions } from '@/tours/taxonomy'
 import { enforceTourProductPublishSite } from './Tours/hooks/enforceTourProductPublishSite'
+import { validateWingSideTourPublication } from './Tours/hooks/validateWingSideTourPublication'
 import { normalizeTourSlug } from '@/utilities/normalizeTourSlug'
 import { validateEditorialBadges } from '@/tours/editorialBadges'
 import { lockTourAuthoringOperation } from '@/tours/authoringLock'
@@ -45,6 +47,8 @@ productSiteField.admin = {
   },
 } as NonNullable<typeof productSiteField.admin>
 
+delete productSiteField.admin.position
+
 const relationID = (value: unknown): number | string | null => {
   if (typeof value === 'number' || typeof value === 'string') return value
   return value && typeof value === 'object' && 'id' in value &&
@@ -53,7 +57,11 @@ const relationID = (value: unknown): number | string | null => {
     : null
 }
 
-const normalizeTourProductSlug: CollectionBeforeValidateHook = ({ data }) => {
+const normalizeTourProductSlug: CollectionBeforeValidateHook = ({ data, originalDoc, req }) => {
+  const expected = req.headers?.get('x-tour-draft-revision')
+  if (expected && expected !== originalDoc?.updatedAt) {
+    throw new APIError('Bản nháp đã thay đổi. Hãy tải lại tour trước khi xuất bản.', 409)
+  }
   if (!data || typeof data.slug !== 'string') return data
 
   return {
@@ -77,6 +85,7 @@ export const TourProducts: CollectionConfig = {
         '@/components/ContentLocaleControl#ContentLocaleListControl',
       ],
       edit: {
+        PublishButton: '@/components/TourAuthoring/TourPublishButton',
         beforeDocumentControls: [
           '@/components/ContentLocaleControl#ContentLocaleCompactDocumentControl',
           '@/components/TourItineraryValidationNavigator',
@@ -138,6 +147,51 @@ export const TourProducts: CollectionConfig = {
       admin: { components: { Field: '@/components/AdminGuidance/TourProductEditGuidance' } },
     },
     productSiteField,
+    slugField({
+      slugify: normalizeTourSlug,
+      overrides: (field) => {
+        field.fields = field.fields.map((item) => {
+          if ('name' in item && item.name === 'slug') {
+            return {
+              ...item,
+              label: 'Đường dẫn tour',
+              localized: false,
+              admin: {
+                ...('admin' in item && item.admin ? item.admin : {}),
+                components: {
+                  ...('admin' in item && item.admin?.components ? item.admin.components : {}),
+                  Field: '@/components/TourAuthoring/TourSlugField',
+                },
+                description: 'Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.',
+              },
+            } as typeof item
+          }
+
+          if ('name' in item && item.name === 'generateSlug') {
+            return {
+              ...item,
+              label: 'Tự tạo đường dẫn từ tiêu đề tour',
+            } as typeof item
+          }
+
+          return item
+        }) as typeof field.fields
+
+        delete field.admin?.position
+        return field
+      },
+    }),
+    {
+      name: 'wrapperPage',
+      label: 'Trang tour trên website',
+      type: 'relationship',
+      relationTo: 'pages',
+      filterOptions: sameSiteFilterOptions,
+      admin: {
+        components: { Field: '@/components/TourAuthoring/WingSideWrapperField' },
+        description: 'Tạo hoặc chọn trang cùng site cho tour. Có thể lưu nháp tour khi chưa có trang.',
+      },
+    },
     {
       name: 'market',
       label: 'Thị trường',
@@ -262,17 +316,6 @@ export const TourProducts: CollectionConfig = {
       required: true,
       type: 'number',
       admin: {
-        position: 'sidebar',
-      },
-    },
-    {
-      name: 'wrapperPage',
-      label: 'Trang tour trên website',
-      type: 'relationship',
-      relationTo: 'pages',
-      filterOptions: sameSiteFilterOptions,
-      admin: {
-        description: 'Wrapper là trang Page hiển thị tour ở /tour/<slug>. Có thể tạo từ panel Lịch bay & xuất bản hoặc gán một Page cùng site và đúng đường dẫn trước khi dùng Preview/publish.',
         position: 'sidebar',
       },
     },
@@ -1171,50 +1214,17 @@ export const TourProducts: CollectionConfig = {
         },
       ],
     },
-    slugField({
-      slugify: normalizeTourSlug,
-      overrides: (field) => {
-        field.fields = field.fields.map((item) => {
-          if ('name' in item && item.name === 'slug') {
-            return {
-              ...item,
-              label: 'Đường dẫn tour',
-              localized: false,
-              admin: {
-                ...('admin' in item && item.admin ? item.admin : {}),
-                components: {
-                  ...('admin' in item && item.admin?.components ? item.admin.components : {}),
-                  Field: '@/components/TourAuthoring/TourSlugField',
-                },
-                description: 'Slug quyết định URL /tour/<slug> và phải khớp pathname của wrapper Page.',
-              },
-            } as typeof item
-          }
-
-          if ('name' in item && item.name === 'generateSlug') {
-            return {
-              ...item,
-              label: 'Tự tạo đường dẫn từ tiêu đề tour',
-            } as typeof item
-          }
-
-          return item
-        }) as typeof field.fields
-
-        return field
-      },
-    }),
   ],
   labels: {
     plural: adminLabel('Tour Products', 'Tour Products'),
     singular: adminLabel('Tour Product', 'Tour Product'),
   },
   hooks: {
-    afterChange: [revalidateTourProduct],
-    afterDelete: [revalidateTourProductDelete],
+    afterChange: [syncVideoAfterChange, revalidateTourProduct],
+    afterDelete: [syncVideoAfterDelete, revalidateTourProductDelete],
     beforeOperation: [lockTourAuthoringOperation],
     beforeValidate: [normalizeTourProductSlug],
-    beforeChange: [enforceSiteAccess, enforceTourProductPublishSite],
+    beforeChange: [enforceSiteAccess, enforceTourProductPublishSite, validateWingSideTourPublication],
   },
   versions: {
     drafts: {

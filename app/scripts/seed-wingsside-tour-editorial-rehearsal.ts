@@ -186,6 +186,28 @@ const main = async () => {
       throw new Error('Selectively seeded WingSide fixture requires resolvable media')
     }
     const slugToRehearsalTourID = new Map<string, number | string>()
+    const hubs = await payload.find({
+      collection: 'pages',
+      draft: true,
+      depth: 0,
+      limit: 2,
+      overrideAccess: true,
+      req,
+      where: { and: [{ site: { equals: site.id } }, { pathname: { equals: '/tour' } }] },
+    })
+    if (hubs.docs.length > 1) throw new Error('Rehearsal site has ambiguous /tour parents')
+    const hub = hubs.docs[0] || await payload.create({
+      collection: 'pages',
+      context,
+      data: {
+        _status: 'draft', title: 'Tours', slug: 'tour', pathname: '/tour',
+        site: site.id, hero: { type: 'none' }, layout: wrapperLayout,
+      },
+      draft: true,
+      locale: 'en',
+      overrideAccess: true,
+      req,
+    })
 
     for (const source of sourceTours) {
       const slug = String(source.slug)
@@ -202,6 +224,7 @@ const main = async () => {
             title: source.title,
           },
           pathname: `/tour/${slug}`,
+          parentPage: hub.id,
           site: site.id,
           slug: `wing-side-${slug}`,
           title: source.title,
@@ -210,6 +233,18 @@ const main = async () => {
         overrideAccess: true,
         req,
       })
+      // Localize the unowned wrapper before publishing its Tour in each locale.
+      for (const locale of wingsSideTourEditorialLocales) {
+        await payload.update({
+          collection: 'pages',
+          context,
+          data: { title: `[BEFORE ${locale}] ${source.title}`, layout: wrapperLayout },
+          id: page.id,
+          locale,
+          overrideAccess: true,
+          req,
+        })
+      }
       const product = await payload.create({
         collection: 'tour-products',
         context,

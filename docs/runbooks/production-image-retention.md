@@ -1,21 +1,25 @@
 # Lưu giữ image production WingsTravel
 
-Ngày: 05/11/2026. Tài liệu đồng hành cho runbook deploy Oracle ARM64 và cleanup.
-Chính sách được người dùng phê duyệt ngày 05/11/2026; kết quả từng lần chạy phải có proof riêng.
+Ngày: 01/12/2026. Tài liệu đồng hành cho runbook deploy Oracle ARM64 và cleanup.
+Chính sách TWO hot releases được người dùng phê duyệt ngày 01/12/2026, thay chính
+sách ba cặp ngày 05/11/2026; kết quả từng lần chạy phải có proof riêng.
 Phạm vi: image app/operations và cache build; không deploy, restart, migration,
 xóa media, dữ liệu, volume hoặc thư mục release.
 
-## 1. Ba cặp hot và ranh giới rollback hữu hạn
+## 1. Hai cặp hot và ranh giới rollback hữu hạn
 
-- Giữ current + previous + một release thứ ba để phục hồi mã; chỉ gọi là rollback tương thích sau rehearsal DB. Release mới phải có cặp app/ops cùng full source SHA, đúng Linux ARM64 và immutable IDs.
+- Giữ đúng **current + previous** (hai release khác tên, mỗi release một cặp app/ops).
+  Chỉ gọi là rollback tương thích sau rehearsal DB. Release mới phải có cặp app/ops cùng full source SHA, đúng Linux ARM64 và immutable IDs.
   Không ghép app của release này với ops của release khác.
-- Mốc dự kiến theo PLAN: `release-us094-8054e258`, `release-2265e13`,
-  `release-931b7ea` (app ID đã sửa theo hồ sơ kiểm chứng). Luôn đọc lại exact IDs. Riêng app931-fixed cũ không có OCI revision; lưu ngoại lệ provenance lịch sử, không suy SHA hoặc tuyên bố tương thích hiện tại.
+- Mốc đầu vào migration ngày 01/12/2026: current source `4c1d2efd2dbe639b8f047e157382ee8a64908ba7`,
+  previous/rollback `554bedaa798a4009263f3193b7fd936c7a9ed25b`. Đây không phải live proof;
+  luôn đọc lại exact names/IDs/pointers dưới khóa trước khi áp dụng. Không thay app image/SHA để đổi policy.
 - Luôn giữ mọi image mà **bất kỳ container nào** tham chiếu, kể cả stopped,
-  diagnostic và job; giữ mọi image hạ tầng bất kể chính sách ba cặp. Các ngoại lệ
-  này được ghi rõ và có thể làm tổng image vượt ba cặp.
+  diagnostic và job; giữ mọi image hạ tầng bất kể chính sách hai cặp. Các ngoại lệ
+  này được ghi rõ và có thể làm tổng image vượt hai cặp; không được coi là hot thứ ba.
 - `shared/image-retention.json` là manifest mới xác định ranh giới rollback:
-  ba cặp hot được hỗ trợ cục bộ; cold cần quy trình khôi phục riêng. Thiếu hoặc
+  `hotReleaseCount: 2`, đúng hai record có thứ tự role `current`, `previous`, full source
+  SHA và exact immutable IDs; tên hoặc cặp image trùng đều bị từ chối. Cold cần quy trình khôi phục riêng. Thiếu hoặc
   mâu thuẫn manifest/proof thì giữ nguyên tài nguyên và dừng xóa.
 - Giữ nguyên `APP_IMAGE_ID`, `OPS_IMAGE_ID`, `PREVIOUS_IMAGE_ID`,
   `PREVIOUS_RELEASE`, compose và metadata gốc. Chúng là lịch sử bất biến; không sửa
@@ -76,7 +80,7 @@ không build nào đang chạy. Kiểm lại history trước mỗi nhóm xóa v
 Có overlap, metadata đổi hoặc trạng thái chưa rõ thì dừng, lập lại kế hoạch.
 
 Manifest tối thiểu phải có revision, timestamp, snapshot/hash đầu vào, ranh giới
-hot/cold, ba cặp hot với full SHA/IDs, ngoại lệ container/hạ tầng, toàn bộ ref thiếu,
+hot/cold, `hotReleaseCount: 2`, hai cặp hot với full SHA/IDs, ngoại lệ container/hạ tầng, toàn bộ ref thiếu,
 inventory cold, vị trí archive, checksum/proof đã xác minh và transaction ID.
 Không đánh dấu `cold-verified` chỉ vì upload hoặc save thành công.
 
@@ -131,7 +135,7 @@ giữ archive và chọn forward fix hoặc phương án được review riêng.
 Không cần scheduler mới. Mỗi release phải thực hiện gate thủ công có biên bản,
 lệnh, timestamp, exit code và người chịu trách nhiệm trong workflow deploy.
 
-- **Trước build:** đo `df -B1`, inode, Docker usage; dự toán peak gồm ba cặp hot,
+- **Trước build:** đo `df -B1`, inode, Docker usage; dự toán peak gồm hai cặp hot,
   các ngoại lệ, cặp app/ops WIP mới, upload/load, giải nén, build layers/cache và
   backup/restore đồng thời. Tính phần dung lượng tăng thêm có thể cùng tồn tại;
   không giả định xóa previous trước cutover hoặc layer sẽ luôn được chia sẻ.
@@ -140,17 +144,19 @@ lệnh, timestamp, exit code và người chịu trách nhiệm trong workflow d
 - **Ngưỡng vận hành:** dùng ≥80% cảnh báo và xử lý trước release; dùng ≥90% dừng
   build/deploy/cleanup không an toàn, chỉ xử lý giải phóng có kiểm soát. Dưới 90%
   vẫn phải đạt dự phòng sau peak; không coi ngưỡng phần trăm thay cho dự toán.
-- **Sau validation thành công:** vẫn giữ shared lock, chốt current/previous và
-  cặp thứ ba, ghi riêng bằng chứng tương thích, archive/verify rồi loại cặp cũ dư để duy trì hot3.
+- **Sau validation thành công:** vẫn giữ shared lock, chốt đúng new current + old current
+  thành previous. Record bị đẩy ra phải giữ đủ name/source/app/ops IDs trong
+  `protectedLocalReleaseExceptions`, `coldVerification: pending`, `actionAuthorized: false`;
+  tiếp tục bảo vệ IDs cho tới khi archive/restore và review cho phép gỡ. Không tự coi nó là cold-verified.
   WIP phải có owner, release/transaction ID và trạng thái; chỉ giữ khi có công
   việc đang được theo dõi, không để WIP vô chủ tích lũy. WIP thất bại cần chốt
-  trạng thái và xử lý theo cùng allowlist, không tự biến thành hot thứ tư.
+  trạng thái và xử lý theo cùng allowlist, không tự biến thành hot thứ ba.
 - **Cache:** ngân sách mặc định tối đa 2 GiB trên VPS, có thể cấu hình nhưng phải
   ghi giá trị, owner và dự toán peak. Chọn builder cụ thể; kiểm usage/history mới,
   không active build, chỉ record thuộc owner và reclaimable đã duyệt. Dọn từng
   cache ID theo runbook, không prune bừa mọi builder/cache. Nếu cache không thể
   về ngân sách an toàn thì dừng gate, ghi nguyên nhân và kế hoạch xử lý.
-- Lưu dung lượng sau validation/retention, hot3 + WIP/ngoại lệ, cache thực và
+- Lưu dung lượng sau validation/retention, hot2 + WIP/ngoại lệ, cache thực và
   revision manifest. Chưa archive/reconcile/kiểm chứng xong thì gate còn mở;
   không ghi release hoàn tất về mặt retention.
 
@@ -166,6 +172,8 @@ Tách rõ: đã làm / đã kiểm / chưa kiểm / còn lỗi / khác yêu cầ
 Dùng `deploy/oracle/with-retained-release.py`, cài bản đã review tại
 `shared/with-retained-release.py`. Wrapper lấy cùng deploy lock, từ chối manifest
 đang dở, target cold/unknown, image thiếu/sai platform hoặc metadata ID lệch.
+Hot2 kiểm cả hai cặp, full source metadata và current/previous pointers ngay cả
+khi command chỉ khai báo current. Giữ nguyên cơ chế truyền FD khóa cho child.
 
 ```bash
 python3 shared/with-retained-release.py \
@@ -184,11 +192,112 @@ không bảo vệ mutation ở một lệnh độc lập phía sau.
 Release mới: trước activation, đăng ký duy nhất `wipRelease` trong manifest với
 name, appImageId, opsImageId, status=validated, owner và proofSha256 đã review.
 Dùng `--allow-validated-wip --release NEW_NAME`; rollback-target vẫn phải hot.
-Sau thành công giữ new current + old current + previous phù hợp; archive/retire
-release rơi ngoài hot3 rồi cập nhật manifest atomic. Không đưa WIP chưa có proof
+Sau thành công ghi `hotReleaseCount: 2`, giữ new current + old current; bảo vệ và
+ghi nguồn của mọi release bị đẩy ra chờ cold verification rồi cập nhật manifest atomic. Không đưa WIP chưa có proof
 vào hot để vượt guard. Không tự chọn theo thời gian/tag mới nhất.
+
+## 8. Chuyển legacy hot3 sang hot2 (parent sở hữu migration)
+
+Wrapper mới chấp nhận rõ hai định dạng legacy để chuyển tiếp: manifest v1 thiếu
+`hotReleaseCount` nghĩa là **3**, hoặc khai báo integer `3`; cả hai phải có đúng
+ba record phân biệt. Thiếu count với hai record, count sai kiểu/giá trị, record
+thừa hoặc trùng không phải migration hợp lệ. Mọi promotion mới ghi integer `2`;
+không tạo manifest legacy mới. Không sửa các hồ sơ phát hành lịch sử để đổi số.
+
+Parent/operator giữ cùng exclusive `shared/deploy.lock` suốt các bước sau:
+
+1. Đối chiếu raw manifest revision/hash, pointers, exact app/ops/source và không
+   WIP/giao dịch dở; lưu before/receipt. Không chạm current app/container/SHA.
+2. Kiểm hash wrapper và producer đã review, stage wrapper cạnh file đích trên
+   cùng filesystem, fsync rồi atomic replace `shared/with-retained-release.py`,
+   fsync shared directory. **Cài wrapper trước**, kiểm nó với legacy manifest dưới
+   FD khóa kế thừa, không gọi wrapper CLI lồng để lấy khóa mới.
+3. Chuẩn bị manifest hot2 giữ nguyên hai record đầu, role current/previous,
+   boundary ở previous. Giữ mọi ngoại lệ/hạ tầng/ref thiếu/IDs/WIP safeguards;
+   record thứ ba được bảo vệ chờ cold proof, chưa cho phép xóa. Parent xác minh
+   candidate với wrapper mới rồi fsync + atomic replace manifest và fsync thư mục.
+4. Kiểm lại hai cặp/metadata/pointers dưới cùng khóa; current/rollback phải pass,
+   third/cold phải bị guard từ chối. Cold eviction là giao dịch riêng có archive
+   proof và allowlist, không phải tác dụng phụ của đổi policy.
+
+Nếu ngắt sau cài wrapper nhưng trước manifest, wrapper mới vẫn đọc legacy. Nếu
+cần hoàn nguyên policy, giữ wrapper mới và reconcile manifest/receipt dưới khóa;
+không cài wrapper cũ chỉ hiểu hot3 lên manifest hot2. Không hạ revision hoặc tự
+xóa exception/ID. Producer US119 `runtime.py` có `migrate_hot2()` chỉ chuẩn bị dữ
+liệu, không ghi VPS; `promote()` luôn giữ hai. `operate.py` ghim raw/text SHA của
+wrapper mới: chuyển đúng bytes (không tự đổi newline), cập nhật cùng nhau trong
+stage reusable, không sửa snapshot stage/evidence đã chạy. Với bản chuyển đổi ngày 01/12/2026, quy định Git LF cho wrapper giúp hash file cài đặt và hash nội dung cùng bằng `de27e013bd93f4474c7d9d8684fdae43dbcd5dfb8af084ffff2ce1b851a18069`. Chạy `python3 -B deploy/oracle/test_retained_release.py` trên Linux để kiểm tra guard.
 
 Hồ sơ đợt đầu: `vps-image-retention-20261105/` ở repo. Archive AES-256-GCM trong
 `backups/retired-images.tar.gz.aesgcm`, key riêng `archive-key.bin`; proof và
 quy trình phục hồi cụ thể nằm trong hồ sơ đợt đó. Đây là bản ngoài VPS, không phải
 registry hay dịch vụ backup độc lập; bảo quản key và archive, không commit chúng.
+
+
+### 8.1. Helper nguồn được duy trì (không thay wrapper hoặc stage đã chạy)
+
+Dùng `deploy/oracle/retained_release_policy.py` cho producer mới; test độc lập là
+`deploy/oracle/test_retained_release_policy.py`. Hai file này chỉ phụ thuộc thư viện
+chuẩn và guard kế bên, không import `artifacts/us119-qa/release/runtime.py` hay
+`operate.py`. Logic được trích từ runtime US119, nhưng bỏ hằng release/source,
+waiver dung lượng và owner US119. Không chạy lại entrypoint US119 cho release mới.
+Giữ nguyên bytes LF và SHA đã review của wrapper; helper không thay/cài wrapper.
+
+Đây là **builder thuần dữ liệu**, trả deep copy, không ghi file, đổi symlink,
+activate app, archive hay xóa image. Chỉ đọc v1 hot2 hoặc legacy hot3 thiếu count/3;
+không suy diễn schema/count tương lai. Legacy thiếu full source phải reconcile
+metadata trước, không tự bịa provenance. Mỗi kết quả tăng revision, giữ nguyên
+transaction/proof cũ và nối history; caller vẫn phải gắn receipt giao dịch mới.
+
+Trong producer Python đã review, thêm thư mục `deploy/oracle` của source đã kiểm
+vào import path, rồi gọi một trong hai cách sau. Các biến là snapshot mới lấy
+**dưới cùng inherited exclusive deploy lock**, không phải dữ liệu cache:
+
+```python
+from retained_release_policy import migrate_hot2, promote
+
+# Migration: previous vẫn là hotReleases[1]; owner là operator chịu trách nhiệm.
+candidate = migrate_hot2(
+    original_manifest,
+    historical_next_release=previous_original_previous_release_text,
+    owner=operator_owner,
+)
+```
+
+```python
+# Promotion: chỉ sau activation và post-acceptance gate đã thành công.
+# New previous là OLD CURRENT, không phải old previous.
+candidate = promote(
+    prepared_manifest,
+    prepared_record,
+    historical_next_release=old_current_original_previous_release_text,
+    activation_id=activation_id,
+    acceptance_sha256=verified_post_acceptance_sha256,
+)
+```
+
+Hai tham số `*_previous_release_text` là nội dung PREVIOUS_RELEASE gốc của release
+sẽ giữ role previous (đọc/strip như runtime), chỉ lưu làm tham chiếu lịch sử;
+không lần tiếp vào cold. `prepared_record` phải đúng toàn bộ `wipRelease`, có
+status validated, owner, full source, exact IDs và proof SHA256. Helper kiểm shape
+và equality, **không tự xác minh nội dung acceptance proof hoặc image đang chạy**.
+Kết quả luôn đúng hai slot: migration giữ hai record đầu; promotion giữ new
+current + old current. Mọi record bị đẩy ra giữ name/source/app/ops và metadata
+phụ trong protected exceptions, coldVerification pending, actionAuthorized false;
+IDs vẫn thuộc retainedImageIds. Không tự gỡ ngoại lệ cũ hoặc sửa release history.
+
+Caller chịu trách nhiệm kiểm lại snapshot/revision, image identity/platform/source,
+metadata bất biến, current/previous và evidence mới; validate candidate bằng guard
+đã review trước publication. Parent cài/hash-verify guard tương thích **trước** khi
+publish hot2 theo mục 8; giữ cùng FD xuyên suốt receipt, fsync file tạm cùng
+filesystem, atomic replace, fsync thư mục và readback. Không lấy khóa lần hai.
+Helper không thực hiện cutover hay thay quy trình rollback; giữ metadata gốc,
+PREVIOUS_RELEASE/PREVIOUS_IMAGE_ID, guard references và receipt/stage lịch sử.
+
+Kiểm source-only từ checkout mới (không cần artifacts, Docker hoặc secret):
+
+```bash
+python3 -B deploy/oracle/test_retained_release_policy.py
+```
+
+Bộ test Linux kiểm cả khóa kế thừa, trường hợp WIP và việc từ chối release ngoài hai bản được giữ.

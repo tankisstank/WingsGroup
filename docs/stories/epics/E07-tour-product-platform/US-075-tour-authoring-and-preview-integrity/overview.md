@@ -2,6 +2,10 @@
 
 ## Status
 
+Đã bàn giao ngày 30/11/2026 theo xác nhận của chủ dự án. Production chạy ‘554bedaa’. CMS production xác nhận tour #203 liên kết Page #279, có nút xuất bản đồng thời và đúng liên kết công khai. Kiểm tra live ở chế độ chỉ đọc.
+
+### Lịch sử trước khi bàn giao
+
 in_progress / Chờ xác nhận — đối soát 2026-11-04, proof Partial. Lỗi edit tour181 đã sửa trên production `2265e13`; form, 11 ngày lịch trình và departure hiện hữu render đúng, local lưu/reload departure nháp đạt.
 
 Còn thiếu UAT toàn luồng Save→Preview→Publish, gallery, itinerary validation và phân quyền VI/EN WingsGo/WingSide trên runtime hiện hành. Chưa đóng toàn bộ bảy AC bằng bằng chứng của riêng tour181.
@@ -9,6 +13,10 @@ Còn thiếu UAT toàn luồng Save→Preview→Publish, gallery, itinerary vali
 Production UAT 2026-11-04 qua AGY: **chưa đạt nghiệm thu**. Super-admin `sites=[]` không chọn được Site bắt buộc ở màn hình tạo tour; Save draft báo required ở Site và itinerary. Không tạo được fixture, chưa chạy hết Preview/Publish. Query PostgreSQL xác nhận fixtureProducts=0, public fixture404; baseline có thay đổi nonfixture đồng thời chưa xác định actor, không tuyên bố dữ liệu bất biến. Báo cáo: `docs/releases/us075-production-uat-20261104.md`. Giữ Partial và bảy AC chưa đóng.
 
 Trạng thái hiện tại: `docs/releases/us-status-20261104.md`. Các finding/checkpoint bên dưới là lịch sử; giữ nguyên ngày và bằng chứng đã ghi nhận.
+
+### Đối soát ngày 27/11/2026
+
+US-075 đang chờ xác nhận. Đã triển khai lại 98715a10 sau khi chủ dự án duyệt TTFB cho Tour #69. Hai cảnh báo CLS và LCP đã đạt. TBT trên trang chủ WingsGroup ở 390 px vượt ngưỡng khi đo lại; đã hoàn nguyên về US-110 lúc 15:38 ICT. Trung vị TBT sau rollback trên bản cũ cũng cao hơn mốc ban đầu. [Bằng chứng triển khai lại](production-redeploy-20261127.json) và [kết quả lần phát hành đầu](production-20261127.json).
 
 ## Lane
 

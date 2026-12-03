@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-11T06:39:47.217Z",
+  "project": "WingsGo",
+  "projectId": "173b4ca7-5f3f-428f-a414-bcdf87064d22",
+  "story": "US-096 Cập nhật footer WingsGroup và trang chủ WingsGo",
+  "storyId": "5488e3b0-e99b-4c02-9146-10440941142a",
+  "sequenceId": 102,
+  "epic": "E07 - Nền tảng sản phẩm tour WingsGo",
+  "correctEpic": true,
+  "status": "Đã lên kế hoạch",
+  "owner": "c0508g",
+  "labels": [
+    "content",
+    "feature"
+  ],
+  "start_date": "2026-11-11",
+  "target_date": "2026-11-11",
+  "datesMeaning": "Requirements authoring checkpoint only; no release deadline agreed",
+  "childCount": 7,
+  "childNames": [
+    "US-096 - Kiểm chứng luồng thật và hoàn thành gate phát hành.",
+    "US-096 - Làm mới cache và giữ cô lập dữ liệu giữa các site.",
+    "US-096 - Đồng bộ SEO và locale khi đổi vai trò các trang.",
+    "US-096 - Cập nhật menu và giữ tương thích URL tour cũ.",
+    "US-096 - Giữ home cũ thành trang Giới thiệu có thể biên tập.",
+    "US-096 - Hiển thị danh sách tour tại trang chủ WingsGo.",
+    "US-096 - Sửa đúng địa chỉ văn phòng trong footer WingsGroup."
+  ],
+  "missingDates": 0,
+  "genericChildren": 0,
+  "missingCount": 0
+}

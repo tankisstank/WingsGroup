@@ -24,16 +24,10 @@ const normalizePagePath = (value?: null | string) => {
 
 export const syncPagePathname: CollectionBeforeChangeHook<Page> = async ({
   data,
+  operation,
   originalDoc,
   req,
 }) => {
-  if (typeof data?.pathname === 'string' && data.pathname.trim().length > 0) {
-    return {
-      ...data,
-      pathname: normalizePagePath(data.pathname),
-    }
-  }
-
   const rawSlug =
     typeof data?.slug === 'string' && data.slug.trim().length > 0
       ? data.slug
@@ -43,18 +37,34 @@ export const syncPagePathname: CollectionBeforeChangeHook<Page> = async ({
           ? vietnameseSlugify(data.title)
           : ''
 
+  const nextSlug = rawSlug === 'home' ? 'home' : vietnameseSlugify(rawSlug)
+
+  const parentRelation = data?.parentPage !== undefined ? data.parentPage : originalDoc?.parentPage
+  const parentChanged =
+    operation !== 'create' && Boolean(originalDoc) &&
+    normalizeRelationID(parentRelation) !== normalizeRelationID(originalDoc?.parentPage)
+  const slugChanged =
+    operation !== 'create' && Boolean(originalDoc) &&
+    Boolean(rawSlug) &&
+    nextSlug !== vietnameseSlugify(originalDoc?.slug || '')
+
+  const pathname = data?.pathname ?? originalDoc?.pathname
+  if (typeof pathname === 'string' && pathname.trim() && !slugChanged && !parentChanged) {
+    return {
+      ...data,
+      pathname: normalizePagePath(pathname),
+    }
+  }
+
   if (!rawSlug) {
     return data
   }
-
-  const nextSlug = rawSlug === 'home' ? 'home' : vietnameseSlugify(rawSlug)
 
   const updatedData: Page = {
     ...data,
     ...(data?.slug ? {} : { slug: nextSlug }),
   } as Page
 
-  const parentRelation = data?.parentPage ?? originalDoc?.parentPage
   const parentPageID = normalizeRelationID(parentRelation)
 
   if (nextSlug === 'home') {

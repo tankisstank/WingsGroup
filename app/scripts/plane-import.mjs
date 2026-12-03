@@ -3,8 +3,8 @@ import 'dotenv/config'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -238,15 +238,6 @@ const STORY_TITLE_MAP = {
 }
 
 const CHILD_TASK_TEXT = {
-  'US-093': [
-    { title: 'AC1: Hiển thị đủ lịch khởi hành theo ngày Việt Nam' },
-    { title: 'AC2: Kiểm chứng giá, ưu đãi và ngữ cảnh giữ chỗ' },
-    { title: 'AC3: Đồng bộ bộ lọc và URL của lịch khởi hành' },
-    { title: 'AC4: Hiển thị lịch theo ngày và theo hành trình' },
-    { title: 'AC5: Kiểm chứng SEO, ngôn ngữ và cách ly site' },
-    { title: 'AC6: Kiểm chứng giao diện, a11y và kích thước trang' },
-    { title: 'AC7: Kiểm chứng hồi quy WingsGo, WingSide và WingsGroup' },
-  ],
   'US-086': {
     5: {
       title: 'Tối ưu tốc độ tải, ảnh và kiểm chứng sau phát hành.',
@@ -262,6 +253,32 @@ const CHILD_TASK_TEXT = {
         "Trên bản sao ARM64 d24d782a, 11 thumbnail WingsGo giảm từ 1.944.098 xuống 534.662 byte. Lô tiếp tục được sau hai lần dừng giữa bước ghi file, cập nhật DB và ghi checkpoint. Đã khôi phục từng ảnh, đối chiếu file nguồn, bản ghi CMS và 12 liên kết tour. Còn kiểm cache CDN sau phát hành. Bằng chứng trong qa-20261123/thumbnail-batch-d24d782a.json.",
         "Đã kiểm hồi quy US-077 trên ARM64 d24d782a ở 390 và 1.440 px. Giữ chỗ tour 127/đợt 198, tự điền sang tour 121 và gửi Liên hệ đạt ở cả hai chiều rộng. PostgreSQL QA có bốn lead thuộc form WingsGo 16. Bằng chứng trong qa-20261123/us077-d24d782a.json.",
         "Kiểm ảnh trên ARM64 d24d782a cho thấy hai ảnh thẻ tour có media ID 1540 và 1544 tải bản 960 px do khai báo sizes rộng hơn ô hiển thị. Thử sửa riêng HTML giảm 163.502 byte ở 390 px/DPR 1,75 và 1.440 px/DPR 2. Ở 412 px/DPR 2, hai thẻ vẫn vượt 150 KiB. Sáu ảnh tiêu chuẩn WingsGroup trả đúng chiều rộng yêu cầu, nhưng hero và khối hệ sinh thái tải cùng nội dung qua hai URL. Xem qa-20261123/responsive-images-d24d782a.json.",
+        "Ngày 23/11 lúc 19:36 đã nạp đủ hai image app/operations của 389f745f lên VPS, xác minh ID, revision và mã hóa/giải mã AVIF native ARM64. Production 5be32d77, 0 restart, chưa cutover. Chi tiết us086-ac6-20261122/production-389f745f/load-arm64/REPORT.md.",
+        "Ngày 23/11 lúc 19:20 đã thu hồi đúng bốn image app/ops 31966fe3 và 931b7ea sau archive và restore xác minh. Dung lượng thực tăng 2,52 GiB, còn 44 image. Production 5be32d77 hoạt động bình thường. Gate dung lượng cho 389f745f dư 128,42 MiB tại đỉnh, phải đo lại trước nạp. Chi tiết us086-ac6-20261122/production-389f745f/evict-31966fe3-931b7ea/REPORT.md.",
+        "Kiểm kê VPS cho 389f745f: xác minh hai archive tạm 561 MiB; 26 mục build cache riêng ước 1.080 MiB. Sau hai nhóm vẫn thiếu khoảng 872 MiB. Chưa dọn file hoặc image. Chi tiết us086-ac6-20261122/production-389f745f/cleanup-inventory/REPORT.md.",
+        "Đã duyệt SHA 389f745f. Cả hai archive ARM64 đã đối chiếu digest. Production vẫn phục vụ 5be32d77; còn thiếu khoảng 2,45 GiB cho bước nạp image và review độc lập trả 429. AC6 Đang thực hiện. Chi tiết us086-ac6-20261122/production-389f745f/REPORT.md.",
+        "Tour 7C trên CDN SHA 5be32d77 khi Chrome áp giới hạn CPU/mạng trực tiếp: LCP quan sát trung vị 5,235 s; 3/5 lượt đủ thông tin tải/vẽ ảnh. Toàn bảng pages có thay đổi ngoài trang tour. Chỉ dùng chẩn đoán. Chi tiết us086-ac6-20261122/cdn-applied-7c/REPORT.md.",
+        "Trên 777ff758, pilot QA giữ chỗ khi CMS upload mất 2,26–4,79 s so với 0,33–0,54 s khi rảnh. P95 còn đang đo. Đối chiếu lại 43 navigation CDN mobile, cả sáu tuyến đều dưới 2 MiB, cao nhất 1.378.343 byte. WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/media-lead/REPORT.md.",
+        "Brotli trên JS/CSS tour 7C tiết kiệm 77.382 byte trong mô hình. Replay baseline 777ff758 giảm LCP trung vị 375 ms trên QA, 352 ms trên CDN, riêng CDN lượt 3 tăng 203 ms. Chưa chứng minh được cải thiện nhất quán, dừng nhánh nén. Chi tiết us086-ac6-20261122/static-encoding/REPORT.md.",
+        "Giảm riêng Geist Mono 71.248 → 39.236 byte. Replay 15 trace của tour 7C ở 390 px giảm LCP mô phỏng trung vị 150 ms, dưới nhiễu A/A 204 ms. Chưa chứng minh được cải thiện, kết thúc giả thuyết trước A/B ARM64. Chi tiết us086-ac6-20261122/font-7c/REPORT.md.",
+        "Tour 7C mobile trên origin ARM64, SHA 777ff758 và 389f745f, 5 cặp A/A và 5 cặp A/B. Tách mã giảm 4.298 byte JS theo cặp. LCP mô phỏng 5,267 → 5,220 s, giảm theo cặp 64 ms trong nhiễu 204 ms. LCP Chrome quan sát tăng 155 ms theo cặp. Chưa chứng minh được cải thiện LCP. Dừng giả thuyết, giữ WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/split-route-js/REPORT.md.",
+        "Tour 7C mobile trên image ARM64 777ff758, 5 cặp A/A và 5 cặp A/B hợp lệ. Hoãn bố cục 7 section giảm khoảng chờ vẽ theo cặp 110 ms (nhiễu 82 ms), 5/5 cặp cùng chiều. LCP mô phỏng 5,417 → 5,326 s, mức giảm theo cặp 74 ms trong nhiễu 93 ms. QA cuộn/anchor/bàn phím và giữ chỗ 127/198 đạt; chưa phát hành biến thể. WGCORE-223 tiếp tục Đang thực hiện. Chi tiết us086-ac6-20261122/layout-7c/REPORT.md.",
+        "Trên 20 trace CDN đã lưu, Lantern tái tạo đúng LCP và TBT gốc. Tour 7C của 777ff758 chậm hơn bản khôi phục 1.022 ms theo mô phỏng gốc. Chỉ đổi nhãn giao thức của manifest trong bản sao log làm ứng viên nhanh hơn 317 ms. Chrome quan sát 1.476 ms và 1.918 ms. Dừng vòng triển khai lại cùng SHA để chẩn đoán. Phép thử tiếp theo tập trung khoảng chờ vẽ ảnh 598 ms trên ARM64 cô lập. WGCORE-223 tiếp tục Đang thực hiện. Chi tiết us086-ac6-20261122/trace-replay-777ff758/REPORT.md.",
+        "Ngày 23/11/2026, production đã chuyển sang 777ff758 lúc 12:39 giờ Việt Nam và đo qua CDN trên sáu tuyến. Sau cửa sổ đo, quay lui về 5be32d77. TTFB tour 7C trung vị 870 → 802 ms, p95 1.303 → 1.061 ms qua 20 GET mỗi bản. Đã kiểm giữ chỗ tour 127/đợt 198 bằng QA cô lập, CMS và preview hết hạn trên ARM64. WGCORE-223 tiếp tục Đang thực hiện. Hồi quy xác nhận: tour/mobile (lcp), introduction/mobile (lcp). Đo lại 5 lượt sau quay lui: tour 7C 6,00 s so với 7,03 s của ứng viên. Giới thiệu 6,63 s so với 6,62 s, chưa tái hiện chênh lệch. Chi tiết us086-ac6-20261122/production-777ff758/REPORT.md.",
+        "Ngày 23/11/2026, bản 777ff758 giảm đọc CMS trùng trên tour 7C. TTFB mobile 1.031 → 924 ms, desktop 1.153 → 934 ms. Hai đợt mobile có TBT ứng viên 262,5 và 158 ms, LCP 5,21 và 5,27 giây. Chưa phát hành. Thiếu khoảng 419 MiB ở đỉnh nhập image app so với mức dự phòng. Production 5be32d77 ghi 5 lần PostgreSQL đóng kết nối do giao dịch nhàn rỗi quá hạn. WGCORE-223 tiếp tục Đang thực hiện. Chi tiết us086-ac6-20261122/tour-ttfb-timing/REPORT.md.",
+        "Ngày 23/11/2026 đã đối chứng xen kẽ trên ARM64. TBT mobile tour 7C 169,5 → 156,5 ms và WingsGroup 420 → 380 ms trong 5 cặp đầu; chưa tái hiện hồi quy TBT. Sau 5 cặp xác nhận, TTFB trình duyệt tour 7C tăng 107 ms mobile và 186 ms desktop, vượt ngưỡng 100 ms. 240 GET tuần tự trên sáu tuyến và 80 GET chỉ lấy HTML qua proxy không tái hiện cảnh báo. Giữ production 5be32d77, WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/paired-a1986c2e/REPORT.md.",
+        "Ngày 23/11/2026, đã triển khai a1986c2e và đo sáu tuyến trên CDN ở 390/1.440 px bằng workstation hiện có. Đã quay lui vì TBT mobile của WingsGroup, lịch khởi hành, tour 7C, chiến dịch Hàn Quốc và giới thiệu WingsGo vẫn vượt ngưỡng hồi quy trong đợt đo lại và khi gộp các lượt ứng viên. Production sau cửa sổ đo chạy 5be32d77, readiness đạt, 0 restart. Đủ 151 lượt Lighthouse và 240 GET trước/sau. Sau quay lui, 25 lượt đo trên 5 tuyến mobile không tái hiện chênh TBT vượt ngưỡng. Tour 7C có TBT trung vị 151 / 282 / 237 ms trước, trên ứng viên và sau quay lui. Chưa tách được ảnh hưởng của mã khỏi dao động giữa các đợt. Ảnh chính tour 7C tải một lần ở mỗi viewport. WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/production-a1986c2e/REPORT.md.",
+        'Ngày 23/11/2026, a1986c2e đã kiểm trên origin ARM64 đối chứng 5be32d77. Ảnh chính tour 7C giảm 42,7% byte mobile và 39,3% desktop; mỗi lượt chỉ tải một ảnh. 240/240 GET trên sáu tuyến qua ngưỡng TTFB. Hai file ảnh qua CDN khớp SHA-256 với origin. Production vẫn 5be32d77. Còn Lighthouse toàn ma trận, Safari iOS, thu hồi CDN đã cache và p95 lead dưới tải. WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/tour-preload/arm64/REPORT.md.',
+        '22/11/2026: bản sửa 980e5616 preload đúng ảnh đầu tour. Trên QA mobile, ảnh hiện sớm hơn 280 ms theo cặp, 6/6; đối chứng cùng build sớm hơn 262 ms. Đủ 20 lượt Lighthouse, LCP mobile 6,516 giây, TBT 159,5 ms. AC6 Đang thực hiện. Production 5be32d77. Chi tiết us086-ac6-20261122/tour-preload/REPORT.md.',
+        'Điều tra tour 7C đã tái tạo LCP/TBT của 32/32 trace. Khi chỉ chuẩn hóa nhãn giao thức manifest trong mô hình, chênh LCP mobile 1.570 → 30 ms, desktop 512 → 12 ms. Tác vụ khởi tạo JavaScript dùng chung, cùng SHA-256, đóng góp TBT mobile trung vị 199 so với 64 ms. Preload ảnh tour đúng kích thước trong thử nghiệm giúp ảnh hiện sớm hơn 462 ms trung vị theo cặp. Production giữ 5be32d77, WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/tour-7c-investigation/REPORT.md.',
+        '22/11/2026, production 19:43–20:10 ICT. Đã quay lui eab9599b về 5be32d77, xác minh readiness và 0 restart. 72 lượt Lighthouse chính, 45 lượt ứng viên bổ sung, 240 GET. CLS max trang chủ WingsGo desktop 0,228 → 0,015; LCP mobile cả sáu tuyến 5,96–7,85 s. TBT tour 7C và chiến dịch mobile, LCP giới thiệu desktop còn vượt ngưỡng so với lần đo ngay trước chuyển bản. WGCORE-223 Đang thực hiện. Chi tiết us086-ac6-20261122/production-eab9599b/REPORT.md.',
+        'Sau quay lui, 45 lượt đối chứng xác nhận tour 7C mobile có TBT 341 ms trên ứng viên so với 202 ms trên bản khôi phục. LCP tour tương ứng 7,60 và 6,03 giây trên mobile, 1,86 và 1,34 giây trên desktop. Cảnh báo ban đầu của chiến dịch và trang giới thiệu không lặp lại trong đối chứng này.',
+        '22/11/2026: ứng viên ARM64 eab9599b. Ảnh LCP lịch mobile 168.652 → 90.885 byte, CLS desktop trang chủ 0,200 → 0,015 trên bản 62a0795c. HTTP thu hồi ở eab9599b đã sửa 500 thành 403/no-store. Hai lượt giữ chỗ tour 127/đợt 198 đúng DB QA, tự điền qua tour khác và Liên hệ. P95 upload/replace mẫu hai site dưới 9 giây; kiểm đồng thời, ảnh lỗi, canary và restore theo ID trên bản sao. Còn gate Lighthouse, Safari iOS, p95 lead dưới tải và purge CDN. Production 5be32d77; Đang thực hiện. Chi tiết us086-ac6-20261122/verification-ac6/continuation/REPORT.md.',
+        'Ứng viên ARM64 e81e91ea ngày 22/11/2026. 240 GET origin trên sáu tuyến, 120 GET CDN. Năm cặp A/A mobile/site: WingsGo LCP 7,82 s/TBT 394,5 ms, WingsGroup 5,86 s/480 ms, lịch 6,83 s/423,75 ms. Cả ba baseline vượt gate. Upload/replace hai site và publish WingsGroup qua trên fixture ARM64. 30 biến thể thuộc năm ảnh WingsGroup cần đối chiếu trước backfill. Còn A/B trình duyệt, Safari iOS, luồng US-077, kiểm dưới tải và rollback media. Chi tiết us086-ac6-20261122/verification-ac6/REPORT.md. Giữ Đang thực hiện.',
+        'Intake 212 ngày 22/11/2026. Baseline công khai 5be32d77 tại trang chủ WingsGo: 10 lượt mobile với LCP trung vị 7,90 giây, TBT 316,5 ms và 5 lượt desktop cùng CLS 0,207. Bản sửa cục bộ giữ khối số liệu hero cùng hàng từ 1.366 px. Qua 5 cặp thử CSS trong Chrome ở 1.440 px, CLS trung vị giảm 0,224 xuống 0,034. Kiểm thử component 8/8 đạt. Còn đo build ARM64 và tối ưu LCP/TBT mobile. Chi tiết trong US-086 AC6, intake 212.',
+        'Kết quả theo dõi từ US-077 ngày 22/11/2026. TBT mobile công khai tăng 213 ms ở trang chủ WingsGo, 341 ms ở trang chủ WingsGroup và 337,5 ms ở lịch khởi hành. Lịch desktop tăng 75,5 ms công khai, còn lượt đo ARM64 cô lập tăng 32 ms và trong ngưỡng. Ba cấu hình mobile tiếp tục vượt ngưỡng TBT trong lượt đo ARM64.',
+        'Phép đo A/A cùng image lệch 509 ms. Cần ổn định baseline trước khi quy nguyên nhân cho thay đổi mã. CLS trang chủ WingsGo desktop đo lại là 0,207 ở cả hai bản, với dịch chuyển khối hero khi font tải. Các cảnh báo TBT ở chiến dịch, giới thiệu và chi tiết tour mobile không lặp lại trong đợt năm mẫu mỗi bản.',
+        'Ưu tiên lập baseline công khai và origin, kiểm ba cấu hình mobile và CLS trang chủ, sau đó đo lại LCP lịch khởi hành, chiến dịch và chi tiết tour. Kiểm lại sáu tuyến trên mobile và desktop, cùng popup giữ chỗ, tự điền và Liên hệ. Bản 5be32d77 được miễn đo hiệu năng cho riêng lần phát hành đó. Số đo và liên kết bằng chứng nằm trong mục AC6 của story US-086 trong repo.',
         'AC6 bao gồm tối ưu hiện tại và ngăn tái phát trong CMS. Đặc tả nguồn: source/strategy/us086-ac6-media-20261024/AC6.md; giải pháp: CMS-DESIGN.md; vận hành: OPERATIONS.md; phản biện: review-resolution.md cùng thư mục.',
         'AC6.1–3: freeze sáu cấu hình x ba lượt theo baseline18 Lighthouse; Go dùng biến thể/srcset/sizes đúng slot/DPR và width thật; Group không tải kép JPEG/AVIF, không high-priority dưới fold, không dùng output1440px cho yêu cầu640; xử lý CLS ecosystem và JS/TTFB còn chậm.',
         'AC6.4: poster trong HTML đầu, không URL video tải được trước gate DOM/poster/visible/idle; một nguồn active, fallback reduced-motion/SaveData/play error, keyboard/pause; MIME video/mp4 và GET200/range206/416/seek thực tại origin và CDN. Dùng MP4 chuẩn bị sẵn nếu chưa có encoder, không hứa tự transcode.',
@@ -336,6 +353,15 @@ const CHILD_TASK_TEXT = {
       description:
         'Chạy unit/component/type/lint/build và agent-browser hoặc E2E ở 390/768/1024/1440px, lưu screenshot và console/overflow proof.',
     },
+  ],
+  'US-075': [
+    { title: 'Áp dụng đúng năng lực tour theo site và đường dẫn xuất bản' },
+    { title: 'Preview đúng bản tour đã lưu, giữ nguyên bản công khai' },
+    { title: 'Preview đồng bộ lịch, biến thể và gallery bản nháp' },
+    { title: 'Phân biệt trạng thái nháp, xuất bản và thay đổi chưa lưu' },
+    { title: 'Bảo vệ preview bằng chữ ký, quyền site và locale' },
+    { title: 'Giữ giao dịch PostgreSQL, chuẩn hóa slug và redirect301' },
+    { title: 'Kiểm thử chất lượng và hồi quy đầy đủ trước bàn giao' },
   ],
   'US-074': [
     {
@@ -1192,7 +1218,12 @@ const CHILD_TASK_TEXT = {
 }
 
 function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+  } catch (err) {
+    console.error('Error reading JSON from file:', filePath, err.message)
+    throw err
+  }
 }
 
 function sleep(ms) {
@@ -1425,17 +1456,17 @@ function runHarnessSql(sql) {
 }
 
 function loadStoriesFromHarness() {
-  const databasePath = path.join(repoRoot, 'harness.db')
-  if (fs.existsSync(databasePath)) {
-    const database = new DatabaseSync(databasePath, { readOnly: true })
-    try {
-      const rows = database.prepare(
+  const dbPath = path.join(repoRoot, 'harness.db')
+  if (fs.existsSync(dbPath)) {
+    const db = new DatabaseSync(dbPath)
+    const rows = db
+      .prepare(
         "SELECT id, title, created_at, risk_lane, status, unit_proof AS unit, integration_proof AS integration, e2e_proof AS e2e, platform_proof AS platform, evidence, notes FROM story WHERE id LIKE 'US-%'",
-      ).all()
-      return rows.sort((left, right) => left.id.localeCompare(right.id, undefined, { numeric: true }))
-    } finally {
-      database.close()
-    }
+      )
+      .all()
+    return rows.sort((left, right) =>
+      left.id.localeCompare(right.id, undefined, { numeric: true }),
+    )
   }
   const sql =
     "SELECT json_group_array(json_object('id', id, 'title', title, 'created_at', created_at, 'risk_lane', risk_lane, 'status', status, 'unit', unit_proof, 'integration', integration_proof, 'e2e', e2e_proof, 'platform', platform_proof, 'evidence', evidence, 'notes', notes)) AS data FROM story WHERE id LIKE 'US-%';"
@@ -1576,6 +1607,9 @@ function deriveStoryDates(story) {
 }
 
 function deriveRecordDates(story, childCount = 0, mapping = {}) {
+  if (mapping.schedulePolicy === 'unscheduled') {
+    return { startDate: null, targetDate: null }
+  }
   const mappedStart = toDateOnly(mapping.startDate)
   const mappedTarget = toDateOnly(mapping.targetDate)
   if (mappedStart && mappedTarget) {
@@ -1719,9 +1753,7 @@ function buildStoryRecords(manifest, { ignoreStoryFilter = false } = {}) {
 }
 
 function deriveEpicDates(records) {
-  const dates = records.map((record) =>
-    deriveRecordDates(record.story, record.childTasks.length, record.mapping),
-  )
+  const dates = records.map((record) => deriveRecordDates(record.story, record.childTasks.length, record.mapping))
   return {
     startDate:
       dates
@@ -2032,7 +2064,16 @@ class PlaneClient {
         return null
       }
 
-      return response.json()
+      const text = await response.text()
+      if (!text || !text.trim()) {
+        return null
+      }
+      try {
+        return JSON.parse(text)
+      } catch (err) {
+        console.error(`Failed to parse JSON on ${method} ${pathname}:`, text)
+        throw err
+      }
     }
   }
 
@@ -3052,6 +3093,22 @@ async function main() {
 
   const client = new PlaneClient(planeConfig)
 
+  if (storyIdFilter.size && ['import-structure', 'sync-workitems'].includes(action)) {
+    const projects = await client.list(`/api/v1/workspaces/${planeConfig.workspaceSlug}/projects/`)
+    const projectMap = new Map()
+    for (const storyId of storyIdFilter) {
+      const projectKey = manifest.storyMappings[storyId]?.projectKey
+      const config = manifest.projects.find((item) => item.key === projectKey)
+      const project = projects.find((item) => item.identifier === config?.identifier)
+      if (!project) throw new Error(`Missing Plane project for ${storyId}`)
+      projectMap.set(projectKey, project)
+    }
+    if (action === 'sync-workitems') {
+      await syncImportedWorkItems(client, manifest, projectMap)
+    }
+    return
+  }
+
   if (action === 'cleanup-demo') {
     await cleanupDemoContent(client)
     return
@@ -3111,6 +3168,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error.message)
+  console.error(error.stack || error.message)
   process.exitCode = 1
 })

@@ -661,3 +661,70 @@ Final source `f98fb3f7ee5d0e14e262af377a9839bf95ed60ef`, Build ID `n8f2YRHKn99KL
 
 Full1786 unit/541 component suites precede the final two-file projection delta. Focused71 tests and fresh actual read-only PG10 resolutions23.66–43.47ms cover that delta; default750ms remains. Independent review for this delta returned quota error and supplies no approval. No production authoring/content mutation or deployment occurred. ARM64/release and actual production authoring acceptance remain open. Story remains in progress; see `docs/releases/us-closure-20261106.md` for exact logs and limits.
 
+
+## Kiểm tra US-075 ngày 27/11/2026
+
+Ngày 20/11, trên production, tour thử WingsGo #193 đã qua tạo, lưu, xem trước, xuất bản và dọn dữ liệu. Khi sửa tiêu đề và ảnh sau lần tạo trang, form đã làm mất liên kết Page #397. Ngày 27/11, production chạy 7e678ada. Ca hồi quy component trên mã đó thất bại trước khi sửa.
+
+Ứng viên 98715a10f53ae29b188c6c90b5f44f4f073af721 kế thừa đúng 7e678ada. Bản sửa đồng bộ giá trị wrapper trong form với kết quả đã lưu, chờ autosave kết thúc trước khi cho tạo/gán trang, ngăn chỉnh form trong lúc xử lý và loại bỏ phản hồi cũ khi chuyển tour hoặc ngôn ngữ. Review đầu phát hiện xung đột autosave (P1) và GET trả muộn (P2). Review độc lập lần hai xác nhận cả hai đã được xử lý.
+
+- Ba file kiểm thử component đạt 42/42. Kiểm tra TypeScript và ESLint phạm vi sửa đạt.
+- Trên Chromium và PostgreSQL riêng, editor WingsGo tạo wrapper, chờ phản hồi bị trì hoãn, sửa tiêu đề trên cùng form, chờ PATCH autosave, rồi reload. API bản nháp trả đúng tiêu đề mới và cùng Page ID. Lần chạy cuối đạt trong 17,4 giây.
+- Sáu kiểm tra giao dịch PostgreSQL đạt, gồm tạo lặp, gán lại và hoàn nguyên khi tạo, gán, xuất bản hoặc ghi redirect gặp lỗi.
+
+Ứng viên đang được đóng gói và nghiệm thu ARM64. US-075 giữ trạng thái đang thực hiện cho tới khi xác nhận kết quả trên production.
+
+## Production và rollback ngày 27/11/2026
+
+Bản 98715a10 được kích hoạt lúc 14:07 ICT, kế thừa 7e678ada. Khôi phục backup mã hóa vào PostgreSQL riêng đạt 229 trang, 152 tour và 56 dòng lịch sử migration. Image Linux ARM64 encode/decode WebP dưới UID 1001. Trên bản sao riêng, editor WingsGo tạo, sửa, tự lưu và tải lại Tour #198, vẫn giữ Page #402. Đủ 18 tổ hợp trang/kích thước màn hình và chín đường dẫn TTFB trong ngưỡng trước phát hành sau lượt đo đối chứng TBT WingsGroup.
+
+Sau khi chuyển production, CMS WingsGo Tour #181 hiển thị Page #381 và lịch #411. CMS WingSide Tour #69 hiển thị nút xuất bản Tour và Page. Tour #69 và lịch WingsGo hiển thị đúng H1, tải ảnh và không tràn chiều ngang ở 390 px. Mẫu cũ #62 không còn trong PostgreSQL production. Mẫu cùng slug hiện là tour nháp #203 chưa liên kết Page #279. Page #279 vẫn công khai dưới dạng trang nội dung. Chưa xác định người thay đổi. Phiên phát hành không sửa dữ liệu này.
+
+Trang Tour #69 vượt ngưỡng TTFB công khai. Trung vị 20 mẫu trước phát hành là 898,5 ms; sau phát hành là 1.008 ms; lượt kiểm độc lập là 1.101,5 ms. Đã rollback cặp image về US-110 lúc 14:37 ICT. Con trỏ current/previous đúng, kiểm tra sẵn sàng đạt, số lần restart bằng 0. Đo lại 20 lượt trên bản US-110 cho trung vị 1.070 ms. Chưa kết luận được nguyên nhân do mã US-075. Hai lượt kiểm lại Lighthouse cho CLS trang chủ WingsGroup ở 390 px và LCP trang danh sách hành trình tiếng Việt ở desktop chưa hoàn tất trên ứng viên khi rollback.
+
+US-075 giữ trạng thái Chờ xác nhận. Đã dọn bảy container riêng, mạng thử và hai bản tar upload trùng. Đã giữ các image theo danh sách bảo vệ. [Biên nhận, các mẫu đo và kiểm tra sau rollback](production-20261127.json).
+
+## Triển khai lại ngày 27/11/2026 sau khi duyệt ngoại lệ TTFB
+
+Chủ dự án duyệt ngoại lệ riêng cho TTFB của trang tour WingSide #69 trên bản 98715a10. Lần r2 tự hoàn nguyên khi đang giám sát; script chỉ lưu lý do chung. Các mẫu có thể thuộc hai revision đã được loại khỏi nghiệm thu r3.
+
+Lần r3 đã chuyển production sang đúng cặp image ARM64. CMS Tour #181 hiển thị Page #381 và lịch #411, Tour #69 có nút xuất bản tour và trang. Hai trang công khai hiển thị đúng H1, ảnh và lịch trình liên quan; không tràn ở 390 px. Cả 180 lượt đọc công khai đều trả HTTP 200. TTFB Tour #69 là 1.046,5 ms và 891 ms khi đo lại. CLS trung vị trang chủ WingsGroup ở 390 px là 0; LCP trang danh sách hành trình tiếng Việt trên desktop là 2.769 ms so với 3.170 ms ở lượt đối chứng. Cả hai đạt sau năm mẫu.
+
+TBT trang chủ WingsGroup ở 390 px vượt ngưỡng trong hai loạt độc lập, mỗi loạt năm mẫu. Trung vị đối chứng là 278 ms, trên ứng viên là 336 ms rồi 544 ms. Đã hoàn nguyên về US-110 lúc 15:38:03 ICT theo runbook. Bản US-110 sau rollback đo được 871,5 ms; điểm hiệu chuẩn của máy đo cũng giảm từ 4.754 ở đối chứng đầu xuống 3.461 ở đối chứng cuối. Nguyên nhân chênh lệch chưa được xác định. CMS, hai trang public, DB, Redis và số restart 0 đã được kiểm lại sau hoàn nguyên. US-075 giữ trạng thái Chờ xác nhận. [Bằng chứng phát hành, phép đo và đối chứng sau rollback](production-redeploy-20261127.json).
+
+## Bản ghép sau US-109 kiểm tra ngày 28/11/2026
+
+Trên PostgreSQL thử nghiệm, bản `de01f14e` ghép thay đổi US-075 lên `bc8db04f` đã đạt 33/33 trường hợp kiểm tra đồng thời. Trên Chrome, biên tập viên tạo tour nháp #25 cùng Page #27, sửa tiêu đề rồi tải lại. Autosave trả HTTP 200 và tour vẫn liên kết với Page #27. Các ID này thuộc dữ liệu thử. Bản ghép chưa bao gồm sửa TBT của US-109 và US-075 vẫn chờ xác nhận trên production.
+
+[Bộ kiểm tra đồng thời](../../../../../us075-after-us109-proof-20261128/concurrency.log) · [Kết quả thao tác biên tập](../../../../../us075-after-us109-proof-20261128/local-editor-proof.json)
+
+## Kiểm tra bản ghép ARM64 ngày 29/11/2026
+
+Trên bản `49616975` và bản sao PostgreSQL dành riêng cho editor, trình duyệt tạo tour nháp #208 và Page #404. Autosave trả HTTP 200. Sau khi tải lại, tour vẫn ở trạng thái nháp và giữ liên kết tới Page #404. Lần thử này chỉ ghi dữ liệu vào bản sao. Việc nghiệm thu production phụ thuộc vào kết quả phát hành chung.
+
+[Bằng chứng lưu và tải lại trên ARM64](../../../../../us108-us109-us075-release-proof-20261128/r2/local-editor-proof.json)
+
+### Kết quả phát hành chung ngày 29/11/2026
+
+Bản `162be132` đã phục vụ khách trong cửa sổ kiểm tra, sau đó rollback về US-110. Trên bản sao, autosave draft trả HTTP 200 và Page liên kết còn nguyên sau tải lại. Trên production đã đọc thành công tour #181, Page #381 và lịch #411, đồng thời thấy nút xuất bản chung trên tour #69. So với năm lượt trên US-110 ngay sau rollback, bản ghép có LCP trang chủ WingsGo cao hơn 407,8 ms ở 1440 px và 1.257,5 ms ở 390 px. TBT tại `/tour` ở 390 px cao hơn 85,5 ms. Cả hai image và trạng thái sẵn sàng của bản rollback đã được xác nhận. Story tiếp tục mở.
+
+[So sánh sau rollback](../../../../../us108-us109-us075-release-proof-20261128/r5/rollback-comparison.json) · [Kiểm tra kỹ thuật trước phát hành](../../../../../us108-us109-us075-release-proof-20261128/r5/technical-preflight.json)
+
+### Production ngày 30/11/2026
+
+Bản `f10eb740` đã phục vụ traffic trong cửa sổ kiểm chứng. CMS đã xác nhận xung đột đường dẫn của tour #203 với hai Page #279 và #401. Cả 11 URL đạt ngưỡng TTFB công khai. Lighthouse thu được 15/72 lượt trước khi lỗi ghi trace `NO_NAVSTART`; LCP trung vị WingsSide `/journeys` tại 1440 px tăng từ 2.535 lên 3.100 ms. Lúc 08:15 (UTC+7), VPS đã phục hồi cặp image US-110 `7e678ada`, readiness đạt, 0 lần khởi động lại. Kiểm tra lại Impact trên WingsSide và WingsGo khớp đối chứng. Story tiếp tục mở.
+
+[Nhật ký triển khai và xác minh rollback](../../../../../release-public-performance-r3/artifacts/release-f10eb740/execute.log)
+
+R4 ngày 30/11/2026 đã qua review độc lập, 74 lượt Lighthouse đối chứng, diễn tập khôi phục và kiểm tra catalog, CMS, Impact trên production. Sau 220 lần đo TTFB công khai, trung vị tại WingsSide `/vi/journeys` tăng từ 1.022,83 lên 1.133,62 ms, vượt trần 1.125,113 ms. Đã ngừng Lighthouse sau 3/74 lượt và rollback cả cặp image. Lúc 10:01 (UTC+7), US-110 `7e678ada` phục vụ trở lại, readiness đạt, 0 lần khởi động lại. Hành vi Impact trên WingsSide và WingsGo khớp đối chứng; manifest revision 168. Ba US tiếp tục mở.
+
+[Kiểm chứng production R4 và biên bản rollback](../../../../../release-public-performance-r3/artifacts/release-f10eb740-r4/execute.log)
+
+R5 ngày 30/11/2026 áp dụng ngoại lệ tối đa 8,507 ms cho TTFB trung vị công khai tại WingsSide `/vi/journeys` trên `f10eb740`. URL này đạt ngưỡng thông thường (1.079,605 → 1.176,045 ms). Trên `/journeys` tiếng Anh, 20 lượt đo cho trung vị 1.270,985 ms so với 1.107,905 ms trên US-110, vượt trần 1.218,696 ms. VPS đã rollback về cặp US-110, readiness đạt, không khởi động lại. Hai host đã qua kiểm tra Impact sau khôi phục, manifest revision 170. CMS trên bản ứng viên đã xác nhận tour #203 có hai Page #279 và #401 cùng URL và chặn tạo thêm trang. Story tiếp tục mở.
+
+[Biên bản khôi phục R5](../../../../../release-public-performance-r3/artifacts/release-f10eb740-r5/recovery.log)
+
+
+## Bàn giao production ngày 30/11/2026
+
+CMS production xác nhận tour #203 liên kết Page #279, có nút xuất bản đồng thời và đúng liên kết công khai. Kiểm tra live ở chế độ chỉ đọc. Chủ dự án xác nhận phát hành thành công và yêu cầu đóng US-075. [Biên bản bàn giao](../../../../releases/closure-554bedaa.md).

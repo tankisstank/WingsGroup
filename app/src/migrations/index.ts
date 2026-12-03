@@ -1,3 +1,4 @@
+import * as migration_20261130_120000_tour_video from './20261130_120000_tour_video'
 import * as migration_20260614_142513 from './20260614_142513'
 import * as migration_20260615_170207_layout_preset_library from './20260615_170207_layout_preset_library'
 import * as migration_20260615_hero_presentations from './20260615_hero_presentations'
@@ -330,5 +331,10 @@ export const migrations = [
     up: migration_20261123_120000_vertical_hero_presentations.up,
     down: migration_20261123_120000_vertical_hero_presentations.down,
     name: '20261123_120000_vertical_hero_presentations',
+  },
+  {
+    up: migration_20261130_120000_tour_video.up,
+    down: migration_20261130_120000_tour_video.down,
+    name: '20261130_120000_tour_video',
   },
 ]

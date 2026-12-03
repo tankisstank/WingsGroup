@@ -609,10 +609,9 @@ test.describe('Phase 1 public frontend smoke', () => {
       })
       expect(bannerBox).not.toBeNull()
       expect(promoBox).not.toBeNull()
-      expect((promoBox?.y ?? 0) + (promoBox?.height ?? 0)).toBeCloseTo(
-        (page.viewportSize()?.height ?? 0) - 20,
-        0,
-      )
+      const contactBox = await page.locator('button[aria-controls="site-contact-dialog"]').boundingBox()
+      expect(contactBox).not.toBeNull()
+      expect(promoBox!.y + promoBox!.height).toBeLessThanOrEqual(contactBox!.y - 8)
       expect((promoBox?.x ?? 0) + (promoBox?.width ?? 0)).toBeCloseTo(width - 20, 0)
       // Dot indicators stay small; enforce 44px only on major carousel chrome.
       const majorControlBoxes = await page
@@ -698,10 +697,9 @@ test.describe('Phase 1 public frontend smoke', () => {
         )
       expect(promoBox).not.toBeNull()
       expect(bannerBox).not.toBeNull()
-      expect((promoBox?.y ?? 0) + (promoBox?.height ?? 0)).toBeCloseTo(
-        (page.viewportSize()?.height ?? 0) - 20,
-        0,
-      )
+      const contactBox = await page.locator('button[aria-controls="site-contact-dialog"]').boundingBox()
+      expect(contactBox).not.toBeNull()
+      expect(promoBox!.y + promoBox!.height).toBeLessThanOrEqual(contactBox!.y - 8)
       expect((promoBox?.x ?? 0) + (promoBox?.width ?? 0)).toBeCloseTo(width - 20, 0)
       expect(genericHeroCopyBoxes.filter(overlapsPromo)).toEqual([])
       expect(

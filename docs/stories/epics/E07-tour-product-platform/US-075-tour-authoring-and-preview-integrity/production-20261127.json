@@ -1,0 +1,512 @@
+{
+  "release": "release-us075-98715a10-20261127",
+  "source": "98715a10f53ae29b188c6c90b5f44f4f073af721",
+  "status": "failed",
+  "activationId": "42dca9b9-565d-4e4b-a64d-81e35dbfcd15",
+  "observedAt": "2026-11-27T07:37:18.042183+00:00",
+  "reason": "Public TTFB above release threshold in two 20-request samples; paired rollback required",
+  "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+  "mediansMs": {
+    "before": 898.5,
+    "after": 1008.0,
+    "recheck": 1101.5
+  },
+  "samples": {
+    "before": [
+      937.0,
+      922.0,
+      906.0,
+      844.0,
+      938.0,
+      875.0,
+      828.0,
+      860.0,
+      891.0,
+      1047.0,
+      1046.0,
+      937.0,
+      875.0,
+      859.0,
+      890.0,
+      859.0,
+      922.0,
+      875.0,
+      953.0,
+      937.0
+    ],
+    "after": [
+      1422.0,
+      1000.0,
+      2625.0,
+      1046.0,
+      859.0,
+      1016.0,
+      1406.0,
+      891.0,
+      906.0,
+      891.0,
+      1234.0,
+      1047.0,
+      859.0,
+      907.0,
+      938.0,
+      906.0,
+      1422.0,
+      922.0,
+      1719.0,
+      2203.0
+    ],
+    "recheck": [
+      1172.0,
+      891.0,
+      906.0,
+      1625.0,
+      875.0,
+      906.0,
+      907.0,
+      906.0,
+      859.0,
+      1610.0,
+      1110.0,
+      1093.0,
+      938.0,
+      1266.0,
+      1546.0,
+      1594.0,
+      1437.0,
+      3672.0,
+      1282.0,
+      860.0
+    ]
+  },
+  "originalFlags": [
+    {
+      "route": "wingsgroup.vn_-390",
+      "metric": "cls",
+      "before": 0,
+      "after": 0.02950314717514466,
+      "delta": 0.02950314717514466,
+      "percent": null,
+      "flag": true
+    },
+    {
+      "route": "wingside.vn_-390",
+      "metric": "tbt",
+      "before": 87,
+      "after": 360.5,
+      "delta": 273.5,
+      "percent": 314.37,
+      "flag": true
+    },
+    {
+      "route": "wingside.vn_vi_journeys-1440",
+      "metric": "lcp",
+      "before": 2543.9404999999997,
+      "after": 3166.853,
+      "delta": 622.9125000000004,
+      "percent": 24.49,
+      "flag": true
+    },
+    {
+      "route": "wingside.vn/journeys",
+      "metric": "ttfb",
+      "before": 1187.5,
+      "after": 1390.5,
+      "delta": 203.0,
+      "percent": 17.09,
+      "flag": true
+    },
+    {
+      "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+      "metric": "ttfb",
+      "before": 898.5,
+      "after": 1008.0,
+      "delta": 109.5,
+      "percent": 12.19,
+      "flag": true
+    }
+  ],
+  "cms": {
+    "observedAt": "2026-11-27T07:35:59.950Z",
+    "wingsGoTour": 181,
+    "wrapper": 381,
+    "departure": "L\u1ecbch kh\u1edfi h\u00e0nh #411",
+    "unchecked": true,
+    "wingSideTour": 69,
+    "pairedPublicationControl": true,
+    "contentMutation": false
+  },
+  "public": {
+    "observedAt": "2026-11-27T07:35:53.162Z",
+    "results": [
+      {
+        "url": "https://wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "title": "Vietnam from North to South in",
+        "overflow": false,
+        "decoded": 3
+      },
+      {
+        "url": "https://wingsgo.vn/lich-khoi-hanh",
+        "title": "L\u1ecbch kh\u1edfi h\u00e0nh 2026 \u2013 2027.",
+        "overflow": false,
+        "decoded": 5
+      }
+    ]
+  },
+  "changedEditorialSample": {
+    "originalTour": 62,
+    "currentDraftTour": 203,
+    "page": 279,
+    "currentDraftLinked": false,
+    "actorUnknown": true,
+    "noProductionContentWriteByThisRelease": true
+  },
+  "releaseState": "rolled-back",
+  "currentProduction": "release-us110-7e678ada-20261127-r2",
+  "productionSha": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "rollbackControl": {
+    "url": "https://wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+    "source": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+    "observedAtEpoch": 1795765124.5319114,
+    "samples": [
+      [
+        0,
+        200,
+        1375.0,
+        398558,
+        "DYNAMIC"
+      ],
+      [
+        1,
+        200,
+        1078.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        2,
+        200,
+        1094.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        3,
+        200,
+        1093.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        4,
+        200,
+        1032.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        5,
+        200,
+        985.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        6,
+        200,
+        953.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        7,
+        200,
+        1062.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        8,
+        200,
+        922.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        9,
+        200,
+        1625.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        10,
+        200,
+        1515.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        11,
+        200,
+        969.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        12,
+        200,
+        922.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        13,
+        200,
+        922.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        14,
+        200,
+        1688.0,
+        399747,
+        "DYNAMIC"
+      ],
+      [
+        15,
+        200,
+        1985.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        16,
+        200,
+        1828.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        17,
+        200,
+        1469.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        18,
+        200,
+        922.0,
+        399790,
+        "DYNAMIC"
+      ],
+      [
+        19,
+        200,
+        1031.0,
+        399790,
+        "DYNAMIC"
+      ]
+    ],
+    "medianMs": 1070.0
+  },
+  "publicAfterRollback": {
+    "observedAt": "2026-11-27T07:38:31.850Z",
+    "results": [
+      {
+        "url": "https://wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "title": "Vietnam from North to South in",
+        "overflow": false,
+        "decoded": 4
+      },
+      {
+        "url": "https://wingsgo.vn/lich-khoi-hanh",
+        "title": "L\u1ecbch kh\u1edfi h\u00e0nh 2026 \u2013 2027.",
+        "overflow": false,
+        "decoded": 5
+      }
+    ]
+  },
+  "cmsAfterRollback": {
+    "observedAt": "2026-11-27T07:38:41.819Z",
+    "wingsGoTour": 181,
+    "wrapper": 381,
+    "departure": "L\u1ecbch kh\u1edfi h\u00e0nh #411",
+    "unchecked": true,
+    "wingSideTour": 69,
+    "pairedPublicationControl": true,
+    "contentMutation": false
+  },
+  "rollbackReadiness": {
+    "status": "ready",
+    "database": "up",
+    "redis": "up",
+    "leadDelivery": "configured",
+    "restartCount": 0
+  },
+  "privateEditor": {
+    "source": "98715a10f53ae29b188c6c90b5f44f4f073af721",
+    "observedAt": "2026-11-27T06:30:45.824Z",
+    "database": "private editor clone",
+    "tour": 198,
+    "wrapper": 402,
+    "autosaveStatus": 200,
+    "afterReload": true,
+    "draftStatus": "draft"
+  },
+  "privatePerformance": {
+    "profiles": 18,
+    "reports": 112,
+    "recheckReports": 10,
+    "initialFlags": [
+      [
+        "group",
+        390,
+        "tbt",
+        207,
+        260.5
+      ]
+    ],
+    "remainingFlags": [],
+    "ttfb": {
+      "wingside.vn/": {
+        "median": [
+          951.5,
+          922.05
+        ],
+        "p95": [
+          1096.6,
+          1024.0
+        ]
+      },
+      "wingside.vn/vi": {
+        "median": [
+          882.5,
+          876.95
+        ],
+        "p95": [
+          931.3,
+          937.9
+        ]
+      },
+      "wingside.vn/journeys": {
+        "median": [
+          1089.5,
+          1071.75
+        ],
+        "p95": [
+          1145.2,
+          1141.3
+        ]
+      },
+      "wingside.vn/vi/journeys": {
+        "median": [
+          1059.1,
+          1063.65
+        ],
+        "p95": [
+          1112.3,
+          1108.4
+        ]
+      },
+      "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days": {
+        "median": [
+          751.7,
+          741.9
+        ],
+        "p95": [
+          855.0,
+          786.8
+        ]
+      },
+      "wingsgo.vn/": {
+        "median": [
+          656.75,
+          658.85
+        ],
+        "p95": [
+          749.3,
+          782.0
+        ]
+      },
+      "wingsgroup.vn/": {
+        "median": [
+          351.6,
+          342.1
+        ],
+        "p95": [
+          367.9,
+          379.0
+        ]
+      },
+      "wingsgo.vn/lich-khoi-hanh": {
+        "median": [
+          462.5,
+          454.45
+        ],
+        "p95": [
+          501.3,
+          490.7
+        ]
+      },
+      "wingsgo.vn/campaign": {
+        "median": [
+          252.5,
+          247.8
+        ],
+        "p95": [
+          274.6,
+          273.2
+        ]
+      }
+    }
+  },
+  "publicRechecks": {
+    "wingsideHomeMobileTbt": {
+      "samples": 5,
+      "medianMs": 59
+    },
+    "wingsideJourneysTtfb": {
+      "samples": 20,
+      "medianMs": 1273
+    },
+    "wingsgroupHomeMobileCLS": "candidate recheck not completed before rollback",
+    "wingsideVietnameseJourneysDesktopLcp": "candidate recheck interrupted by rollback; only two samples collected"
+  },
+  "appImageId": "sha256:05b0640cfc96af9eb562cc5364d2962b6c19640b0ad0ce91cf406c4c20336e7e",
+  "opsImageId": "sha256:60c31f22d60c18b98a4861f7c9635105ccef22e9c5773d0f860a48b2ee3fbed1",
+  "cleanup": {
+    "removedOwnedContainers": 7,
+    "removedPrivateNetwork": "us075-98715a10-private",
+    "removedDuplicateUploadBytes": 588918272,
+    "preservedVolumeCount": 3,
+    "rollbackImagesProtected": true
+  },
+  "contentNote": "Live Page 279 remains published; live Tour 203 is a draft with the same slug and no wrapper. Historical Tour 62 was present in the pre-release backup. No production editorial changes performed by this release; actor unverified.",
+  "rollbackLighthouseControl": {
+    "wingsgroup.vn_-390": {
+      "metric": "cumulative-layout-shift",
+      "samples": [
+        0,
+        0.02950314717514466,
+        0.03582525014124709,
+        0,
+        0
+      ],
+      "median": 0
+    },
+    "wingside.vn_vi_journeys-1440": {
+      "metric": "largest-contentful-paint",
+      "samples": [
+        2499.9015,
+        3201.1454999999996,
+        3240.2724999999996,
+        3016.8675,
+        3170.0815000000002
+      ],
+      "median": 3170.0815000000002
+    }
+  }
+}

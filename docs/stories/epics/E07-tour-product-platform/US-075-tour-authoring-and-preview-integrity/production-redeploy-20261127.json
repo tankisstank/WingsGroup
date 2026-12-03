@@ -1,0 +1,1459 @@
+{
+  "release": "release-us075-98715a10-20261127-r3",
+  "source": "98715a10f53ae29b188c6c90b5f44f4f073af721",
+  "activationId": "cadc7e1e-8b0d-47a0-88b7-a1ece70d10f5",
+  "status": "failed",
+  "observedAt": "2026-11-27T08:37:47.892435+00:00",
+  "reason": "WingsGroup mobile 390px public TBT exceeds threshold in two five-sample series",
+  "confirmed": {
+    "route": "wingsgroup.vn_-390",
+    "metric": "tbt",
+    "before": 278,
+    "after": 336,
+    "delta": 58,
+    "percent": 20.86,
+    "flag": true,
+    "recheck": 544,
+    "samples": 5
+  },
+  "evaluations": {
+    "rows": [
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "lcp",
+        "before": 1725.9120000000003,
+        "after": 1735.3365,
+        "delta": 9.424499999999625,
+        "percent": 0.55,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "cls",
+        "before": 0.01452333814250539,
+        "after": 0.01452333814250539,
+        "delta": 0.0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "tbt",
+        "before": 6.5,
+        "after": 0,
+        "delta": -6.5,
+        "percent": -100.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "fcp",
+        "before": 616.08,
+        "after": 646.021,
+        "delta": 29.940999999999917,
+        "percent": 4.86,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "bytes",
+        "before": 1848136,
+        "after": 1847035,
+        "delta": -1101,
+        "percent": -0.06,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-1440",
+        "metric": "js",
+        "before": 459038,
+        "after": 458975,
+        "delta": -63,
+        "percent": -0.01,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "lcp",
+        "before": 7838.867,
+        "after": 7613.687,
+        "delta": -225.1800000000003,
+        "percent": -2.87,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "cls",
+        "before": 0.002000741223242964,
+        "after": 0.002000741223242964,
+        "delta": 0.0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "tbt",
+        "before": 285,
+        "after": 172.5,
+        "delta": -112.5,
+        "percent": -39.47,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "fcp",
+        "before": 2341.39,
+        "after": 2337.6365,
+        "delta": -3.7534999999998035,
+        "percent": -0.16,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "bytes",
+        "before": 1620232,
+        "after": 1619142,
+        "delta": -1090,
+        "percent": -0.07,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_-390",
+        "metric": "js",
+        "before": 459125,
+        "after": 458998,
+        "delta": -127,
+        "percent": -0.03,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "lcp",
+        "before": 1099.9225000000001,
+        "after": 1033.4835,
+        "delta": -66.43900000000008,
+        "percent": -6.04,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "cls",
+        "before": 0.0003648303324099723,
+        "after": 0.0003648303324099723,
+        "delta": 0.0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "tbt",
+        "before": 23,
+        "after": 47,
+        "delta": 24,
+        "percent": 104.35,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "fcp",
+        "before": 647.796,
+        "after": 621.4395000000001,
+        "delta": -26.356499999999983,
+        "percent": -4.07,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "bytes",
+        "before": 687910,
+        "after": 688101,
+        "delta": 191,
+        "percent": 0.03,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-1440",
+        "metric": "js",
+        "before": 419397,
+        "after": 418889,
+        "delta": -508,
+        "percent": -0.12,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "lcp",
+        "before": 4787.876,
+        "after": 4908.4310000000005,
+        "delta": 120.55500000000029,
+        "percent": 2.52,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "cls",
+        "before": 0.02804235445880769,
+        "after": 0.02804235445880769,
+        "delta": 0.0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "tbt",
+        "before": 351,
+        "after": 381,
+        "delta": 30,
+        "percent": 8.55,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "fcp",
+        "before": 2320.73,
+        "after": 2312.953,
+        "delta": -7.777000000000044,
+        "percent": -0.34,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "bytes",
+        "before": 678220,
+        "after": 678923,
+        "delta": 703,
+        "percent": 0.1,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_campaign-390",
+        "metric": "js",
+        "before": 418583,
+        "after": 418767,
+        "delta": 184,
+        "percent": 0.04,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "lcp",
+        "before": 1922.1275,
+        "after": 1364.597,
+        "delta": -557.5305000000001,
+        "percent": -29.01,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "cls",
+        "before": 0.001449666112650046,
+        "after": 0.0016857734841489692,
+        "delta": 0.00023610737149892314,
+        "percent": 16.29,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "tbt",
+        "before": 9,
+        "after": 12,
+        "delta": 3,
+        "percent": 33.33,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "fcp",
+        "before": 719.1275,
+        "after": 713.29,
+        "delta": -5.837500000000091,
+        "percent": -0.81,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "bytes",
+        "before": 1034174,
+        "after": 1032665,
+        "delta": -1509,
+        "percent": -0.15,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-1440",
+        "metric": "js",
+        "before": 418918,
+        "after": 418269,
+        "delta": -649,
+        "percent": -0.15,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "lcp",
+        "before": 7323.748999999998,
+        "after": 7807.484000000002,
+        "delta": 483.7350000000042,
+        "percent": 6.61,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "tbt",
+        "before": 303,
+        "after": 225,
+        "delta": -78,
+        "percent": -25.74,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "fcp",
+        "before": 2925.6735,
+        "after": 2923.986,
+        "delta": -1.6875,
+        "percent": -0.06,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "bytes",
+        "before": 1020607,
+        "after": 1018984,
+        "delta": -1623,
+        "percent": -0.16,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn_lich-khoi-hanh-390",
+        "metric": "js",
+        "before": 417993,
+        "after": 418281,
+        "delta": 288,
+        "percent": 0.07,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "lcp",
+        "before": 1300.209,
+        "after": 1302.973,
+        "delta": 2.7639999999998963,
+        "percent": 0.21,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "cls",
+        "before": 0.062168022114106034,
+        "after": 0.062168022114106034,
+        "delta": 0.0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "tbt",
+        "before": 52,
+        "after": 22,
+        "delta": -30,
+        "percent": -57.69,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "fcp",
+        "before": 674.7539999999999,
+        "after": 678.72,
+        "delta": 3.966000000000122,
+        "percent": 0.59,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "bytes",
+        "before": 1204602,
+        "after": 1204447,
+        "delta": -155,
+        "percent": -0.01,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-1440",
+        "metric": "js",
+        "before": 417184,
+        "after": 417188,
+        "delta": 4,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "lcp",
+        "before": 5764.532,
+        "after": 5570.598,
+        "delta": -193.9340000000002,
+        "percent": -3.36,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "tbt",
+        "before": 278,
+        "after": 336,
+        "delta": 58,
+        "percent": 20.86,
+        "flag": true,
+        "recheck": 544,
+        "samples": 5
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "fcp",
+        "before": 2633.9990000000003,
+        "after": 2617.175,
+        "delta": -16.82400000000007,
+        "percent": -0.64,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "bytes",
+        "before": 913383,
+        "after": 913401,
+        "delta": 18,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "js",
+        "before": 416669,
+        "after": 417130,
+        "delta": 461,
+        "percent": 0.11,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "lcp",
+        "before": 3106.824,
+        "after": 2744.7219999999998,
+        "delta": -362.1020000000003,
+        "percent": -11.66,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "tbt",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "fcp",
+        "before": 516.426,
+        "after": 528.106,
+        "delta": 11.67999999999995,
+        "percent": 2.26,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "bytes",
+        "before": 4207772,
+        "after": 4066898,
+        "delta": -140874,
+        "percent": -3.35,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-1440",
+        "metric": "js",
+        "before": 446757,
+        "after": 446690,
+        "delta": -67,
+        "percent": -0.01,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "lcp",
+        "before": 12846.855,
+        "after": 11075.714,
+        "delta": -1771.1409999999996,
+        "percent": -13.79,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "tbt",
+        "before": 87,
+        "after": 72,
+        "delta": -15,
+        "percent": -17.24,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "fcp",
+        "before": 2206.276,
+        "after": 2206.936,
+        "delta": 0.6600000000003092,
+        "percent": 0.03,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "bytes",
+        "before": 2400897,
+        "after": 2400521,
+        "delta": -376,
+        "percent": -0.02,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_-390",
+        "metric": "js",
+        "before": 446746,
+        "after": 446729,
+        "delta": -17,
+        "percent": -0.0,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "lcp",
+        "before": 3211.3212500000004,
+        "after": 2951.0950000000003,
+        "delta": -260.22625000000016,
+        "percent": -8.1,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "tbt",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "fcp",
+        "before": 448.7925,
+        "after": 445.6925,
+        "delta": -3.1000000000000227,
+        "percent": -0.69,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "bytes",
+        "before": 4447638,
+        "after": 4438830,
+        "delta": -8808,
+        "percent": -0.2,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-1440",
+        "metric": "js",
+        "before": 418822,
+        "after": 418342,
+        "delta": -480,
+        "percent": -0.11,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "lcp",
+        "before": 14580.956750000001,
+        "after": 12337.794000000002,
+        "delta": -2243.1627499999995,
+        "percent": -15.38,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "tbt",
+        "before": 90,
+        "after": 72,
+        "delta": -18,
+        "percent": -20.0,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "fcp",
+        "before": 1872.0465,
+        "after": 1890.5965,
+        "delta": 18.550000000000182,
+        "percent": 0.99,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "bytes",
+        "before": 3893250,
+        "after": 3893513,
+        "delta": 263,
+        "percent": 0.01,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_journeys-390",
+        "metric": "js",
+        "before": 418748,
+        "after": 418569,
+        "delta": -179,
+        "percent": -0.04,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "lcp",
+        "before": 2101.067,
+        "after": 2037.1260000000002,
+        "delta": -63.9409999999998,
+        "percent": -3.04,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "tbt",
+        "before": 9,
+        "after": 9,
+        "delta": 0,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "fcp",
+        "before": 440.2,
+        "after": 446.757,
+        "delta": 6.557000000000016,
+        "percent": 1.49,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "bytes",
+        "before": 3530423,
+        "after": 3529342,
+        "delta": -1081,
+        "percent": -0.03,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-1440",
+        "metric": "js",
+        "before": 407878,
+        "after": 407481,
+        "delta": -397,
+        "percent": -0.1,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "lcp",
+        "before": 11844.647,
+        "after": 11249.9705,
+        "delta": -594.6765000000014,
+        "percent": -5.02,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "tbt",
+        "before": 249,
+        "after": 176,
+        "delta": -73,
+        "percent": -29.32,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "fcp",
+        "before": 1722.795,
+        "after": 1721.4705,
+        "delta": -1.324500000000171,
+        "percent": -0.08,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "bytes",
+        "before": 3505895,
+        "after": 3505828,
+        "delta": -67,
+        "percent": -0.0,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_tour_highlights-of-vietnam-from-north-to-south-12-days-390",
+        "metric": "js",
+        "before": 408529,
+        "after": 407851,
+        "delta": -678,
+        "percent": -0.17,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "lcp",
+        "before": 3106.0955,
+        "after": 2825.431,
+        "delta": -280.66449999999986,
+        "percent": -9.04,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "tbt",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "fcp",
+        "before": 520.4275,
+        "after": 532.1569999999999,
+        "delta": 11.729499999999916,
+        "percent": 2.25,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "bytes",
+        "before": 4210615,
+        "after": 4069572,
+        "delta": -141043,
+        "percent": -3.35,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-1440",
+        "metric": "js",
+        "before": 446738,
+        "after": 446695,
+        "delta": -43,
+        "percent": -0.01,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "lcp",
+        "before": 12799.297,
+        "after": 11424.805,
+        "delta": -1374.4920000000002,
+        "percent": -10.74,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "tbt",
+        "before": 66.5,
+        "after": 77,
+        "delta": 10.5,
+        "percent": 15.79,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "fcp",
+        "before": 2205.619,
+        "after": 2183.756,
+        "delta": -21.863000000000284,
+        "percent": -0.99,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "bytes",
+        "before": 2402797,
+        "after": 2402046,
+        "delta": -751,
+        "percent": -0.03,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi-390",
+        "metric": "js",
+        "before": 446773,
+        "after": 446701,
+        "delta": -72,
+        "percent": -0.02,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "lcp",
+        "before": 3170.0815000000002,
+        "after": 2768.99075,
+        "delta": -401.0907500000003,
+        "percent": -12.65,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "tbt",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "fcp",
+        "before": 440.9165,
+        "after": 444.845,
+        "delta": 3.9285000000000423,
+        "percent": 0.89,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "bytes",
+        "before": 4442304,
+        "after": 4442439,
+        "delta": 135,
+        "percent": 0.0,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-1440",
+        "metric": "js",
+        "before": 419205,
+        "after": 419027,
+        "delta": -178,
+        "percent": -0.04,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "lcp",
+        "before": 14646.217,
+        "after": 13175.858,
+        "delta": -1470.3590000000004,
+        "percent": -10.04,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "cls",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "tbt",
+        "before": 85.5,
+        "after": 105,
+        "delta": 19.5,
+        "percent": 22.81,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "fcp",
+        "before": 1874.9615,
+        "after": 1872.113,
+        "delta": -2.848499999999831,
+        "percent": -0.15,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "bytes",
+        "before": 3895660,
+        "after": 3895058,
+        "delta": -602,
+        "percent": -0.02,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn_vi_journeys-390",
+        "metric": "js",
+        "before": 419041,
+        "after": 418433,
+        "delta": -608,
+        "percent": -0.15,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/",
+        "metric": "ttfb",
+        "before": 1117.0,
+        "after": 1187.5,
+        "delta": 70.5,
+        "percent": 6.31,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/",
+        "metric": "p95",
+        "before": 1453.0,
+        "after": 2313.0,
+        "delta": 860.0,
+        "percent": 59.19,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi",
+        "metric": "ttfb",
+        "before": 1055.0,
+        "after": 1086.0,
+        "delta": 31.0,
+        "percent": 2.94,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi",
+        "metric": "p95",
+        "before": 1109.0,
+        "after": 1953.0,
+        "delta": 844.0,
+        "percent": 76.1,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/journeys",
+        "metric": "ttfb",
+        "before": 1187.5,
+        "after": 1406.0,
+        "delta": 218.5,
+        "percent": 18.4,
+        "flag": true,
+        "recheck": 1172.0,
+        "samples": 20,
+        "decision": "within threshold on independent repeat"
+      },
+      {
+        "route": "wingside.vn/journeys",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/journeys",
+        "metric": "p95",
+        "before": 1250.0,
+        "after": 2343.0,
+        "delta": 1093.0,
+        "percent": 87.44,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi/journeys",
+        "metric": "ttfb",
+        "before": 1172.0,
+        "after": 1141.0,
+        "delta": -31.0,
+        "percent": -2.65,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi/journeys",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/vi/journeys",
+        "metric": "p95",
+        "before": 1359.0,
+        "after": 1610.0,
+        "delta": 251.0,
+        "percent": 18.47,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "metric": "ttfb",
+        "before": 898.5,
+        "after": 1046.5,
+        "delta": 148.0,
+        "percent": 16.47,
+        "flag": true,
+        "decision": "accepted by owner for this release"
+      },
+      {
+        "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "metric": "p95",
+        "before": 1046.0,
+        "after": 1516.0,
+        "delta": 470.0,
+        "percent": 44.93,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/",
+        "metric": "ttfb",
+        "before": 968.5,
+        "after": 961.0,
+        "delta": -7.5,
+        "percent": -0.77,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/",
+        "metric": "p95",
+        "before": 1093.0,
+        "after": 1453.0,
+        "delta": 360.0,
+        "percent": 32.94,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn/",
+        "metric": "ttfb",
+        "before": 531.0,
+        "after": 515.5,
+        "delta": -15.5,
+        "percent": -2.92,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn/",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgroup.vn/",
+        "metric": "p95",
+        "before": 797.0,
+        "after": 1141.0,
+        "delta": 344.0,
+        "percent": 43.16,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/lich-khoi-hanh",
+        "metric": "ttfb",
+        "before": 719.0,
+        "after": 781.5,
+        "delta": 62.5,
+        "percent": 8.69,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/lich-khoi-hanh",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/lich-khoi-hanh",
+        "metric": "p95",
+        "before": 750.0,
+        "after": 1375.0,
+        "delta": 625.0,
+        "percent": 83.33,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/campaign",
+        "metric": "ttfb",
+        "before": 390.5,
+        "after": 391.0,
+        "delta": 0.5,
+        "percent": 0.13,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/campaign",
+        "metric": "errors",
+        "before": 0,
+        "after": 0,
+        "delta": 0,
+        "percent": null,
+        "flag": false
+      },
+      {
+        "route": "wingsgo.vn/campaign",
+        "metric": "p95",
+        "before": 469.0,
+        "after": 782.0,
+        "delta": 313.0,
+        "percent": 66.74,
+        "flag": false
+      }
+    ],
+    "remaining": [
+      {
+        "route": "wingsgroup.vn_-390",
+        "metric": "tbt",
+        "before": 278,
+        "after": 336,
+        "delta": 58,
+        "percent": 20.86,
+        "flag": true,
+        "recheck": 544,
+        "samples": 5
+      }
+    ],
+    "lighthouseReports": 58,
+    "recheckReports": 5,
+    "ttfbSamples": 180,
+    "ttfbRepeatSamples": 40
+  },
+  "runtime": {
+    "phase": "monitoring",
+    "activationId": "cadc7e1e-8b0d-47a0-88b7-a1ece70d10f5",
+    "started": 1795767199.62254,
+    "release": "release-us075-98715a10-20261127-r3",
+    "source": "98715a10f53ae29b188c6c90b5f44f4f073af721",
+    "appImageId": "sha256:05b0640cfc96af9eb562cc5364d2962b6c19640b0ad0ce91cf406c4c20336e7e",
+    "opsImageId": "sha256:60c31f22d60c18b98a4861f7c9635105ccef22e9c5773d0f860a48b2ee3fbed1",
+    "currentImage": "sha256:05b0640cfc96af9eb562cc5364d2962b6c19640b0ad0ce91cf406c4c20336e7e",
+    "restarts": 0,
+    "ready": {
+      "checks": {
+        "database": "up",
+        "leadDelivery": "configured",
+        "redis": "up"
+      },
+      "durationMs": 3,
+      "requestId": "a7d75d7f-c6c0-4eb6-9212-b1e7c6688ff9",
+      "status": "ready",
+      "timestamp": "2026-11-27T08:37:09.906Z"
+    }
+  },
+  "ownerException": "TTFB only for WingSide tour 69",
+  "cms": {
+    "observedAt": "2026-11-27T08:14:06.346Z",
+    "wingsGoTour": 181,
+    "wrapper": 381,
+    "departure": "L\u1ecbch kh\u1edfi h\u00e0nh #411",
+    "unchecked": true,
+    "wingSideTour": 69,
+    "pairedPublicationControl": true,
+    "contentMutation": false
+  },
+  "public": {
+    "observedAt": "2026-11-27T08:14:10.836Z",
+    "results": [
+      {
+        "url": "https://wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "title": "Vietnam from North to South in",
+        "overflow": false,
+        "decoded": 4
+      },
+      {
+        "url": "https://wingsgo.vn/lich-khoi-hanh",
+        "title": "L\u1ecbch kh\u1edfi h\u00e0nh 2026 \u2013 2027.",
+        "overflow": false,
+        "decoded": 5
+      }
+    ]
+  },
+  "tour69TTFBRecheckMs": 891.0,
+  "releaseState": "rolled-back",
+  "productionRelease": "release-us110-7e678ada-20261127-r2",
+  "productionSource": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "rollbackAt": "2026-11-27T08:38:03.511654+00:00",
+  "originalControl": {
+    "samples": [
+      {
+        "tbtMs": 142,
+        "benchmarkIndex": 4791
+      },
+      {
+        "tbtMs": 325,
+        "benchmarkIndex": 4771
+      },
+      {
+        "tbtMs": 304,
+        "benchmarkIndex": 4730
+      },
+      {
+        "tbtMs": 208,
+        "benchmarkIndex": 4754
+      },
+      {
+        "tbtMs": 278,
+        "benchmarkIndex": 4740.5
+      }
+    ],
+    "medianTbtMs": 278,
+    "medianBenchmarkIndex": 4754
+  },
+  "initialCandidate": {
+    "samples": [
+      {
+        "tbtMs": 329,
+        "benchmarkIndex": 4429
+      },
+      {
+        "tbtMs": 472,
+        "benchmarkIndex": 3717
+      },
+      {
+        "tbtMs": 318,
+        "benchmarkIndex": 4552.5
+      },
+      {
+        "tbtMs": 404,
+        "benchmarkIndex": 4561.5
+      },
+      {
+        "tbtMs": 336,
+        "benchmarkIndex": 4544
+      }
+    ],
+    "medianTbtMs": 336,
+    "medianBenchmarkIndex": 4544
+  },
+  "repeatCandidate": {
+    "samples": [
+      {
+        "tbtMs": 891.0000000000005,
+        "benchmarkIndex": 3640.5
+      },
+      {
+        "tbtMs": 690.5,
+        "benchmarkIndex": 2922
+      },
+      {
+        "tbtMs": 288,
+        "benchmarkIndex": 3952.5
+      },
+      {
+        "tbtMs": 544,
+        "benchmarkIndex": 3606.5
+      },
+      {
+        "tbtMs": 299,
+        "benchmarkIndex": 4198.5
+      }
+    ],
+    "medianTbtMs": 544,
+    "medianBenchmarkIndex": 3640.5
+  },
+  "rollbackControl": {
+    "samples": [
+      {
+        "tbtMs": 939,
+        "benchmarkIndex": 3461
+      },
+      {
+        "tbtMs": 1029,
+        "benchmarkIndex": 2391
+      },
+      {
+        "tbtMs": 871.5,
+        "benchmarkIndex": 3197
+      },
+      {
+        "tbtMs": 333.5,
+        "benchmarkIndex": 4159
+      },
+      {
+        "tbtMs": 433,
+        "benchmarkIndex": 4178.5
+      }
+    ],
+    "medianTbtMs": 871.5,
+    "medianBenchmarkIndex": 3461
+  },
+  "rollbackCMS": {
+    "observedAt": "2026-11-27T08:38:35.297Z",
+    "wingsGoTour": 181,
+    "wrapper": 381,
+    "departure": "L\u1ecbch kh\u1edfi h\u00e0nh #411",
+    "unchecked": true,
+    "wingSideTour": 69,
+    "pairedPublicationControl": true,
+    "contentMutation": false
+  },
+  "rollbackPublic": {
+    "observedAt": "2026-11-27T08:40:49.838Z",
+    "results": [
+      {
+        "url": "https://wingside.vn/tour/highlights-of-vietnam-from-north-to-south-12-days",
+        "title": "Vietnam from North to South in",
+        "overflow": false,
+        "decoded": 2
+      },
+      {
+        "url": "https://wingsgo.vn/lich-khoi-hanh",
+        "title": "L\u1ecbch kh\u1edfi h\u00e0nh 2026 \u2013 2027.",
+        "overflow": false,
+        "decoded": 5
+      }
+    ]
+  },
+  "rollbackRestartCount": 0,
+  "previousAttempt": {
+    "release": "release-us075-98715a10-20261127-r2",
+    "phase": "rolled-back",
+    "recordedReason": "Activation or monitoring gate failed",
+    "detailedCause": "not retained",
+    "mixedRevisionSamplesExcluded": true
+  },
+  "rollbackProbeRetries": {
+    "Lighthouse": "NO_FCP once on baseline control; five completed reports retained",
+    "publicBrowser": "DOM load timed out once; retry reached real H1, decoded images and itinerary"
+  }
+}

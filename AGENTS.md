@@ -29,6 +29,10 @@ Project rules:
   - Use `deploy/oracle/package-release.ps1` to package clean releases (exclude `public/media` to avoid disk full).
   - Use `deploy/oracle/generate-symlinks.js` to ensure Linux ARM64 native binaries (`sharp`, `libvips`, `@libsql`) are provisioned.
 
+## Production release retention
+
+Keep exactly two production releases in `shared/image-retention.json`: current and previous, each with its immutable app and operations images. Use `deploy/oracle/retained_release_policy.py` for new promotions, and the installed release guard for deployment and cleanup. Archive and verify displaced images before eviction. See `docs/runbooks/production-image-retention.md` for the lock, WIP, and recovery requirements.
+
 For Windows in this repo:
 
 - Prefer `scripts/harness.ps1` from PowerShell.

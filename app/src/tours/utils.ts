@@ -701,6 +701,13 @@ export const groupDeparturesByMonth = <T extends { departureDate?: null | string
   }))
 }
 
+export function resolveTourDetailContent(tour: Record<string, any>, variants: Record<string, any>[], draft: boolean) {
+  const featured = variants.find(variant => variant.status === 'active' && variant.displayPriority === 0)
+    || variants.find(variant => variant.status === 'active')
+    || (draft ? variants[0] : null)
+  return mergeTourVariant({ tour, variant: featured })
+}
+
 export const mergeTourVariant = ({
   tour,
   variant,

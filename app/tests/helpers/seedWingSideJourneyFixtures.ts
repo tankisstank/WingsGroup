@@ -125,6 +125,12 @@ export async function seedWingSideJourneyFixtures({
     })
   }
 
+  const toursParent = await findOne(payload, req, 'pages', {
+    and: [{ site: { equals: wingSideSite.id } }, { pathname: { equals: '/tour' } }],
+  }) ?? await payload.create({
+    collection: 'pages', req, context: fixtureContext, locale: 'en', draft: true,
+    data: { site: wingSideSite.id, title: 'Tours', slug: 'e2e-wingside-tours', pathname: '/tour', _status: 'draft' },
+  })
   for (const fixture of wingSideJourneyFixtureManifest.tours) {
     const pageWhere = {
       and: [{ site: { equals: wingSideSite.id } }, { slug: { equals: fixture.wrapper.slug } }],
@@ -136,6 +142,7 @@ export async function seedWingSideJourneyFixtures({
       hero: { type: 'none' },
       layout: [{ blockType: 'content', columns: [] }],
       pathname: fixture.wrapper.pathname,
+      parentPage: toursParent.id,
       site: wingSideSite.id,
       slug: fixture.wrapper.slug,
       ...localizedPageData(fixture, 'en'),
@@ -162,6 +169,13 @@ export async function seedWingSideJourneyFixtures({
       })
     }
 
+    for (const locale of wingSideJourneyFixtureManifest.tenant.locales) {
+      if (locale === 'en') continue
+      await payload.update({
+        collection: 'pages', context: fixtureContext, req, locale,
+        id: page.id, data: { ...pageData, ...localizedPageData(fixture, locale) } as never,
+      })
+    }
     const productWhere = {
       and: [{ site: { equals: wingSideSite.id } }, { slug: { equals: fixture.fixtureKey } }],
     }
@@ -206,17 +220,7 @@ export async function seedWingSideJourneyFixtures({
     for (const locale of wingSideJourneyFixtureManifest.tenant.locales) {
       if (locale === 'en') continue
 
-      await Promise.all([
-        payload.update({
-          collection: 'pages',
-          context: fixtureContext,
-          data: { ...pageData, ...localizedPageData(fixture, locale) } as never,
-          id: page.id,
-          locale,
-          overrideAccess: true,
-          req,
-        }),
-        payload.update({
+      await payload.update({
           collection: 'tour-products',
           context: fixtureContext,
           data: { ...productData, ...localizedTourData(fixture, locale) } as never,
@@ -224,8 +228,7 @@ export async function seedWingSideJourneyFixtures({
           locale,
           overrideAccess: true,
           req,
-        }),
-      ])
+      })
     }
   }
 }

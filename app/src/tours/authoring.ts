@@ -405,7 +405,7 @@ export const buildAuthoringState = async ({ id, locale, payload, req }: { id: Re
 const isPostgres = (payload: PayloadLike) =>
   typeof payload.db?.beginTransaction === 'function' && String(payload.db.packageName || '').includes('db-postgres')
 
-const startPostgresTransaction = async (payload: PayloadLike, req: PayloadRequest, key: string) => {
+export const startPostgresTransaction = async (payload: PayloadLike, req: PayloadRequest, key: string) => {
   if (!isPostgres(payload)) throw new AuthoringError('Authoring mutation requires PostgreSQL transactions.', 503, 'postgres_required')
   const transactionID = await payload.db.beginTransaction()
   if (!transactionID) throw new AuthoringError('PostgreSQL transaction is unavailable; retry after database recovery.', 503, 'transaction_unavailable')
@@ -423,7 +423,7 @@ const startPostgresTransaction = async (payload: PayloadLike, req: PayloadReques
   }
 }
 
-const finishTransaction = async (req: PayloadRequest, commit: boolean) => {
+export const finishTransaction = async (req: PayloadRequest, commit: boolean) => {
   if (!req.transactionID) return
   if (commit) await commitTransaction(req)
   else await killTransaction(req)

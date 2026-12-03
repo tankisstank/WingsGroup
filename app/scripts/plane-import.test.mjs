@@ -21,6 +21,14 @@ const story = {
 }
 const mapping = { startDate: '2026-10-30', targetDate: '2026-10-31' }
 
+test('keeps unscheduled stories and their criteria off the delivery calendar', () => {
+  const unscheduled = { schedulePolicy: 'unscheduled' }
+  for (const dates of [deriveRecordDates(story, 4, unscheduled), deriveChildDates(story, 3, 4, unscheduled)]) {
+    assert.equal(dates.startDate, null)
+    assert.equal(dates.targetDate, null)
+  }
+})
+
 test('keeps every US-093 criterion, including regression AC7', () => {
   const overview = fs.readFileSync(
     new URL('../../docs/stories/epics/E07-tour-product-platform/US-093-wingsgo-departure-schedule-v2/overview.md', import.meta.url),

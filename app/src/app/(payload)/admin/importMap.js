@@ -32,15 +32,17 @@ import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_6c48040f6618a25e23c2a770435a999b } from '@/components/AdminGuidance/TourProductEditGuidance'
 import { default as default_ba290a9fe200293e4bb86af139824b76 } from '@/components/TourAuthoring/TourProductSiteField'
+import { default as default_809f6eac2cdcbd1c80436c07b4ca9e77 } from '@/components/TourAuthoring/TourSlugField'
+import { default as default_16812dfb4eb7c42cad40c92f1240b87b } from '@/components/TourAuthoring/WingSideWrapperField'
 import { default as default_a650091bc460629fe18a9b59f25fed6a } from '@/components/TourAuthoring/EditorialBadgeKindField'
 import { default as default_0165f3a062ce19f7271a26c2d24f4398 } from '@/components/TourAuthoring'
 import { default as default_26964421676ddaf6bd429d976a2b85bb } from '@/components/TourGalleryField'
 import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_16770289a0956af26e4f7a84c072656c } from '@/components/TourItineraryRowLabel'
-import { default as default_809f6eac2cdcbd1c80436c07b4ca9e77 } from '@/components/TourAuthoring/TourSlugField'
 import { default as default_245822b561ac10a6df6e1f638d3707d8 } from '@/components/AdminGuidance/TourProductListGuidance'
 import { default as default_c21ee5ce90a3a1dce11557b26b290c61 } from '@/components/TourItineraryValidationNavigator'
+import { default as default_1f0f74fac38147d980d81977387db3fa } from '@/components/TourAuthoring/TourPublishButton'
 import { default as default_00edbbd5305a6078491f038fdb402eb8 } from '@/components/TourAuthoring/TourDepartureSaveGuidance'
 import { default as default_2fb9775086a3f9f947e6a6f880c5b6b0 } from '@/components/LeadTriagePanel'
 import { default as default_f740633a72c2a0b281d2398c24b80d8a } from '@/components/AdminGuidance/LeadListGuidance'
@@ -114,15 +116,17 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/AdminGuidance/TourProductEditGuidance#default": default_6c48040f6618a25e23c2a770435a999b,
   "@/components/TourAuthoring/TourProductSiteField#default": default_ba290a9fe200293e4bb86af139824b76,
+  "@/components/TourAuthoring/TourSlugField#default": default_809f6eac2cdcbd1c80436c07b4ca9e77,
+  "@/components/TourAuthoring/WingSideWrapperField#default": default_16812dfb4eb7c42cad40c92f1240b87b,
   "@/components/TourAuthoring/EditorialBadgeKindField#default": default_a650091bc460629fe18a9b59f25fed6a,
   "@/components/TourAuthoring#default": default_0165f3a062ce19f7271a26c2d24f4398,
   "@/components/TourGalleryField#default": default_26964421676ddaf6bd429d976a2b85bb,
   "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnorderedListFeatureClient": UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/TourItineraryRowLabel#default": default_16770289a0956af26e4f7a84c072656c,
-  "@/components/TourAuthoring/TourSlugField#default": default_809f6eac2cdcbd1c80436c07b4ca9e77,
   "@/components/AdminGuidance/TourProductListGuidance#default": default_245822b561ac10a6df6e1f638d3707d8,
   "@/components/TourItineraryValidationNavigator#default": default_c21ee5ce90a3a1dce11557b26b290c61,
+  "@/components/TourAuthoring/TourPublishButton#default": default_1f0f74fac38147d980d81977387db3fa,
   "@/components/TourAuthoring/TourDepartureSaveGuidance#default": default_00edbbd5305a6078491f038fdb402eb8,
   "@/components/LeadTriagePanel#default": default_2fb9775086a3f9f947e6a6f880c5b6b0,
   "@/components/AdminGuidance/LeadListGuidance#default": default_f740633a72c2a0b281d2398c24b80d8a,

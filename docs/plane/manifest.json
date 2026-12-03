@@ -65,6 +65,15 @@
   ],
   "epics": [
     {
+      "key": "E13",
+      "projectKey": "core",
+      "name": "E13 - Tự động tạo và hiển thị video hành trình tour",
+      "description": "Thí điểm WingsGo tiếng Việt. Đã chạy worker Windows với Payload, PostgreSQL và Remotion cục bộ. Tour Hàn Quốc đang chờ biên tập. Kênh YouTube, staging và ngày giao chưa chốt.",
+      "source": "docs/stories/epics/E13-tour-video-automation/overview.md",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled"
+    },
+    {
       "key": "E01",
       "projectKey": "core",
       "name": "E01 - Lớp vận hành Harness",
@@ -138,6 +147,26 @@
       "name": "E10 - Nền tảng biên tập & Curation Tour Inbound WingSide",
       "description": "Nhóm mục tiêu xây dựng bàn điều phối thương mại trực quan (Visual Merchandising Console) và Live Inbound Simulator cho sản phẩm tour Inbound WingSide, kế thừa từ Level 3 WingsGo nhưng hỗ trợ đa ngôn ngữ, tiền tệ USD/VND và taxonomy Inbound.",
       "source": "docs/stories/epics/E10-wingsside-tour-curation-platform/overview.md"
+    },
+    {
+      "key": "E11",
+      "projectKey": "core",
+      "name": "E11 - Xây kênh Zalo Mini App chung WingsGroup",
+      "description": "Một Mini App WingsGroup, WingsGo tìm tour/đặt dịch vụ chủ lực, chung nguồn Payload với website. Gate pháp nhân/OA/Checkout, customer/site isolation và xác nhận chỗ trước đặt cọc. Backlog chưa triển khai; start/target 14/11/2026 là checkpoint soạn yêu cầu, không phải deadline. Timeline/chi phí chờ US-097/098. Không tạo tài khoản, nộp duyệt hoặc phát hành trong nhiệm vụ này.",
+      "source": "docs/stories/epics/E11-zalo-mini-app/overview.md",
+      "planeStateOverride": "Kế hoạch",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14"
+    },
+    {
+      "key": "E12",
+      "projectKey": "core",
+      "name": "E12 - Chuẩn hóa trải nghiệm tải nội dung đa site",
+      "description": "Chuẩn hóa loading frontend bằng Next.js native và skeleton local kiểu shadcn trong kiến trúc Payload-first. Người dùng tự thiết kế và cung cấp skeleton; chốt ma trận site/route/section trước implementation. Chỉ tạo hồ sơ, chưa code hoặc phát hành. Start/target 2026-11-16 là checkpoint tạo Epic, không phải deadline triển khai.",
+      "source": "docs/stories/epics/E12-native-loading-experience/overview.md",
+      "planeStateOverride": "Kế hoạch",
+      "startDate": "2026-11-16",
+      "targetDate": "2026-11-16"
     }
   ],
   "milestones": [
@@ -311,6 +340,94 @@
     }
   ],
   "storyMappings": {
+    "US-111": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Bản v5 gốc có SHA-256 145E0A2A97D3040833F9435EC45222CCAE175633EEF6586E71B29D5FE5D00713. Đã lưu 23 tệp nguồn và asset trong commit cục bộ ccce4e0c53c8a5a112577fc4aa13e647f931c4c8. Đã phục hồi thiết kế terminal từ transcript và tham vấn về transaction, quyền worker và cô lập bộ trích xuất."
+    },
+    "US-112": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Kiểm thử Payload 3.84.1 với PostgreSQL 17 cục bộ đã chứng minh rollback, gộp nội dung trùng, vô hiệu lease cũ, một worker nhận job và tách hàng đợi khỏi lead. Lệnh seed tạo job cho một tour theo ID và phát lại cùng command ID."
+    },
+    "US-113": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Codex CLI 0.171.0 đã xử lý fixture Nhật Bản và Hàn Quốc với GeoNames ngoại tuyến. Dữ liệu thử cố ý mơ hồ vào needs_input. Tour Hàn Quốc thật giữ needs_input theo quyết định của người vận hành. Chưa xác nhận mọi địa danh của tour Nhật gốc bằng AI."
+    },
+    "US-114": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Composition nhận props và đã dựng đủ 9 cảnh từ dữ liệu mẫu Nhật v5. MP4 H.264 1280×720, 30 fps, 2160 frame, 72 giây qua giải mã FFmpeg. Đã chạy worker từ job PostgreSQL đến MP4 nội bộ bằng fixture khác."
+    },
+    "US-115": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Kiểm thử mô phỏng YouTube xác nhận upload private, đối soát khi mất phản hồi cuối, một phiên upload, kiểm tra kênh đích và đổi unlisted sau duyệt. Chưa dùng kênh hoặc OAuth thật theo quyết định của người vận hành."
+    },
+    "US-116": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Đã xác minh CLI preview mở đúng đường dẫn tới MP4 theo job trên Windows. Đã chạy năm chế độ terminal qua SSH đến Linux container, với controller mô phỏng; lệnh kết thúc exit 0. Controller PostgreSQL có kiểm thử riêng cho replay, lease và quyền."
+    },
+    "US-117": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Đã kiểm tra GET playback cục bộ với PostgreSQL. Chỉ trả video sau duyệt đúng identity/digest. Bản private, sai digest hoặc superseded trả fallback. Chưa phát trên YouTube thật."
+    },
+    "US-118": {
+      "projectKey": "core",
+      "epicKey": "E13",
+      "module": "Tours & Services",
+      "site": "WingsGo",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Người vận hành chọn nghiệm thu cục bộ. Đã chạy thử Windows và terminal SSH/Linux. Hồ sơ staging, OAuth kênh và quyết định production còn mở. Không sửa tour trên wingsgo.vn."
+    },
     "US-089": {
       "projectKey": "core",
       "module": "Trải nghiệm quản trị CMS",
@@ -324,11 +441,26 @@
       "planeStateOverride": "Đã bàn giao",
       "proofStatusOverride": "Full",
       "childDateOverrides": {
-        "1": { "startDate": "2026-10-27", "targetDate": "2026-10-27" },
-        "2": { "startDate": "2026-10-27", "targetDate": "2026-10-27" },
-        "3": { "startDate": "2026-10-27", "targetDate": "2026-10-27" },
-        "4": { "startDate": "2026-10-27", "targetDate": "2026-10-27" },
-        "5": { "startDate": "2026-10-27", "targetDate": "2026-10-27" }
+        "1": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        },
+        "2": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        },
+        "3": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        },
+        "4": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        },
+        "5": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        }
       },
       "childStateOverrides": {
         "1": "Đã bàn giao",
@@ -426,9 +558,33 @@
       },
       "proofStatusNote": "2026-11-05: Hoàn tất kỹ thuật US087. E2E editor lưu/đọc/reload, 6 URL không an toàn bị từ chối, CTA/fallback và khôi phục phiên bản bằng quyền super-admin hiện có đều đạt; 5 cột lịch sử giữ nguyên. Bộ nghiệm thu chung US-087/US-092 đạt 7/7, unit1498, component527, build/tsc/lint exit0; Codex GO. Full integration còn lỗi governance baseline ngoài phạm vi. Delta ứng dụng đã production cùng US088 release8a0e470; không deploy mới hoặc nhận nghiệm thu khách hàng. Chi tiết validation/audit và acceptance-20261105.json trong hồ sơ US-087."
     },
-    "US-002": { "projectKey": "core", "module": "E01 - Lớp vận hành Harness", "epicKey": "E01", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "No" },
-    "US-003": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-004": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
+    "US-002": {
+      "projectKey": "core",
+      "module": "E01 - Lớp vận hành Harness",
+      "epicKey": "E01",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "No"
+    },
+    "US-003": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-004": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
     "US-005": {
       "projectKey": "core",
       "module": "E02 - Nền tảng multisite giai đoạn 1",
@@ -472,59 +628,542 @@
       "startDate": "2026-05-25",
       "targetDate": "2026-11-03"
     },
-    "US-006": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-007": { "projectKey": "wingstravel", "module": "Go-live Review", "site": "WingsTravel", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes" },
-    "US-008": { "projectKey": "core", "module": "E03 - SEO, metadata và theme nền tảng", "epicKey": "E03", "site": "Core", "phase": "Phase 1", "workstream": "SEO", "customerVisible": "Yes" },
-    "US-009": { "projectKey": "core", "module": "E03 - SEO, metadata và theme nền tảng", "epicKey": "E03", "site": "Core", "phase": "Phase 1", "workstream": "SEO", "customerVisible": "Yes" },
-    "US-010": { "projectKey": "core", "module": "E03 - SEO, metadata và theme nền tảng", "epicKey": "E03", "site": "Core", "phase": "Phase 1", "workstream": "SEO", "customerVisible": "Yes" },
-    "US-011": { "projectKey": "core", "module": "E03 - SEO, metadata và theme nền tảng", "epicKey": "E03", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-012": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-013": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-014": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-015": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-016": { "projectKey": "core", "module": "E06 - Thư viện layout preset", "epicKey": "E06", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-017": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes" },
-    "US-018": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-019": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Go-live review pipeline has unit N/A; eslint, browser E2E run, JSON/Markdown reports and screenshots satisfy AC." },
-    "US-020": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-021": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-022": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "CMS backend shell story has unit N/A; importmap/typecheck/lint/admin E2E/build proof satisfy AC." },
-    "US-023": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-024": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-025": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "PostgreSQL migration smoke gate has unit N/A; db:migrate:smoke on PostgreSQL 16.14 plus migration/status evidence satisfy AC." },
-    "US-026": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Docs/audit story: unit và E2E là N/A; integration/platform audit proof đã đủ AC." },
-    "US-027": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Theme story không thêm unit helper riêng; integration, E2E, screenshots và contrast proof đã đủ AC." },
-    "US-028": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Motion primitive story không cần schema integration hay standalone E2E; component tests và platform proof đã đủ AC." },
-    "US-029": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-030": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
-    "US-031": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes" },
-    "US-032": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Header story không thêm unit helper riêng; targeted E2E now covers mega menu, language switcher, no-leak and hydration-stable locale links." },
-    "US-033": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Content", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Content/media seed story has unit N/A; content map, seed proof, copy guard, E2E and go-live artifacts satisfy AC." },
-    "US-034": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Launch proof story has unit N/A; typecheck/lint/integration/component/build/E2E/go-live/screenshots/SEO proof satisfy AC. Full local E2E prepare-db SQLite_BUSY is documented." },
-    "US-035": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-036": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Payload admin authoring config story has standalone E2E N/A; typed collection config plus integration/platform proof satisfy AC." },
-    "US-037": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-038": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-039": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Docs", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Documentation/import-mapping story has unit and E2E N/A; product docs and platform proof satisfy AC." },
-    "US-040": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Comprehensive audit deliverable is complete with source review, test/build/SCA results, browser evidence, production probes, prioritized findings and re-audit gates. Product remediation remains separate follow-up work." },
-    "US-041": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Full", "planeStateOverride": "Hoàn tất", "proofStatusNote": "Stakeholder confirmed US-041 closure on 2026-09-25. Harness status is implemented with unit, integration, E2E and platform proof. Production release ac54a810 was deployed; a live contact lead was accepted (202), queued and delivered by the protected worker, with PostgreSQL delivery state and matching mailbox Message-ID verified. Six production domains report database/Redis up and leadDelivery configured; the authorized metrics endpoint returned HTTP 200 with wingstravel_process_up=1 and 14 ready checks. Encrypted backup, migration and post-cutover health/metrics evidence are recorded." },
-    "US-042": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "UAT", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Hoàn tất", "proofStatusNote": "Stakeholder instructed closure on 2026-09-25. Harness completion verification passed: public homepage and /api/health/ready are reachable across all six production domains; agent-browser smoke rendered homepage titles and primary navigation without page errors. The full 12-item Appendix 01 M1-M3 checklist, including role-based cases, was not retrieved or executed; closure records stakeholder acceptance with those items unverified, not as a claim they passed. No lead was submitted, UAT accounts were not seeded, and no production data was changed." },
-    "US-043": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-044": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Closure evidence includes the approved 51-tour production batch, PostgreSQL 16 rehearsal, pre-migration backup, one applied catalog migration, public API/browser smoke and retained rollback resources. The separate full-integration baseline failure is not a US-044 defect." },
-    "US-045": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Content", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "BestPrice 22 local import is complete: 22 published contact-mode WingSide tours, 22 wrapper pages, no duplicate tour codes, sample data demoted to draft. Production sync remains a separate deployment step." },
-    "US-046": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Implemented and accepted in WP5 on 2026-07-23. Immutable application SHA a0761ec84a5029938ba5340effb40ebba021bcab is live on wingside.vn. Verified encrypted PostgreSQL backup and rollback precede the exact-scope 22-tour repair; post-apply dry-run is changed=0/unchanged=22. Production smoke is 22/22, and the target tour has one form, 45 markers, three real related tours, correct services/route/public copy, no overflow and no browser errors." },
-    "US-046A": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Implemented and production-accepted in WP5 on 2026-07-23. Typed Payload hi-fi contract, validated route model, governed Plan/Contact form ownership, scoped chrome and eight hub compositions are live. Exactly 40 page-locale entries were applied and verified; production passed 8/8 hub smoke, 54/54 responsive checks, Plan/Contact one-form contracts, SEO/security probes and tenant isolation." },
-    "US-047": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Merged and production-released on 2026-07-24 at application release commit 0cc90d9276c5256e572af37ba223bfa357ae4b15; later documentation-only master commits do not change the active runtime. PostgreSQL migration and restore-drilled encrypted backup passed. The idempotent production import created 24 Media records and five localized blocks with 120 placements (105 verified, 15 needs-review); repeated apply wrote zero rows. Public desktop/mobile QA exposes exactly 21 verified awards per locale, all 21 images return HTTP 200, and next/previous navigation passes. Authenticated production Admin QA passed on Published Page 142 with 24 rows, 24 Media relations and the complete governed field contract in en, vi, it, es and pt; the read-only audit made no content change, invoked neither Save nor Publish, and produced no browser errors or warnings. The unauthenticated Page API still exposes metadata for the three needs-review items; suppression is renderer-only and API hardening is a tracked follow-up." },
-    "US-048": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Implemented and production-accepted in WP5 on 2026-07-23. The eight-page hi-fi parity and DOM marker contract are live on wingside.vn. Go-live completed 91/91 with pass_with_notes, responsive audit passed 54/54 with zero failures, Plan/Contact each have one form and no duplicate IDs, and canonical/robots/sitemap/security/tenant probes pass. Remaining decorative alt and disabled lead-delivery notes are non-blocking for this UI story." },
-    "US-049": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Production release e451cb03a4ad5b961895470b854a97aa4c1381f6 completed on 2026-07-24 after explicit owner approval. Additive migrations reached 23 applied migrations. The signed us-049-v1-20260724 plan applied 22/22 records and verified state after; post-apply dry-run is changed=0/unchanged=22 with zero findings. Direct PostgreSQL proof confirms 22 distinct sources, 22 reviewed provenance records, 58 destination and 35 travel-style relations, with no missing classification or duplicate source ID. Public health and tenant-isolation smoke passed. Encrypted pre-deploy backup c3ea77cb3dea8bb1bb9bc20aa2f82462b50cf56a2f8d767ceea4004df0b7dd48 and the prior release/image are retained for rollback." },
-    "US-050": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Production released on 2026-07-25 at d35825129aae198aad6f2377feafb5960c37df03. Migration batch 12, encrypted backup, authenticated source-identity curation apply and idempotent audit passed. Home projects exact 6 destination, 6 style and 3 featured same-site TourProducts for EN/VI/IT/ES/PT; invalid curation fails closed and BUG-WS-001 is closed. Canary, live/database/Redis probes, Hanoi/Romance filtered hubs, canonical Tour Detail links, desktop/mobile captures, 347 unit tests, TypeScript, lint and independent re-audits passed. US-052 remains the retained rollback." },
-    "US-051": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Homepage process-board redesign is fully accepted and live in production release e451cb03a4ad5b961895470b854a97aa4c1381f6. Unit 322/322, component 38/38, integration 114 pass/10 opt-in skips, TypeScript, lint with zero errors, production build, scoped desktop/mobile E2E, accessibility/keyboard behavior, fixed-height and overflow checks passed. Stakeholder visual review was accepted on 2026-07-24. Production agent-browser QA at 390px confirmed tab click/keyboard state changes and no horizontal overflow; wingside.vn, wingsgo.vn and wingsplus.vn returned HTTP 200." },
-    "US-052": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "CMS-backed Proof Archive is live in production release f12077d92394f0e07aa21d05d6ef98ae762f4844. Local and production browser proof confirms 21/4/17 all/appointment/award counts, 21/21 document images, fixed 570px desktop and 990px mobile stages, zero horizontal overflow, dialog Escape/focus return, and no regression to the four-step US-051 Process Board." },
-    "US-053": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusNote": "Local implementation accepted by an independent Codex gpt-5.5 review on 2026-07-26. Unit 364/364, component 48/48, focused integration 15/15, typecheck/lint/build, strict 366-row locale audit and 105-route validator pass. Status remains partial / Chờ xác nhận because full integration and runtime E2E are blocked before assertions by local SQLite SQLITE_BUSY, and canary/production/live lead-path proof has not been performed." },
-    "US-054": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusNote": "Implemented and locally accepted on 2026-07-27: published same-site TourProduct listing, destination/style/duration URL filters, deterministic consultation recovery, context handoff, EN/VI/IT/ES/PT, SEO/tenant gates, fail-closed wrapper verification and structured completion logs. Production release remains pending the mandatory VPS re-confirmation and canary gate." },
-    "US-055": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "proofStatusNote": "Production shipped on 2026-07-29 at release f39707afe28723dcfe10e78225222b7469e08a9d. Source restore verified 22/22, locale apply/verify checked 110/110, English r13 text-governed overlay applied 22 and verified checked=22 state=after, canary and production smoke passed 7/7 HTTP 200. Live runner image sha256:c1024955a02cf48d26695e3ed44742c64dddc0686963290ad83ab491d39a5aa7. R6 owner media acceptance remains recorded: R5 media counts are retained as accepted publication risk for this release." },
-    "US-056": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "The 2026-07-29 production-attempt report records encrypted backup/restore drill, signed full apply, strict verify 88/88, idempotent re-apply 0/110 and rollback. On 2026-09-25, release 4d2ade77820089565e6e8a12a6ad15b9cc79716e was deployed app-only to wingside.vn; ARM64 image sha256:3b87bb64b4eefb5245b900081aaaddd8ebc98a637388a5fef74b621593f449b1. Production browser checks show 22 Journeys in en/vi/es/it/pt with corrected singular durations; component 19/19, TypeScript, ESLint, health checks and all six public domain probes pass. Read-only production PostgreSQL strict audit passes the wing-side slice with 220/220 rows and zero blockers across en/vi/es/it/pt. Production E2E passes 110/110 detail routes with HTTP 200 and matching lang/canonical/hreflang metadata. No CMS/database write or migration; PostgreSQL/Redis unchanged. Five-locale editorial sign-off and external metrics acknowledgement remain open. Keep Partial / Chờ xác nhận." },
-    "US-057": { "projectKey": "wingsside", "module": "E08 - Nâng cấp inbound WingSide", "epicKey": "E08", "site": "WingSide", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "proofStatusOverride": "Full", "planeStateOverride": "Hoàn tất", "proofStatusNote": "Production delivered and stakeholder-confirmed 2026-07-31. Local proof: 727/727 unit checkpoint, 80/80 component checkpoint, final commerce 21/21 and Journeys 14/14, configured integration pass, TypeScript/build/lint pass. PostgreSQL 16 encrypted backup restore drill passed. Production-backup clone and live canary/full apply verified the exact 22-tour classification, 22 current departure rows, 22 managed departures and all 93 taxonomy rows unchanged. Data release e0021aaebd8cfb2208b52a61c2d7b697c55cb92f and app hotfix 1dc91b0de859626e2ba233065117b2be61aa670d are live. Expired inventory hides only commerce claims while the tour remains visible and routes to Contact. Public agent-browser desktop/mobile strict five-filter AND, transparent zero-result recovery, hidden context, dual group/private positioning and no-overflow QA pass." },
+    "US-006": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-007": {
+      "projectKey": "wingstravel",
+      "module": "Go-live Review",
+      "site": "WingsTravel",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes"
+    },
+    "US-008": {
+      "projectKey": "core",
+      "module": "E03 - SEO, metadata và theme nền tảng",
+      "epicKey": "E03",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "SEO",
+      "customerVisible": "Yes"
+    },
+    "US-009": {
+      "projectKey": "core",
+      "module": "E03 - SEO, metadata và theme nền tảng",
+      "epicKey": "E03",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "SEO",
+      "customerVisible": "Yes"
+    },
+    "US-010": {
+      "projectKey": "core",
+      "module": "E03 - SEO, metadata và theme nền tảng",
+      "epicKey": "E03",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "SEO",
+      "customerVisible": "Yes"
+    },
+    "US-011": {
+      "projectKey": "core",
+      "module": "E03 - SEO, metadata và theme nền tảng",
+      "epicKey": "E03",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-012": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-013": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-014": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-015": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-016": {
+      "projectKey": "core",
+      "module": "E06 - Thư viện layout preset",
+      "epicKey": "E06",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-017": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes"
+    },
+    "US-018": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-019": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Go-live review pipeline has unit N/A; eslint, browser E2E run, JSON/Markdown reports and screenshots satisfy AC."
+    },
+    "US-020": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-021": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-022": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "CMS backend shell story has unit N/A; importmap/typecheck/lint/admin E2E/build proof satisfy AC."
+    },
+    "US-023": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-024": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-025": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "PostgreSQL migration smoke gate has unit N/A; db:migrate:smoke on PostgreSQL 16.14 plus migration/status evidence satisfy AC."
+    },
+    "US-026": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Docs/audit story: unit và E2E là N/A; integration/platform audit proof đã đủ AC."
+    },
+    "US-027": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Theme story không thêm unit helper riêng; integration, E2E, screenshots và contrast proof đã đủ AC."
+    },
+    "US-028": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Motion primitive story không cần schema integration hay standalone E2E; component tests và platform proof đã đủ AC."
+    },
+    "US-029": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-030": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
+    "US-031": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes"
+    },
+    "US-032": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Header story không thêm unit helper riêng; targeted E2E now covers mega menu, language switcher, no-leak and hydration-stable locale links."
+    },
+    "US-033": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Content/media seed story has unit N/A; content map, seed proof, copy guard, E2E and go-live artifacts satisfy AC."
+    },
+    "US-034": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Launch proof story has unit N/A; typecheck/lint/integration/component/build/E2E/go-live/screenshots/SEO proof satisfy AC. Full local E2E prepare-db SQLite_BUSY is documented."
+    },
+    "US-035": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-036": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Payload admin authoring config story has standalone E2E N/A; typed collection config plus integration/platform proof satisfy AC."
+    },
+    "US-037": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-038": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-039": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Docs",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Documentation/import-mapping story has unit and E2E N/A; product docs and platform proof satisfy AC."
+    },
+    "US-040": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Comprehensive audit deliverable is complete with source review, test/build/SCA results, browser evidence, production probes, prioritized findings and re-audit gates. Product remediation remains separate follow-up work."
+    },
+    "US-041": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusNote": "Stakeholder confirmed US-041 closure on 2026-09-25. Harness status is implemented with unit, integration, E2E and platform proof. Production release ac54a810 was deployed; a live contact lead was accepted (202), queued and delivered by the protected worker, with PostgreSQL delivery state and matching mailbox Message-ID verified. Six production domains report database/Redis up and leadDelivery configured; the authorized metrics endpoint returned HTTP 200 with wingstravel_process_up=1 and 14 ready checks. Encrypted backup, migration and post-cutover health/metrics evidence are recorded."
+    },
+    "US-042": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "UAT",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusNote": "Stakeholder instructed closure on 2026-09-25. Harness completion verification passed: public homepage and /api/health/ready are reachable across all six production domains; agent-browser smoke rendered homepage titles and primary navigation without page errors. The full 12-item Appendix 01 M1-M3 checklist, including role-based cases, was not retrieved or executed; closure records stakeholder acceptance with those items unverified, not as a claim they passed. No lead was submitted, UAT accounts were not seeded, and no production data was changed."
+    },
+    "US-043": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-044": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Closure evidence includes the approved 51-tour production batch, PostgreSQL 16 rehearsal, pre-migration backup, one applied catalog migration, public API/browser smoke and retained rollback resources. The separate full-integration baseline failure is not a US-044 defect."
+    },
+    "US-045": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "BestPrice 22 local import is complete: 22 published contact-mode WingSide tours, 22 wrapper pages, no duplicate tour codes, sample data demoted to draft. Production sync remains a separate deployment step."
+    },
+    "US-046": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Implemented and accepted in WP5 on 2026-07-23. Immutable application SHA a0761ec84a5029938ba5340effb40ebba021bcab is live on wingside.vn. Verified encrypted PostgreSQL backup and rollback precede the exact-scope 22-tour repair; post-apply dry-run is changed=0/unchanged=22. Production smoke is 22/22, and the target tour has one form, 45 markers, three real related tours, correct services/route/public copy, no overflow and no browser errors."
+    },
+    "US-046A": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Implemented and production-accepted in WP5 on 2026-07-23. Typed Payload hi-fi contract, validated route model, governed Plan/Contact form ownership, scoped chrome and eight hub compositions are live. Exactly 40 page-locale entries were applied and verified; production passed 8/8 hub smoke, 54/54 responsive checks, Plan/Contact one-form contracts, SEO/security probes and tenant isolation."
+    },
+    "US-047": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Merged and production-released on 2026-07-24 at application release commit 0cc90d9276c5256e572af37ba223bfa357ae4b15; later documentation-only master commits do not change the active runtime. PostgreSQL migration and restore-drilled encrypted backup passed. The idempotent production import created 24 Media records and five localized blocks with 120 placements (105 verified, 15 needs-review); repeated apply wrote zero rows. Public desktop/mobile QA exposes exactly 21 verified awards per locale, all 21 images return HTTP 200, and next/previous navigation passes. Authenticated production Admin QA passed on Published Page 142 with 24 rows, 24 Media relations and the complete governed field contract in en, vi, it, es and pt; the read-only audit made no content change, invoked neither Save nor Publish, and produced no browser errors or warnings. The unauthenticated Page API still exposes metadata for the three needs-review items; suppression is renderer-only and API hardening is a tracked follow-up."
+    },
+    "US-048": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Implemented and production-accepted in WP5 on 2026-07-23. The eight-page hi-fi parity and DOM marker contract are live on wingside.vn. Go-live completed 91/91 with pass_with_notes, responsive audit passed 54/54 with zero failures, Plan/Contact each have one form and no duplicate IDs, and canonical/robots/sitemap/security/tenant probes pass. Remaining decorative alt and disabled lead-delivery notes are non-blocking for this UI story."
+    },
+    "US-049": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Production release e451cb03a4ad5b961895470b854a97aa4c1381f6 completed on 2026-07-24 after explicit owner approval. Additive migrations reached 23 applied migrations. The signed us-049-v1-20260724 plan applied 22/22 records and verified state after; post-apply dry-run is changed=0/unchanged=22 with zero findings. Direct PostgreSQL proof confirms 22 distinct sources, 22 reviewed provenance records, 58 destination and 35 travel-style relations, with no missing classification or duplicate source ID. Public health and tenant-isolation smoke passed. Encrypted pre-deploy backup c3ea77cb3dea8bb1bb9bc20aa2f82462b50cf56a2f8d767ceea4004df0b7dd48 and the prior release/image are retained for rollback."
+    },
+    "US-050": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Production released on 2026-07-25 at d35825129aae198aad6f2377feafb5960c37df03. Migration batch 12, encrypted backup, authenticated source-identity curation apply and idempotent audit passed. Home projects exact 6 destination, 6 style and 3 featured same-site TourProducts for EN/VI/IT/ES/PT; invalid curation fails closed and BUG-WS-001 is closed. Canary, live/database/Redis probes, Hanoi/Romance filtered hubs, canonical Tour Detail links, desktop/mobile captures, 347 unit tests, TypeScript, lint and independent re-audits passed. US-052 remains the retained rollback."
+    },
+    "US-051": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Homepage process-board redesign is fully accepted and live in production release e451cb03a4ad5b961895470b854a97aa4c1381f6. Unit 322/322, component 38/38, integration 114 pass/10 opt-in skips, TypeScript, lint with zero errors, production build, scoped desktop/mobile E2E, accessibility/keyboard behavior, fixed-height and overflow checks passed. Stakeholder visual review was accepted on 2026-07-24. Production agent-browser QA at 390px confirmed tab click/keyboard state changes and no horizontal overflow; wingside.vn, wingsgo.vn and wingsplus.vn returned HTTP 200."
+    },
+    "US-052": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "CMS-backed Proof Archive is live in production release f12077d92394f0e07aa21d05d6ef98ae762f4844. Local and production browser proof confirms 21/4/17 all/appointment/award counts, 21/21 document images, fixed 570px desktop and 990px mobile stages, zero horizontal overflow, dialog Escape/focus return, and no regression to the four-step US-051 Process Board."
+    },
+    "US-053": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusNote": "Local implementation accepted by an independent Codex gpt-5.5 review on 2026-07-26. Unit 364/364, component 48/48, focused integration 15/15, typecheck/lint/build, strict 366-row locale audit and 105-route validator pass. Status remains partial / Chờ xác nhận because full integration and runtime E2E are blocked before assertions by local SQLite SQLITE_BUSY, and canary/production/live lead-path proof has not been performed."
+    },
+    "US-054": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusNote": "Implemented and locally accepted on 2026-07-27: published same-site TourProduct listing, destination/style/duration URL filters, deterministic consultation recovery, context handoff, EN/VI/IT/ES/PT, SEO/tenant gates, fail-closed wrapper verification and structured completion logs. Production release remains pending the mandatory VPS re-confirmation and canary gate."
+    },
+    "US-055": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Production shipped on 2026-07-29 at release f39707afe28723dcfe10e78225222b7469e08a9d. Source restore verified 22/22, locale apply/verify checked 110/110, English r13 text-governed overlay applied 22 and verified checked=22 state=after, canary and production smoke passed 7/7 HTTP 200. Live runner image sha256:c1024955a02cf48d26695e3ed44742c64dddc0686963290ad83ab491d39a5aa7. R6 owner media acceptance remains recorded: R5 media counts are retained as accepted publication risk for this release."
+    },
+    "US-056": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "2026-11-06: Giữ11 tour nháp, mục tiêu55 URL public/55 bị chặn. Executor local Payload/PG đã kiểm66 leaf/23 version (gồm48 leaf US056): fault rollback, reapply0/0, inverse và giữ draft/history PASS; verifier hash-complete độc lập PASS/P3 resolved. Production bị chặn trước kết nối, chưa ghi nội dung/cache/deploy. Gói app f98fb3f7/7fb7cf96 kiểm CRC/giải nén/public env đạt. Còn backup/restore thật, maintenance độc quyền, ARM64/cache/readback và review delta cuối (Codex hết hạn mức). Lệnh, lịch sử và giới hạn: docs/releases/us-closure-20261106.md."
+    },
+    "US-057": {
+      "projectKey": "wingsside",
+      "module": "E08 - Nâng cấp inbound WingSide",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusNote": "Production delivered and stakeholder-confirmed 2026-07-31. Local proof: 727/727 unit checkpoint, 80/80 component checkpoint, final commerce 21/21 and Journeys 14/14, configured integration pass, TypeScript/build/lint pass. PostgreSQL 16 encrypted backup restore drill passed. Production-backup clone and live canary/full apply verified the exact 22-tour classification, 22 current departure rows, 22 managed departures and all 93 taxonomy rows unchanged. Data release e0021aaebd8cfb2208b52a61c2d7b697c55cb92f and app hotfix 1dc91b0de859626e2ba233065117b2be61aa670d are live. Expired inventory hides only commerce claims while the tour remains visible and routes to Contact. Public agent-browser desktop/mobile strict five-filter AND, transparent zero-result recovery, hidden context, dual group/private positioning and no-overflow QA pass."
+    },
     "US-058": {
       "projectKey": "wingsside",
       "module": "E08 - Nâng cấp inbound WingSide",
@@ -533,36 +1172,152 @@
       "phase": "Phase 1",
       "workstream": "Content",
       "customerVisible": "Yes",
-      "startDate": "2026-08-03",
-      "targetDate": "2026-08-03",
       "proofStatusOverride": "Pending",
-      "planeStateOverride": "Đã hủy",
-      "proofStatusNote": "Đóng backlog cũ theo chỉ đạo owner ngày 31/10/2026: owner xác nhận đã có US khác thay thế kèm proof và yêu cầu vẫn đóng nếu chưa tìm được successor. Đã kiểm tra workspace, chưa xác định được mã US thay thế đầy đủ. US-055 có media acceptance/production ship và US-057 có accepted delivery là evidence liên quan, không khẳng định chúng bao phủ toàn bộ AC US-058. Harness retired; bốn cờ test giữ 0, không override Full. Sáu child cũ được đóng; giữ nguyên ngày kế hoạch lịch sử của parent/child, ngày đóng 31/10 chỉ ghi trong biên bản. Source: docs/stories/epics/E08-wingsside-inbound-upgrade/US-058-approved-imagery-retirement.md; docs/reviews/2026-10-31-us058-us079-retirement.md."
+      "planeStateOverride": "Đã lên kế hoạch",
+      "proofStatusNote": "Harness and Plane represent the same planned WingSide imagery-governance item. No source story packet is present yet; keep the work in plan until the approved imagery contract and implementation evidence are created."
     },
-    "US-059": { "projectKey": "core", "module": "E05 - Quản trị theme và hero trong CMS", "epicKey": "E05", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Production re-check 2026-09-25 as authenticated site-manager: dashboard, Console, Theme, Site Review, Page Wizard, Pages list and page 181 edit view rendered; site selector remained in the header with rail open at 1440px, Console/mobile Wizard layout fit 390px, six readiness endpoints returned 200, and no browser page errors were observed. Focused admin tests and TypeScript pass. Stakeholder formally accepted a waiver for production Editor-role UAT on 2026-09-25; it is recorded as waived/unverified, not as a passing Editor-role result. Broad component suite is 174/176 with unrelated tour-authoring and WingSide chrome failures. Keep lifecycle in progress / Partial pending reconciliation of those unrelated baseline failures." },
-    "US-061": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Engineering được accepted tại E09-00-11 reviewed SHA 547ab08a6b0bea30664ece2d5537d7a86833d1b1; 13 editorial assets đã có quyền WingsGroup production editorial use trong governed manifest, còn import/runtime derivative checks; privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof, proof publication, consultation và ecosystem gates vẫn fail-closed." },
-    "US-062": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Engineering được accepted tại E09-20 reviewed SHA 72a28cf6441f5b6269fe68d5e08e1c42beb0b20a; brand và English evidence đã approved, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime consent proof và production delivery vẫn riêng, consultation/ecosystem publication paths giữ optional fail-closed." },
-    "US-063": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "Content", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Engineering governance được accepted; brand kit tại SHA 0c45339b55d6aa7e0138aa0fbe1ddfc8a4c08085, 13-asset publication authorization trong governed manifest và native English acceptance tại SHA 95e887ec6da2f74a1a7403f0d8e4e62de95cc85d đã được ghi nhận; proof publication vẫn optional/non-blocking và fail-closed." },
-    "US-064": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Signed local-preview grant và consent fallback được accepted tại E09-30-31 reviewed SHA ca7ccbae8ec2f5e5186e4a9ce81b4d8f134c7ea6; privacy/consent source contract đã được duyệt ngày 2026-08-24, còn runtime policy/consent proof, production delivery và consultation owner/SLA/tracking chưa được duyệt." },
-    "US-065": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Corporate routes và fail-closed locale/publication behavior được accepted tại E09-30-31 và E09-50-51; English locale/editorial review đã approved tại SHA 95e887ec6da2f74a1a7403f0d8e4e62de95cc85d, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof và ecosystem destinations vẫn fail-closed." },
-    "US-066": { "projectKey": "core", "module": "Go-live Review", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Cross-tenant/proxy/media và go-live pipeline engineering được accepted; disposable PostgreSQL rehearsal và Harness DB chưa có trong môi trường, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof, migration/seed, production smoke và Payload/CMS-only lead delivery với LEAD_DELIVERY_REQUIRED=false vẫn là release work; chưa production completion." },
-    "US-071": { "projectKey": "core", "module": "Localization", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Engineering và disposable validation đã hoàn tất; strict-locale production probe, stakeholder approval và mọi CMS write/deploy vẫn là release gate riêng." },
-    "US-072": { "projectKey": "core", "module": "Theme & Branding", "epicKey": "E09", "site": "Core", "phase": "Phase 1", "workstream": "Content", "customerVisible": "Yes", "proofStatusOverride": "Full", "planeStateOverride": "Hoàn tất", "proofStatusNote": "Implementation commit 1e5d54e7 and responsive follow-up 32cd54e are deployed to ARM64 production. Five governed brand manifests/assets, surface-aware WingsGroup logo, top-aligned section headers and compact English testimonial actions are live. Health, asset integrity, no-overflow browser probes and rollback resources are recorded; no CMS write, migration or Redis flush was performed." },
-    "US-073": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "Platform", "customerVisible": "No" },
-    "US-074": { "projectKey": "core", "module": "E02 - Nền tảng multisite giai đoạn 1", "epicKey": "E02", "site": "Core", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Partial", "planeStateOverride": "Chờ xác nhận", "proofStatusNote": "Production r7 and release gates verified 2026-09-15; read-only production re-check 2026-09-25 as authenticated site-manager confirmed dashboard/custom admin routes, Site Review API/tree, page list/edit view, nine-locale controls on Tour Products/Posts/Departures/Media, no page errors, and six readiness endpoints HTTP 200. At 390px document width stays 390px; collection table uses an internal horizontal scroller. Existing 2026-09-15 evidence confirms WingSide preview handshake; it was not re-triggered in this read-only pass. No CMS record was saved. Production Editor-role UAT not performed; authenticated staging and Safari/iOS remain waived/unverified; broad component suite reports 174/176 with unrelated tour-authoring/WingSide chrome failures. Keep Partial / Chờ xác nhận pending stakeholder handover." },
-    "US-075": {
+    "US-059": {
+      "projectKey": "core",
+      "module": "E05 - Quản trị theme và hero trong CMS",
+      "epicKey": "E05",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
       "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Production re-check 2026-09-25 as authenticated site-manager: dashboard, Console, Theme, Site Review, Page Wizard, Pages list and page 181 edit view rendered; site selector remained in the header with rail open at 1440px, Console/mobile Wizard layout fit 390px, six readiness endpoints returned 200, and no browser page errors were observed. Focused admin tests and TypeScript pass. Stakeholder formally accepted a waiver for production Editor-role UAT on 2026-09-25; it is recorded as waived/unverified, not as a passing Editor-role result. Broad component suite is 174/176 with unrelated tour-authoring and WingSide chrome failures. Keep lifecycle in progress / Partial pending reconciliation of those unrelated baseline failures."
+    },
+    "US-061": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Engineering được accepted tại E09-00-11 reviewed SHA 547ab08a6b0bea30664ece2d5537d7a86833d1b1; 13 editorial assets đã có quyền WingsGroup production editorial use trong governed manifest, còn import/runtime derivative checks; privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof, proof publication, consultation và ecosystem gates vẫn fail-closed."
+    },
+    "US-062": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Engineering được accepted tại E09-20 reviewed SHA 72a28cf6441f5b6269fe68d5e08e1c42beb0b20a; brand và English evidence đã approved, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime consent proof và production delivery vẫn riêng, consultation/ecosystem publication paths giữ optional fail-closed."
+    },
+    "US-063": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Engineering governance được accepted; brand kit tại SHA 0c45339b55d6aa7e0138aa0fbe1ddfc8a4c08085, 13-asset publication authorization trong governed manifest và native English acceptance tại SHA 95e887ec6da2f74a1a7403f0d8e4e62de95cc85d đã được ghi nhận; proof publication vẫn optional/non-blocking và fail-closed."
+    },
+    "US-064": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Signed local-preview grant và consent fallback được accepted tại E09-30-31 reviewed SHA ca7ccbae8ec2f5e5186e4a9ce81b4d8f134c7ea6; privacy/consent source contract đã được duyệt ngày 2026-08-24, còn runtime policy/consent proof, production delivery và consultation owner/SLA/tracking chưa được duyệt."
+    },
+    "US-065": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Corporate routes và fail-closed locale/publication behavior được accepted tại E09-30-31 và E09-50-51; English locale/editorial review đã approved tại SHA 95e887ec6da2f74a1a7403f0d8e4e62de95cc85d, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof và ecosystem destinations vẫn fail-closed."
+    },
+    "US-066": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Cross-tenant/proxy/media và go-live pipeline engineering được accepted; disposable PostgreSQL rehearsal và Harness DB chưa có trong môi trường, privacy/consent source contract đã được duyệt ngày 2026-08-24 nhưng runtime policy/consent proof, migration/seed, production smoke và Payload/CMS-only lead delivery với LEAD_DELIVERY_REQUIRED=false vẫn là release work; chưa production completion."
+    },
+    "US-071": {
+      "projectKey": "core",
+      "module": "Localization",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Engineering và disposable validation đã hoàn tất; strict-locale production probe, stakeholder approval và mọi CMS write/deploy vẫn là release gate riêng."
+    },
+    "US-072": {
+      "projectKey": "core",
+      "module": "Theme & Branding",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusNote": "Implementation commit 1e5d54e7 and responsive follow-up 32cd54e are deployed to ARM64 production. Five governed brand manifests/assets, surface-aware WingsGroup logo, top-aligned section headers and compact English testimonial actions are live. Health, asset integrity, no-overflow browser probes and rollback resources are recorded; no CMS write, migration or Redis flush was performed."
+    },
+    "US-073": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "No"
+    },
+    "US-074": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "proofStatusNote": "Production r7 and release gates verified 2026-09-15; read-only production re-check 2026-09-25 as authenticated site-manager confirmed dashboard/custom admin routes, Site Review API/tree, page list/edit view, nine-locale controls on Tour Products/Posts/Departures/Media, no page errors, and six readiness endpoints HTTP 200. At 390px document width stays 390px; collection table uses an internal horizontal scroller. Existing 2026-09-15 evidence confirms WingSide preview handshake; it was not re-triggered in this read-only pass. No CMS record was saved. Production Editor-role UAT not performed; authenticated staging and Safari/iOS remain waived/unverified; broad component suite reports 174/176 with unrelated tour-authoring/WingSide chrome failures. Keep Partial / Chờ xác nhận pending stakeholder handover."
+    },
+    "US-075": {
+      "planeStateOverride": "Đã bàn giao",
       "proofStatusOverride": "Partial",
       "startDate": "2026-09-16",
       "targetDate": "2026-09-30",
       "childStateOverrides": {
-        "1": "Chờ xác nhận",
-        "2": "Chờ xác nhận",
-        "3": "Chờ xác nhận",
-        "4": "Chờ xác nhận",
-        "5": "Chờ xác nhận",
-        "6": "Chờ xác nhận",
-        "7": "Chờ xác nhận"
+        "1": "Đã bàn giao",
+        "2": "Đã bàn giao",
+        "3": "Đã bàn giao",
+        "4": "Đã bàn giao",
+        "5": "Đã bàn giao",
+        "6": "Đã bàn giao",
+        "7": "Đã bàn giao"
       },
       "projectKey": "wingsgo",
       "module": "E07 - Nền tảng sản phẩm tour WingsGo",
@@ -601,10 +1356,31 @@
           "targetDate": "2026-09-30"
         }
       },
-      "proofStatusNote": "Candidate remediation 2026-11-04 via existing AGY: Site selector and itinerary recovery fixed; root 74component/25unit pass, real isolated PostgreSQL browser first-row open/error-row visible+focused/Save Draft+reload two days on WingsGo VI and WingSide EN. ESLint/production webpack build with TypeScript/postbuild exit0; Codex delta GO for patch; no production deployment/content writes this run. US075 remains Partial / Chờ xác nhận, all seven tasks awaiting full production UAT. Report docs/releases/us075-remediation-20261104.md. Historical evidence retained: Production UAT 2026-11-04 via existing AGY: not accepted; Partial / Chờ xác nhận retained. AC1 FAIL: super-admin sites=[] cannot select required Site on create; Save draft reports required Site and itinerary. No synthetic product persisted (direct DB fixtureProducts=0), fixture public404. Tour181 readonly form/11days/departure pass;43unit39component pass do not prove full production flow. Full preview/publish/gallery/freshness/mobile/restricted-role/PGrollback still open. Baseline hash differs with concurrent nonfixture content edits, actor not established; no invariant claim or restore. Report docs/releases/us075-production-uat-20261104.md. Historical evidence follows: Current status 2026-11-04: Partial / Chờ xác nhận. Production2265e13 fixes edit tour181; form,11 itinerary days and published departure render,local draft departure save/reload passes. Broader Save→Preview→Publish,gallery,itinerary-validation and cross-role VI/EN WingsGo/WingSide UAT remain unverified; All seven source AC remain awaiting confirmation; the historical quality AC7 was missing in Plane and is imported without renumbering AC1-AC6. Status reconciliation: docs/releases/us-status-20261104.md. Dates preserved. Historical checkpoints follow: Follow-up 2026-11-03 delivered to production release-5585697 (code5585697): authenticated tour181 edit React306/Module error fixed by removing unused TourAuthoring client barrel exports. Flight now default; edit form, existing departure and 11 itinerary rows render, no new browser errors. Local draft departure save/readiness refresh passed. Unit20/component11/lint/build/typecheck exit0; independent Codex noP1/P2/P3. Encrypted backup plus restore/ARM64 matching images/52applied migrations verified. No production content QA writes. Report docs/releases/cms-tour-edit-20261103.md. Historical US acceptance gaps and status retained. Follow-up 2026-11-04: integrated production release2265e13 restores all delivered CMS editor/US-005/US-081/US-088 fixes while preserving US-095. Build/tests and independent Codex review passed; encrypted backup/restore,52 migrations,ARM64 image provenance,guarded label apply/noop and rollback/draft rehearsal verified. Authenticated production tour181 form,11 itinerary days and published departure render. Report docs/releases/us095-integrated-20261104.md. Historical acceptance/status/dates preserved."
+      "proofStatusNote": "30/11/2026: Chủ dự án xác nhận đóng trên production 554bedaa. CMS production xác nhận tour #203 liên kết Page #279, có nút xuất bản đồng thời và đúng liên kết công khai. Kiểm tra live ở chế độ chỉ đọc."
     },
-    "US-077": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-078": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes" },
+    "US-077": {
+      "projectKey": "wingsgo",
+      "startDate": "2026-10-13",
+      "targetDate": "2026-11-06",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusNote": "Đã đóng theo xác nhận ngày 22/11/2026. Production 5be32d77 mở nhận lead lúc 12:31 ICT. Popup mở tại tour đúng đợt trên desktop/mobile. CMS WingsGo form 16 có duy nhất lead thử #13, trạng thái delivered. Đã xác minh tự điền ở tour khác và trang Liên hệ trong cùng tab. Hiệu năng chuyển sang US-086 AC6. Kiểm thư thực nhận theo US-107. TASK-01 tiếp tục hoãn. Hồ sơ us077-contact-release-20261120/RELEASE.md.\n\nBằng chứng các mốc trước đây. 2026-11-06: Candidate f98fb3f7/gói7fb7cf96 và HTTP16/raw12/EN26/preview10 đạt;1786unit/541component trước delta,71unit+PG10 sau delta PASS. Responsive browser8/8 giữ thời gian gốc. Public baseline120GET/36 Lighthouse hoàn tất, config đúng,0 warning/network/image errors. Cả6 mobile fail LCP/TBT (LCP median5.38-8.36s);5 desktop và campaign mobile fail CLS từng lượt0.1. Local transfer giảm65.64% nhưng LCP7781.64ms vẫn fail. Chưa có paired ARM64/candidate acceptance, review delta cuối hoặc production UX/media/release. Không deploy/live writes. Raw/min-max: us-closure-20261106/performance/public-baseline/RESULT.md; tổng hợp docs/releases/us-closure-20261106.md. Cập nhật yêu cầu 19/11/2026, TASK-13 và TASK-04: nút Giữ chỗ ngay mở form ngắn ngay tại trang tour, điền sẵn tour/ngày khởi hành, chỉ hỏi thông tin cần để liên hệ lại và consent nếu bắt buộc. Lưu một lead WingsGo đúng tour/đợt/ngày/nguồn, giữ dữ liệu khi gửi lỗi và báo đã nhận yêu cầu sau khi lưu thành công. TASK-01 tiếp tục hoãn. Chưa có bằng chứng cho luồng mới. Checkpoint 19/11/2026: popup dùng chung TASK-13/TASK-04 đã có proof local component35/unit60/API24/PG-Redis-Mailpit5/E2E5; browser lead khớp job delivered và Message-ID nhận thật trong Mailpit. Bằng chứng riêng: us077-shared-contact-20261119/TASK-13.md và TASK-04.md. Codex re-review giữ blocker P2 cho khóa gửi chưa bền vững giữa Redis và PostgreSQL; chờ duyệt thay đổi lưu trữ/migration, owner và release. Chưa deploy hoặc gửi production; US-107 production chưa bắt đầu. Giữ Partial/Chờ xác nhận, không đóng task. Tiếp tục đã duyệt 19/11/2026: khóa DB unique/private/immutable và migration không xóa dữ liệu đã triển khai local. API27/unit60/component35/PG-Redis-Mailpit+compatibility21/E2E5, PG storage4+contention1+export1, SQLite3 đạt; tsc/lint exit0. Codex độc lập giải quyết P2 cho writer mới; P3 bằng chứng lock-wait đã sửa/test lại và rà soát đóng. Bằng chứng: us077-shared-contact-20261119/durable-idempotency/RESULT.md. Chưa phát hành/đóng US; phải freeze/drain, snapshot/PERSIST/đối soát legacy trước cutover. US-107 production vẫn chờ phiên bản mới đã xác minh và phê duyệt test riêng. Giữ Partial/Chờ xác nhận. Thiết kế giữ chỗ đã duyệt, checkpoint local 20/11/2026: đủ tám trạng thái, dùng token WingsGo hiện hành; API tra cứu/biên nhận tối thiểu, không đổi schema. Component53/unit60/tích hợp52/E2E15 đạt; tsc/lint exit0; lead browser75 khớp delivery, Message-ID và một thư Mailpit. Bốn finding đã sửa và Codex độc lập rà soát lại xác nhận resolved. Bằng chứng ảnh/lệnh: us077-hold-redesign-20261119/RESULT.md. Giữ Partial/Chờ xác nhận. Kết quả production ngày 20/11/2026: bản e9bec997 mở lại nhận lead lúc 18:02 ICT, popup tour 127/đợt 198 qua desktop và mobile. PostgreSQL có migration và unique index hợp lệ. Chủ dự án duyệt cửa sổ và các ngoại lệ hiệu năng cho bản này. Bằng chứng us077-cms-lead-20261120/release-e9bec997-20261120/RELEASE.md. Chưa gửi form hoặc email thử trên production; kiểm kê US-107 đã bắt đầu. Follow-up US-077: tự điền họ tên và số điện thoại trong tab WingsGo sau khi gửi thành công, giữ riêng ngữ cảnh mỗi yêu cầu. Đã bỏ ô đồng ý riêng ở form giữ chỗ và Liên hệ WingsGo theo yêu cầu, vẫn tiếp nhận form cũ. 46 kiểm thử giao diện, 11 unit và 45 tích hợp/API đạt. Chờ phát hành các thay đổi này."
+    },
+    "US-078": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes"
+    },
     "US-079": {
       "projectKey": "wingsside",
       "module": "Tours & Services",
@@ -612,14 +1388,17 @@
       "site": "WingSide",
       "phase": "Phase 2",
       "workstream": "CMS",
-      "customerVisible": "Yes",
-      "startDate": "2026-10-15",
-      "targetDate": "2026-10-15",
-      "proofStatusOverride": "Pending",
-      "planeStateOverride": "Đã hủy",
-      "proofStatusNote": "Đóng backlog cũ theo chỉ đạo owner ngày 31/10/2026; owner yêu cầu vẫn đóng nếu chưa tìm thấy US thay thế. Chưa xác định được successor đầy đủ cho hợp đồng WingSide; US-078 chứng minh curation/simulator của WingsGo, không chứng minh bộ AC WingSide của US-079. Harness retired, bốn cờ proof giữ 0. Kế hoạch và 7 AC gốc được lưu làm lịch sử, không đánh dấu đã triển khai. Giữ ngày kế hoạch 15/10 trên Plane; ngày đóng 31/10 chỉ ghi trong biên bản. Source: US-079 validation.md và docs/reviews/2026-10-31-us058-us079-retirement.md."
+      "customerVisible": "Yes"
     },
-    "US-080": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
+    "US-080": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
     "US-081": {
       "projectKey": "wingsgo",
       "module": "E07 - Nền tảng sản phẩm tour WingsGo",
@@ -663,11 +1442,60 @@
       "startDate": "2026-10-19",
       "targetDate": "2026-11-03"
     },
-    "US-082": { "projectKey": "core", "module": "Theme & Branding", "epicKey": "E09", "site": "WingsGroup", "phase": "Phase 1", "workstream": "Localization", "customerVisible": "Yes" },
-    "US-083": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-084": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes" },
-    "US-091": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "startDate": "2026-10-28", "targetDate": "2026-10-28", "planeStateOverride": "Đã bàn giao", "proofStatusOverride": "Full", "proofStatusNote": "Reproduced product 132 showing 18.500.000 VND while nextDeparture date remains 10 Dec 2026. Added unit tests for cheaper later departure, sold-out fallback, verification expiry fallback, and contact fallback. 23/23 tests passed in wingsGoCatalog.unit.spec.ts. No CMS or production data modified." },
-    "US-092": { "projectKey": "wingsgo", "module": "E07 - Nền tảng sản phẩm tour WingsGo", "epicKey": "E07", "site": "WingsGo", "phase": "Phase 1", "workstream": "Tours", "customerVisible": "Yes", "startDate": "2026-10-29", "planeStateOverride": "Đang thực hiện", "proofStatusOverride": "Partial", "proofStatusNote": "Phases 0-4 live on production since 2026-10-30 as release-us092-35d85d6 (previous release kept for rollback): commerce hero matching the v2 mockup, catalog chips and card v2, filtered-URL noindex, Sắp cất cánh departure board, market tiles, EN fallback to Vietnamese copy for untranslated tours (D11). Codex release review GO; unit 1370/1371 (baseline failure), component 422/422, lint and build pass; production browser checks at 1440/390. Open: Phase 5 Live Simulator and Phase 6 full E2E." },
+    "US-082": {
+      "projectKey": "core",
+      "module": "Theme & Branding",
+      "epicKey": "E09",
+      "site": "WingsGroup",
+      "phase": "Phase 1",
+      "workstream": "Localization",
+      "customerVisible": "Yes"
+    },
+    "US-083": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-084": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes"
+    },
+    "US-091": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "startDate": "2026-10-28",
+      "targetDate": "2026-10-28",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Reproduced product 132 showing 18.500.000 VND while nextDeparture date remains 10 Dec 2026. Added unit tests for cheaper later departure, sold-out fallback, verification expiry fallback, and contact fallback. 23/23 tests passed in wingsGoCatalog.unit.spec.ts. No CMS or production data modified."
+    },
+    "US-092": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "startDate": "2026-10-29",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "2026-11-05: Hoàn tất kỹ thuật Phase5 simulator và Phase6 E2E. Mapper/resolver và renderer dùng chung public; fallback hợp lệ, cache site/locale, 3 viewport vừa cột CMS. Acceptance7/7 gồm VI/EN1440/390, lọc/tháng/mùa/AND/phân trang, bàn phím/reduced motion, curation chưa lưu/đã lưu và Hero1/2tour. Unit1498, component527; fit component12; build/tsc/lint exit0, Codex GO. Full integration có lỗi governance baseline ngoài phạm vi. Production cũ phases0-4 được kiểm tra đọc lại; simulator mới đã tích hợp source, chưa deploy. Không khai nghiệm thu khách hàng. Chi tiết validation và us092-us087-completion-20261105/completion-report.md."
+    },
     "US-093": {
       "projectKey": "wingsgo",
       "module": "E07 - Nền tảng sản phẩm tour WingsGo",
@@ -677,39 +1505,7 @@
       "workstream": "Tours",
       "customerVisible": "Yes",
       "startDate": "2026-10-30",
-      "targetDate": "2026-10-31",
-      "planeStateOverride": "Đã bàn giao",
-      "childDateOverrides": {
-        "1": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "2": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "3": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "4": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "5": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "6": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        },
-        "7": {
-          "startDate": "2026-10-30",
-          "targetDate": "2026-10-31"
-        }
-      },
-      "proofStatusNote": "Đã bàn giao production release-us093-8efdbbf ngày 31/10/2026 lúc 09:38 ICT; giữ release-us093-8fc1217 và image bất biến để rollback. Kiểm tra lại 10:35 ICT: readiness ready, DB/Redis up, leadDelivery configured, restart 0, còn khoảng 10 GB. Biểu đồ ảnh nền và footer VI/EN đã lên; 211 đợt / 49 tour ở lần kiểm chứng release. Backup mã hóa/restore đạt 6 site, 6 homepage; migration status 52/52 applied, không pending, không reset dòng dev. Build/tsc/lint pass; unit 1465/1465, component 488/488. Browser VI/EN, lọc tháng, overflow và SEO pass. Harness E2E=0: chưa chạy suite tự động; integration 39/39 là proof lịch sử, không ghi là chạy mới. Đã bàn giao không đồng nghĩa stakeholder nghiệm thu; proof không override Full. Cửa sổ thực hiện 30–31/10/2026 áp cho US và 7 AC, không suy ra lịch tháng 11 theo số task. Codex không có finding chặn code; P2 giải nén đã xử lý. Evidence: deploy/oracle/release-us093-8efdbbf-20261031/release.md và validation US-093."
+      "proofStatusNote": "Đã phát hành production release-us093-8fc1217 ngày 31/10/2026; giữ release-us092-35d85d6 để rollback; không có migration. Trang Lịch khởi hành hiện đủ 211 đợt / 49 tour (trước bị trần, 44 tour), HTML 565 KB (trước 780 KB). URL có lọc noindex; VI và EN không tràn ngang, không lỗi console. Gate xanh toàn bộ. Codex release review: GO có điều kiện, mọi finding đã đóng."
     },
     "US-094": {
       "projectKey": "wingsgo",
@@ -733,30 +1529,70 @@
       "phase": "Phase 1",
       "workstream": "SEO",
       "customerVisible": "Yes",
-      "proofStatusOverride": "Pending",
+      "proofStatusOverride": "Partial",
       "planeStateOverride": "Đang thực hiện",
       "childStateOverrides": {
-        "1": "Đã lên kế hoạch",
-        "2": "Đã lên kế hoạch",
-        "3": "Đã lên kế hoạch",
-        "4": "Đã lên kế hoạch",
-        "5": "Đã lên kế hoạch",
+        "1": "Đang thực hiện",
+        "2": "Đang thực hiện",
+        "3": "Đang thực hiện",
+        "4": "Đang thực hiện",
+        "5": "Đang thực hiện",
         "6": "Đang thực hiện"
       },
       "childDateOverrides": {
-        "1": { "startDate": "2026-10-24", "targetDate": "2026-10-24" },
-        "2": { "startDate": "2026-10-25", "targetDate": "2026-10-25" },
-        "3": { "startDate": "2026-10-26", "targetDate": "2026-10-26" },
-        "4": { "startDate": "2026-10-27", "targetDate": "2026-10-27" },
-        "5": { "startDate": "2026-10-28", "targetDate": "2026-10-28" },
+        "1": {
+          "startDate": "2026-10-24",
+          "targetDate": "2026-10-24"
+        },
+        "2": {
+          "startDate": "2026-10-25",
+          "targetDate": "2026-10-25"
+        },
+        "3": {
+          "startDate": "2026-10-26",
+          "targetDate": "2026-10-26"
+        },
+        "4": {
+          "startDate": "2026-10-27",
+          "targetDate": "2026-10-27"
+        },
+        "5": {
+          "startDate": "2026-10-28",
+          "targetDate": "2026-10-28"
+        },
         "6": {
           "startDate": "2026-10-24",
           "targetDate": "2026-11-06"
         }
       },
-      "proofStatusNote": "User-authorized Docker cleanup2026-10-26T12:14:30Z completed:31oldimages deleted,6app/ops images for be016fe/e8ed1a6/bf1cd8e and every image used by11containers preserved. Bothbuilderscache pruned;9Shared/nonreclaimable entries remain,0Breclaimable. Measured recovery19500290048B(18.16GiB),free20.60GiB/disk54%(from95%). ContainersID/start/restart0 unchanged,protectedimages/symlinks/BUILD/ready verified,12originalmediaSHA same;fresh Goimages200/errors0. ClaudeP2resumefixed/7checks/SHIPthenKEEP. No deployment/restart/CMS/DB/source deletion. Rollbackdepth3; oldinertops/composebeyondretentionmustnotrun. Report ops-docker-cleanup-20261026/REPORT.md. US/AC6in_progress/proof0,mobileLCP/TBTopen,planned start 2026-10-24 target 2026-11-06. Historical project status reconciled2026-10-26: Harness70US/65implemented/3in_progress(056,077,086)/2planned(058,079); do not equate implementation with acceptance. Currentbe016fe/previouse8ed1a6/thirdbf1cd8e pinned; symlinks valid/readinessready. VPS classification read-only: disk95%, free2622791680B(2.44GiB); no deletion/restart/deploy in this pass. Exact candidates/conditions in ops-status-cleanup-20261026/REPORT.md and classification.json. US/AC6in_progress/proof0, planned start 2026-10-24 target 2026-11-06. Schedule tour images fixed production2026-10-26T09:01:44Z be016fe (previous e8ed1a6), BUILD2cxCV9x7P_7KR0xCfFBxs. Existing UI had no tour images; reuse Media override-to-hero/AVIF/responsive/lazy in market/featured/filter rows; no CMS/schema writes. Component21/21/build/ARM64/backup real restore6sites6homepages/52applied migrations pass, CodexSHIP/ClaudeKEEP. Actual production183image nodes, desktop/mobile412 visible images loaded/positiveheight/no overflow, Japan22filteredrows links/CTA correct, media samples200/errors0; Japanmarket/campaign sampled. China prioritycard has no future departure and intentionally no product photo. Owned canary/extracted.next/node_modules removed, free2657681408B(2.48GiB)/95%, readinessready; pinned images and backups retained. Report us086-followup-20261025/schedule-images-20261026/REPORT.md. No full Lighthouse rerun be016fe; e8performance numbers historical; AC6mobile budgets OPEN. US/AC6in_progress/proof0; planned start 2026-10-24 target 2026-11-06. Historical VPS cleanup completed 2026-10-26: 24 exact audited temp/build/archive/rehearsal targets removed, recovered2050695168B(1.91GiB), free2.98GiB/disk94%; prior98% observation is historical. Claude twoP2 resolved before apply; same production and three pinned release image identities; no restart/DB/backup/media original/image/globalcache deletion. Original7962media inventory and12sample SHA unchanged; Go/Group real browser/readiness pass. Report us086-followup-20261025/vps-build-cleanup-20261026/REPORT.md. Planned start 2026-10-24 and target 2026-11-06 retained. Current production 2026-10-26T07:43:42Z e8ed1a6, previous bf1cd8e; reduced-motion CSS transition fix, Codex and Claude predeploy SHIP, ARM64 builds/backup real restore/52 migration statuses verified. Production /tour mobile reduced motion 5/5 CLS0 plus normal mode CLS0, rainbow rotation/menu verified. Final18 LH13.5/Chrome155 exit0,0warnings/HTTPerrors,18/18CLS pass. Desktop Go LCP1.81s/TBT0,Group1.72s/TBT0 bothPASS; mobile Group6.96s/814ms,GoHome9.01s/335ms,tour7.04s/134ms,detail6.54s/575ms remainOPEN. Go home transfer -39.46%mobile/-36.31%desktop vsba03. Six HTML/two sitemap e8smoke pass; exact ownedcanary/helpercredentials removed,readinessready,disk98%. Final lab reports ac6-next-20261026/performance-e8ed1a6/; detailed evidence us086-followup-20261025/ac6-next-20261026/REPORT.md. US/AC6 in_progress/proof0; mobile budgets remain open. Matched172 SEO on bf1: content40463→10(-84.1%), sitemap4042→0,H1errors3→0; matching VI/EN hashes resolve to same finalURL, not40 duplicate pages. No Git push or tour141 data write. Historical follow-up 2026-10-26: ba03d3f, previous5e8b89a; historical baseline8278868. 208 media/822 derivatives full verification, video mobile2.29MB/desktop4.31MB,34 image URLs200/Sharp decode.172 matched SEO audit on5e8b89a: content404 63→10 (-84.1%), sitemap404 2→0, badH1 3→0. Final18LH13.5 onba03d3f: Go home mobile image bytes -66.1% vs clean25Oct, LCP5.83→8.21s (40.8% slower), TBT830ms; other mobile LCP/TBT and intermittentCLS gates open. OnlyGroupdesktop passes applicablelabgates. Oct24Gohomebaselines hadwarnings; their LCPimprovementsunreliable. Claude final KEEP/HOLD archived query, predeploymentimagefixreview MISSED disclosed. US/AC6 in_progress,whole-USproof0,AC1–5 planned. Reports us086-followup-20261025/REPORT.md and production-window/performance-final/; historical us086-production-20261025/REPORT.md and seo-audit-20261024/performance-images/REPORT.md. Planned target 2026-11-06 retained; start 2026-10-24. Tour141 currentlypublished,wrappernull,page347samepath/siteunused; repairpendinguserdecision. Visibleoldphonecopy16requestedURLs,10content404/editorialissuesremain. QUYẾT ĐỊNH USER: mọi ảnh editor upload WingsGo public-on-upload; original/derivative không cần duyệt/publish/rights riêng hoặc trang tham chiếu, không thêm private/draft schema. Giữsiteownership/governanceGroup. AC6.1–10 P2reuseMedia/Payload/Sharp; source/strategy/us086-ac6-media-20261024/AC6.md,CMS-DESIGN.md,OPERATIONS.md. G-Async đoARMtrước,khôngépworker/schema. No fieldCWV/GSC/ranking/traffic/%SEOoverall."
+      "proofStatusNote": "Tiếp tục AC6, intake 212. Baseline 5be32d77 công khai ghi CLS 0,207 cả năm lượt WingsGo desktop. Trên nhánh riêng, thử giữ khối số liệu cùng hàng từ 1.366 px. Năm cặp Chrome ở 1.440 px cho CLS trung vị 0,224 xuống 0,034. Component 8/8 đạt. LCP mobile 7,90 giây và TBT 316,5 ms còn vượt mục tiêu. Chưa phát hành bản tối ưu hoặc đo build ARM64. Bằng chứng tại US-086 AC6 và us086-ac6-20261122.\n\n22/11/2026, intake 211. Theo dõi kết quả đo US-077 tại AC6. TBT mobile tăng trên trang chủ WingsGo (+213 ms), trang chủ WingsGroup (+341 ms) và lịch khởi hành (+337,5 ms) trong lần thử công khai. A/A cùng image lệch 509 ms, cần lập baseline có thể lặp lại trước khi quy nguyên nhân. CLS desktop trang chủ WingsGo vẫn 0,207 ở cả hai bản khi đo lại. Lần phát hành 5be32d77 được miễn đo riêng và chưa có bằng chứng hiệu năng sau chuyển bản. Chi tiết tại US-086 AC6 và us077-contact-release-20261120/RELEASE.md.\n\n2026-11-15 18:19 ICT: owner-approved time-only extension APPLIED11:19:00Z, expiry23:59ICT16Nov, policySHA ef5392a2f635a1d66d29e816528cedcbf208e433ea7e2a5cb02ec7c34b0919b4. Independent policy review3tests and installer closure6tests PASS. Live11:19:44Z production8054e258/current previous2265e13 unchanged, ready DBupRedisup; baseline/f0 previews running with isolatedRedis and leadDeliverydisabled; all restart0/OOMfalse, free18.493GB. Historical import/native/backup/preview receipts preserved. Collector lineage29tests and public8tests PASS; final measurement review pending, no actualcohort, performancePASS, cutover or productionacceptance. Existing f0pair only; no newbuild/cleanup/US096; all gates/samples/reserves unchanged. US056/075/077/086/096 OPEN. Evidence us086-perf-fix-20261114/REPORT.md."
     },
-    "US-085": { "projectKey": "core", "module": "Theme & Branding", "epicKey": "E09", "site": "WingsGroup", "phase": "Phase 1", "workstream": "CMS", "customerVisible": "Yes", "proofStatusOverride": "Full", "planeStateOverride": "Đã bàn giao", "proofStatusNote": "Footer follow-up deployed with explicit user authorization in release d6057d4 at 2026-10-23T21:29:13+07:00. One direct call beside the form; one hotline0948786775 and one preferred email in the WingsGroup V3 footer. Secondary numbers/Zalo remain in header. No CMS/schema writes; all6 settings and4 additional-hotline rows unchanged. Fresh59 component, isolated build/postbuild/release gates, encrypted backup plus real PostgreSQL restore,28 applied migrations, ARM64 native/readiness,12 candidate UI and24 public UI cases passed. Header A remains delivered from6a0dac0. Actual proof/limits: footer-contact-review-20261023/production-release/release-report.md and US085 validation/audit. No real calls, Zalo conversations, lead submission, physical-device testing or full repository suite. Delivery is not stakeholder acceptance. Original technical target2026-10-26 retained." },
+    "US-085": {
+      "projectKey": "core",
+      "module": "Theme & Branding",
+      "epicKey": "E09",
+      "site": "WingsGroup",
+      "phase": "Phase 1",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "proofStatusOverride": "Full",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusNote": "Footer follow-up deployed with explicit user authorization in release d6057d4 at 2026-10-23T21:29:13+07:00. One direct call beside the form; one hotline0948786775 and one preferred email in the WingsGroup V3 footer. Secondary numbers/Zalo remain in header. No CMS/schema writes; all6 settings and4 additional-hotline rows unchanged. Fresh59 component, isolated build/postbuild/release gates, encrypted backup plus real PostgreSQL restore,28 applied migrations, ARM64 native/readiness,12 candidate UI and24 public UI cases passed. Header A remains delivered from6a0dac0. Actual proof/limits: footer-contact-review-20261023/production-release/release-report.md and US085 validation/audit. No real calls, Zalo conversations, lead submission, physical-device testing or full repository suite. Delivery is not stakeholder acceptance. Original technical target2026-10-26 retained."
+    },
+    "US-096": {
+      "projectKey": "wingsgo",
+      "module": "E07 - Nền tảng sản phẩm tour WingsGo",
+      "epicKey": "E07",
+      "site": "WingsGo",
+      "phase": "Phase 1",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-11",
+      "targetDate": "2026-11-11",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Pending",
+        "proofStatusNote": "19/11/2026: Đã bàn giao R10 0fc02f52. 6/6 tuyến public/origin đạt, giá/lịch ở nơi áp dụng; R7 rollback. Không đo hiệu năng B. Hồ sơ: validation.md và r10-production-readback.json trong story US-096. Mở lại khi cần tối ưu. Lịch sử: 17/11/2026: ĐÃ DEPLOY production lúc13:57ICT, SHA dfe08a39e2137773950b681641c3bf2c72999104, đúng hai image ARM64 app/operations đã duyệt; giữ F0 làm previous. Theo chỉ đạo hệ thống đang phát triển: profile kiểm tra tối giản, không mở rộng test sâu. CLI apply/readback/cache, readiness và fresh/warm route smoke exit0; browser desktop1440/mobile390 kiểm tra catalog/lọc/tải thêm/menu/home cũ /ve-wingsgo/tour detail/địa chỉ/308 giữ query/EN307.62 bảng tour/locale giữ nguyên fingerprint, không ép mốc64 EN draft chưa xác minh. Backup mới mã hóa/full decrypt/catalog verified, giữ proof restore thật trước đó; không claim fresh full restore. Retention53 bảo vệ19image, không xóa. Performance NOT_MEASURED, không PASS; full acceptance/editor-conflict matrix và paired performance DEFERRED theo yêu cầu rút gọn. Story vẫn Đang thực hiện, Pending, proof0/0/0/0; không tự đóng7AC hay story. Ngày tracking không phải deadline. Bằng chứng: us096-release-20261116/CURRENT-STATUS-20261117.md và remaining-release/STREAMLINED-CUTOVER-NATIVE-20261117.json, STREAMLINED-FINAL-NATIVE-20261117.json, qa-direct-release/REPORT.md. Không tạo lead/booking thật, không push/build/import mới. Latest 17/11/2026 image-only release: production fc40885a2bef9556a259123f92893714b373f8fe, exact ARM64 pair/native+backup/rollback/readiness6route pass. User waived local server/browser A-B/predeploy perf for this release;132originGET and12single-run publicLH reports measured after deploy,not paired/no performancePASS. Catalog mobileLCP7.88s,total1.45MB; mobileLCP/oldhomeTBT concerns remain. Browser640AVIF/nooriginalduplicate observed/filter/loadmore pass. Full evidence: us096-performance-20261117/production-release-20261117/REPORT.md. Keep current state,dates,Pending proof and7AC unchanged; no US096closure."
+    },
     "US-095": {
       "projectKey": "core",
       "module": "CMS Admin UX",
@@ -778,6 +1614,204 @@
         "6": "Hoàn tất"
       },
       "proofStatusNote": "Accepted 2026-11-04: user explicitly confirmed US-095 Full / Đã bàn giao and Đã hoàn tất. Current state Full / Hoàn tất, including all existing child tasks. Acceptance record: docs/releases/us-acceptance-20261104.md. Production release2265e13 evidence and historical start/target dates preserved. Historical checkpoints follow: Đã phát hành production release-931b7ea trên Oracle Cloud VPS ARM64 ngày 03/11/2026. Bổ sung 4 route giới thiệu con (/gioi-thieu-wingsgo, /gioi-thieu-wingside, /gioi-thieu-wingspass, /gioi-thieu-wingscare) trong corporateRoutes.ts; tạo và xuất bản 4 trang CMS tương ứng (ID 384, 385, 386, 387); đồng bộ khối Ecosystem Explorer trên Trang chủ (ID 191) và /he-sinh-thai (ID 181). Khắc phục triệt để lỗi media staticDir build-time và chuẩn kích thước ảnh Payload (commit 78f7b54, image wingstravel-app:release-931b7ea-fixed). Toàn bộ 7 trang và ảnh trả về HTTP 200 OK. Health check status=ready. Unit test 18/18, component test 27/27 pass. Codex consultation gate GO. Follow-up 2026-11-04: integrated production release2265e13 restores all delivered CMS editor/US-005/US-081/US-088 fixes while preserving US-095. Build/tests and independent Codex review passed; encrypted backup/restore,52 migrations,ARM64 image provenance,guarded label apply/noop and rollback/draft rehearsal verified. Authenticated production tour181 form,11 itinerary days and published departure render. Report docs/releases/us095-integrated-20261104.md. Historical acceptance/status/dates preserved."
+    },
+    "US-097": {
+      "projectKey": "core",
+      "module": "Infrastructure",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Infrastructure",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Đang thực hiện",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Phase 1 catalog không giá và tư vấn OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-098": {
+      "projectKey": "core",
+      "module": "Access Control",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Infrastructure",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Đang thực hiện",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Phase 1 catalog không giá và tư vấn OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-099": {
+      "projectKey": "core",
+      "module": "Theme & Branding",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Đang rà soát",
+      "childStateOverrides": {"1": "Chờ xác nhận", "2": "Chờ xác nhận", "3": "Chờ xác nhận", "4": "Chờ xác nhận", "5": "Chờ xác nhận"},
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "Tìm tour trên Zalo Testing v1 hiển thị theo cấu hình WingsGo: viền 2 px theo Hot, sticker VIP/Chuyên đề và nhãn ưu đãi tách riêng. Chờ kiểm trên Zalo iPhone thật. Đã xác minh QR Testing v1 và 8 tệp trên CDN Zalo. https://zalo.me/s/584810977049997269/?env=TESTING&version=1"
+    },
+    "US-100": {
+      "projectKey": "core",
+      "module": "Tours & Services",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Đang rà soát",
+      "childStateOverrides": {"1": "Chờ xác nhận", "2": "Chờ xác nhận", "3": "Chờ xác nhận", "4": "Chờ xác nhận", "5": "Chờ xác nhận", "6": "Chờ xác nhận"},
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "VPS UAT khớp 39 tour và 133 đợt có chi tiết công khai. 6 tour nổi bật, 1 tour hot theo CMS. Đã đối chiếu nhãn theo tour và đợt đi ở lịch, danh mục và chi tiết. Đã xác minh QR Testing v1 và 8 tệp trên CDN Zalo. https://zalo.me/s/584810977049997269/?env=TESTING&version=1"
+    },
+    "US-101": {
+      "projectKey": "core",
+      "module": "Access Control",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Infrastructure",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Sau phase 1 / Phase 2; không chặn catalog và OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-102": {
+      "projectKey": "core",
+      "module": "CMS Admin UX",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Sau phase 1 / Phase 2; không chặn catalog và OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-103": {
+      "projectKey": "core",
+      "module": "Tours & Services",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Sau phase 1 / Phase 2; không chặn catalog và OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-104": {
+      "projectKey": "core",
+      "module": "Infrastructure",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Infrastructure",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Sau phase 1 / Phase 2; không chặn catalog và OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-105": {
+      "projectKey": "core",
+      "module": "Posts & Content",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Content",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Phase 1 catalog không giá và tư vấn OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-106": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E11",
+      "site": "Core",
+      "phase": "Phase 2",
+      "workstream": "Infrastructure",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-14",
+      "targetDate": "2026-11-14",
+      "planeStateOverride": "Kế hoạch",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Phase 1 catalog không giá và tư vấn OA. User duyệt 14/11/2026. Nguồn source/strategy/zalo-phase1-catalog-2026-11-14/decision.md; không giá trong DTO/text/media/share, không giữ chỗ/payment. OA-only; form/identity và merchant/Checkout để sau. Proof 0/0/0/0. Start/target là checkpoint không phải deadline. Chưa code/nộp duyệt/deploy."
+    },
+    "US-107": {
+      "projectKey": "core",
+      "module": "Go-live Review",
+      "epicKey": "E09",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-16",
+      "targetDate": "2026-11-16",
+      "planeStateOverride": "Đang thực hiện",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "Ngày 20/11/2026 đã kiểm kê đọc công khai 26 URL WingsGroup và 18 URL WingsGo trên production. WingsGroup có email tùy chọn ở form tư vấn VI/EN. WingsGo kiểm qua form số điện thoại. Inbox QA đang chờ chốt cùng người đối chiếu, khung giờ và giới hạn lượt gửi. Chưa submit, ghi lead QA hay nhận thư thử production. Bằng chứng us107-production-inventory-20261120/RESULT.md. Proof 0/0/0/0. Start/target 2026-11-16 là checkpoint tạo US."
+    },
+    "US-108": {
+      "projectKey": "core",
+      "module": "Theme & Branding",
+      "epicKey": "E12",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-16",
+      "targetDate": "2026-11-16",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "30/11/2026: Chủ dự án xác nhận đóng trên production 554bedaa. Chromium ARM64 đạt 28/28 ca catalog và 4/4 ca giữ focus. Hai URL /tour và /en/tour cùng hiển thị tiếng Việt khi kiểm tra; chưa xác minh catalog render tiếng Anh."
+    },
+    "US-110": {
+      "projectKey": "wingsside",
+      "module": "Tours & Services",
+      "epicKey": "E10",
+      "site": "WingSide",
+      "phase": "Phase 2",
+      "workstream": "CMS",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-26",
+      "targetDate": "2026-11-27",
+      "planeStateOverride": "Hoàn tất",
+      "proofStatusOverride": "Full",
+      "proofStatusNote": "Production 7e678ada active ngày 27/11/2026. Đạt bảy tiêu chí, CMS và trang tour công khai đã kiểm. LCP trang lịch WingsGo 390 px là 7,324 giây (+17,57%) theo ngoại lệ chủ dự án đã duyệt."
+    },
+    "US-109": {
+      "projectKey": "core",
+      "module": "E02 - Nền tảng multisite giai đoạn 1",
+      "epicKey": "E02",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "startDate": "2026-11-20",
+      "targetDate": "2026-11-20",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "30/11/2026: Chủ dự án xác nhận đóng trên production 554bedaa. Kiểm tra trước lần kích hoạt cuối ghi nhận Impact trên hai trang chủ WingSide EN/VI và vắng mặt ở năm tuyến đối chứng. Không chạy lại ma trận này lúc đóng US."
     }
   }
 }

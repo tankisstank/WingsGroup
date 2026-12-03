@@ -1,0 +1,14 @@
+{
+  "exclude": [
+    "/*",
+    "!/*.md",
+    "!/app/",
+    "!/docs/",
+    "!/source/",
+    "!/scripts/",
+    "!/deploy/",
+    "/app/playwright-report/",
+    "/app/test-results/",
+    "/app/public/media/"
+  ]
+}

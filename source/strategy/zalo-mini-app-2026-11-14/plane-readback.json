@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-11-14T05:49:26.480Z",
+  "project": "Nền tảng lõi WingsGroup",
+  "epic": {
+    "id": "304d893e-7644-419a-92bd-79595a3de836",
+    "name": "E11 - Xây kênh Zalo Mini App chung WingsGroup",
+    "type": "Parent work item (logical Epic)"
+  },
+  "nativeEpicAvailable": false,
+  "platformLimitation": "Epic type API returns 402 Payment required; no plan changes made",
+  "owner": "c0508g",
+  "state": "Kế hoạch",
+  "startDate": "2026-11-14",
+  "targetDate": "2026-11-14",
+  "dateMeaning": "Planning checkpoint, not delivery deadline",
+  "storyCount": 10,
+  "childTaskCount": 60,
+  "inspectedItems": 71,
+  "missingCount": 0,
+  "missingDates": 0,
+  "genericChildNames": 0,
+  "errors": []
+}

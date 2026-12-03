@@ -1,0 +1,10 @@
+**Kết luận:** Phase 1 catalog không giá + mở OA **có thể tách** khỏi identity/form/booking/payment theo ranh giới trong tài liệu. Đây là đánh giá kế hoạch, chưa chứng minh khả năng vận hành.
+
+- **P1 — Chưa thấy blocker kiến trúc trong phạm vi file.** Không xây capability thương mại, không xin dữ liệu khách và chỉ mở OA là ranh giới hợp lý; US-101–104 không cần nằm trên đường bắt buộc.
+- **P2 — Mapping/duyệt nội dung chưa thành contract thực thi.** Cần chốt nguồn field, site/locale, thứ tự và hiệu lực promotion/hot/special; cách gắn bản duyệt với đúng phiên bản text/media. Nếu CMS hiện tại không biểu diễn được, phải xin quyết định bổ sung, không tự đổi schema hoặc sửa nội dung website.
+- **P2 — Cache/media còn thiếu tiêu chí thu hồi.** Phân vùng cache chưa đủ: cần xác định lúc nội dung sửa/unpublish/hết hạn thì DTO, ảnh, thumbnail và share cache ngừng phục vụ ra sao. Khi bản duyệt không còn khớp, ngừng hiển thị thay vì dùng lại bản cũ hoặc fallback website. Đây là rủi ro rò giá và nội dung hết hiệu lực.
+- **P2 — Gate pháp lý vẫn phải được chứng minh.** Gate 2 đúng hướng nhưng cần owner, bằng chứng và tiêu chí đạt cho pháp nhân/quyền dịch vụ, thương hiệu, liên kết OA, privacy/điều khoản và quyền sử dụng media. Không thu phone không đồng nghĩa không xử lý dữ liệu qua log/analytics/OA. Không có cơ sở từ file để kết luận đã đủ điều kiện pháp lý hoặc được Zalo duyệt.
+- **P3 — Authorization và hồi quy nên ghi rõ hơn.** Chấp thuận phạm vi không đồng nghĩa cho phép triển khai: tài liệu hiện chỉ cho cập nhật docs/tracking. Trước implementation cần xác nhận quyền sửa app; trước nghiệm thu cần baseline website và kiểm hành vi giá/campaign/cache, kể cả ảnh hưởng từ adapter dùng chung. Gate tạo tài khoản/nộp duyệt/deploy riêng đã được giữ đúng.
+
+**Đã kiểm:** chỉ đọc `decision.md` bằng `Get-Content`, exit 0; không sửa file, spawn agent, truy cập web/tài khoản.
+**Chưa kiểm:** code, CMS, runtime hoặc quy định hiện hành; các điểm trên là rủi ro kế hoạch, không phải lỗi vận hành đã tái hiện.

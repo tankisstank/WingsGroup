@@ -227,7 +227,7 @@ export async function Footer() {
                   <MapPinIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span>
                     {locale === 'en'
-                      ? `Travel Office: ${wingsGroupIdentity.travelOffice}`
+                      ? 'Travel Office: 12th Floor, Ngoc Khanh Plaza, 1 Pham Huy Thong, Giang Vo, Hanoi, Vietnam'
                       : `Văn phòng du lịch: ${wingsGroupIdentity.travelOffice}`}
                   </span>
                 </div>

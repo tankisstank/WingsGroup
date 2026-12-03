@@ -55,6 +55,8 @@ Remove-Item Env:PLANE_STORY_IDS
 
 ## Trinh tu de xuat
 
+Với các story E13, `schedulePolicy: "unscheduled"` giữ trống ngày bắt đầu và hạn giao của epic, US và tiêu chí. Ngày tiếp nhận 09/11/2026 nằm trong mô tả. Khi đặt `PLANE_STORY_IDS`, lệnh `import-structure` kiểm tra project hiện hữu ở chế độ chỉ đọc và `sync-workitems` đồng bộ các story được chọn cùng epic liên quan.
+
 1. `plane:preview`
 2. `plane:import:structure`
 3. review trong Plane

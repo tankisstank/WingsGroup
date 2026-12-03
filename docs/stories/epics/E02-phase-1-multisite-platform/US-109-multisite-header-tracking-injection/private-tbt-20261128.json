@@ -1,0 +1,183 @@
+{
+  "date": "2026-11-28",
+  "candidate": "c2cb42b6540c815f91530d1ccd2a0610b8d710ac",
+  "production": "7e678ada74380be93ea91ea0f88e255755a12a7d",
+  "environment": "private ARM64, shared read-only media and cloned database, isolated Redis, same local Chrome via loopback SSH, interleaved revisions",
+  "revisions": {
+    "us110": "7e678ada",
+    "us109": "bc8db04f",
+    "fix": "c2cb42b6"
+  },
+  "viewport": "390x844",
+  "repetitions": 5,
+  "threshold": "median increase <= max(50 ms, 10% of US-110 median)",
+  "totalReports": 60,
+  "routes": {
+    "schedule": {
+      "runs": {
+        "us110": {
+          "samplesMs": [
+            287.5,
+            71,
+            122,
+            199,
+            178
+          ],
+          "medianMs": 178,
+          "medianBenchmarkIndex": 4489
+        },
+        "us109": {
+          "samplesMs": [
+            761,
+            175.5,
+            85.5,
+            182,
+            168.5
+          ],
+          "medianMs": 175.5,
+          "medianBenchmarkIndex": 4584
+        },
+        "fix": {
+          "samplesMs": [
+            200.5,
+            81,
+            256.5,
+            164,
+            129
+          ],
+          "medianMs": 164,
+          "medianBenchmarkIndex": 4605
+        }
+      },
+      "deltaVsProductionMs": -14,
+      "withinTbtThreshold": true
+    },
+    "go": {
+      "runs": {
+        "us110": {
+          "samplesMs": [
+            89,
+            109,
+            144,
+            109.5,
+            92.5
+          ],
+          "medianMs": 109,
+          "medianBenchmarkIndex": 4546
+        },
+        "us109": {
+          "samplesMs": [
+            156,
+            125,
+            123,
+            148,
+            243
+          ],
+          "medianMs": 148,
+          "medianBenchmarkIndex": 4560
+        },
+        "fix": {
+          "samplesMs": [
+            127,
+            95.5,
+            159,
+            114,
+            86
+          ],
+          "medianMs": 114,
+          "medianBenchmarkIndex": 4630.5
+        }
+      },
+      "deltaVsProductionMs": 5,
+      "withinTbtThreshold": true
+    },
+    "group": {
+      "runs": {
+        "us110": {
+          "samplesMs": [
+            155.45650000000023,
+            95,
+            133.5,
+            185.4005000000002,
+            85.78850000000011
+          ],
+          "medianMs": 133.5,
+          "medianBenchmarkIndex": 4590.5
+        },
+        "us109": {
+          "samplesMs": [
+            94,
+            87.5,
+            196,
+            142.5,
+            79
+          ],
+          "medianMs": 94,
+          "medianBenchmarkIndex": 4575.5
+        },
+        "fix": {
+          "samplesMs": [
+            79.5,
+            114.5,
+            112.5,
+            144,
+            443
+          ],
+          "medianMs": 114.5,
+          "medianBenchmarkIndex": 4451
+        }
+      },
+      "deltaVsProductionMs": -19,
+      "withinTbtThreshold": true
+    },
+    "side": {
+      "runs": {
+        "us110": {
+          "samplesMs": [
+            365,
+            92,
+            72.5,
+            218.5,
+            72
+          ],
+          "medianMs": 92,
+          "medianBenchmarkIndex": 4621
+        },
+        "us109": {
+          "samplesMs": [
+            384,
+            143,
+            438,
+            134,
+            71
+          ],
+          "medianMs": 143,
+          "medianBenchmarkIndex": 4566.5
+        },
+        "fix": {
+          "samplesMs": [
+            358,
+            75,
+            97,
+            73,
+            97
+          ],
+          "medianMs": 97,
+          "medianBenchmarkIndex": 4589.5
+        }
+      },
+      "deltaVsProductionMs": 5,
+      "withinTbtThreshold": true
+    }
+  },
+  "releaseStatus": "held on US-110",
+  "qa": {
+    "rows": 150,
+    "filteredOsaka": 9,
+    "cleared": 150,
+    "expandedDeparture": 178,
+    "pageErrors": 0,
+    "desktopWidth": 1024
+  },
+  "review": "independent static review GO for private candidate; no P1/P2/P3"
+}

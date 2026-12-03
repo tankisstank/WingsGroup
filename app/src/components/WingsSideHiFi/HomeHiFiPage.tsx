@@ -241,14 +241,10 @@ export const HomeHiFiPage = ({
               {title}
             </h1>
             {lede ? (
-              <p className="lede">
-                {lede.split('\n').map((line, index) => (
-                  <React.Fragment key={index}>
-                    {index > 0 ? <br /> : null}
-                    {line}
-                  </React.Fragment>
-                ))}
-              </p>
+              <p
+                className="lede"
+                dangerouslySetInnerHTML={{ __html: lede.replace(/\n/g, '<br />') }}
+              />
             ) : null}
             <div className="cta-row">
               <a className="btn btn-primary" data-od-id="home-cta-plan" href="#home-planner">

@@ -203,7 +203,6 @@ describe('lead submission endpoint integration', () => {
       { field: 'name', value: 'Alice' }, { field: 'phone', value: '0903000222' }, { field: 'guests', value: 4 },
     ] } }))
     expect((await result.json()).status).toBe('unknown')
-    if (mode === 'limited') expect(mocks.findSaved).not.toHaveBeenCalled()
     expect(mocks.create).not.toHaveBeenCalled()
     expect(mocks.jobsQueue).not.toHaveBeenCalled()
     expect(mocks.preserveLegacyIdempotency).not.toHaveBeenCalled()
@@ -350,14 +349,6 @@ describe('lead submission endpoint integration', () => {
 
     expect(response.status).toBe(400)
     expect(mocks.getPayload).not.toHaveBeenCalled()
-  })
-
-  it('rejects a rate-limited write before the durable lookup', async () => {
-    mocks.checkIPRateLimit.mockResolvedValue({ allowed: false })
-    const response = await POST(request())
-    expect(response.status).toBe(429)
-    expect(mocks.findSaved).not.toHaveBeenCalled()
-    expect(mocks.create).not.toHaveBeenCalled()
   })
 
   it('fails closed when Redis is unavailable', async () => {
@@ -922,15 +913,15 @@ describe('lead submission endpoint integration', () => {
     expect(mocks.jobsQueue).not.toHaveBeenCalled()
   })
 
-  it('recognizes a completed replay during a Redis outage and before context checks', async () => {
+  it('recognizes a completed replay before new challenge, rate and context checks', async () => {
     mocks.findSaved.mockResolvedValue({ docs: [{ id: 99 }] })
     mocks.preserveLegacyIdempotency.mockRejectedValue(new Error('Redis offline'))
-    mocks.checkIPRateLimit.mockRejectedValue(new Error('Redis offline'))
+    mocks.checkIPRateLimit.mockResolvedValue({ allowed: false, requiresChallenge: true })
     const response = await POST(request({ bodyOverrides: {
       context: { tourId: '42', departureId: '10', intent: 'hold-seat' },
     } }))
     expect(response.status).toBe(202)
-    expect(mocks.checkIPRateLimit).toHaveBeenCalledOnce()
+    expect(mocks.checkIPRateLimit).not.toHaveBeenCalled()
     expect(mocks.create).not.toHaveBeenCalled()
   })
 

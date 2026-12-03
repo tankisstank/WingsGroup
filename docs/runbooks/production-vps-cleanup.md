@@ -11,8 +11,12 @@ Không dump env, credentials, token hoặc nguyên log có dữ liệu khách h�
 
 Đọc current/previous, APP_IMAGE_ID, OPS_IMAGE_ID, PREVIOUS_RELEASE và
 PREVIOUS_IMAGE_ID của mọi release, cùng compose và mọi container kể cả stopped.
-Áp dụng [retention image đã duyệt](production-image-retention.md): ba bộ app/ops
-hot chỉ định + mọi container reference + image hạ tầng luôn được giữ.
+Áp dụng [retention image đã duyệt](production-image-retention.md): đúng hai bộ app/ops
+hot chỉ định (current + previous, `hotReleaseCount: 2`) + mọi container reference
++ image hạ tầng luôn được giữ. Mọi record bị đẩy ra vẫn là exception được bảo vệ
+cho tới khi có cold archive/restore proof và allowlist cho phép gỡ, không tự xóa.
+Legacy hot3 chỉ để đọc tương thích/chuyển tiếp; parent cài wrapper mới trước khi
+ghi manifest hot2 atomic dưới deploy.lock (runbook retention mục 8).
 
 Nếu chưa có manifest hợp lệ, giữ quy tắc bảo thủ cũ: bảo vệ mọi image được metadata
 tham chiếu và đi hết chuỗi rollback current/previous. Không tự giảm tập bảo vệ.

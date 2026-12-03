@@ -1,8 +1,7 @@
 # Harness
 
-Harness is the operational layer for the implemented WingsGroup multisite
-application. It records intake, story proof, decisions, traces, and follow-up
-work while product contracts and source strategy remain in Markdown.
+The project goal is to provide a reusable operating harness that lets humans and
+agents turn a future product spec into safe, validated work.
 
 The app is what users touch. The harness is what agents touch.
 
@@ -55,30 +54,31 @@ Every task has two possible outputs:
 2. Harness delta: docs, templates, validation expectations, backlog items, or
    decision records that make the next task easier.
 
-## Current project scope — October 31, 2026
+## Harness v0 Scope
 
-- The application lives in `app/`: Next.js + Payload, PostgreSQL in production,
-  SQLite for local bootstrap, and Redis support. See `ARCHITECTURE.md`.
-- Product contracts, story packets, decisions, and real test configurations
-  exist. The Rust CLI stores operational records in the local Harness database.
-- Oracle ARM64 production is running `release-us093-8efdbbf`, with
-  `release-us093-8fc1217` retained for rollback. Readiness was rechecked at
-  10:35 ICT: ready, database/Redis up, restart count 0.
-- US-093 has been delivered to production. Automated E2E proof remains `0` in
-  Harness; manual production browser proof is recorded separately. Do not set
-  a proof flag from an unrun suite or infer customer acceptance from deployment.
-- On October 31, the owner retired US-058 and US-079 as superseded backlog,
-  explicitly allowing closure without an identified successor. Both use
-  `retired` in Harness and `Đã hủy` in Plane; original test flags remain `0`.
-  Totals at the October 31 closure checkpoint: 69 implemented, 5 in progress,
-  2 retired, 0 planned.
-  See [closure evidence](reviews/2026-10-31-us058-us079-retirement.md).
-- The dated [release record](../deploy/oracle/release-us093-8efdbbf-20261031/release.md)
-  and [story validation](stories/epics/E07-tour-product-platform/US-093-wingsgo-departure-schedule-v2/validation.md)
-  distinguish new checks from historical integration evidence and untested flows.
-- Use `./scripts/harness.ps1` on Windows (`scripts/harness.cmd` is a wrapper).
-  Its stable repo-local binary is the operational entrypoint; never edit the
-  Harness SQLite database directly to bypass the CLI.
+Harness v0 includes:
+
+- Agent entrypoint.
+- Empty product documentation structure.
+- Feature intake and risk lanes.
+- Story templates.
+- Decision log template.
+- Validation report template.
+- Test matrix placeholder.
+- Harness growth backlog.
+- Durable layer: SQLite database and CLI for operational records.
+
+Harness v0 deliberately excludes:
+
+- A project-specific `SPEC.md`.
+- Pre-sliced product domains.
+- A locked application stack.
+- App source scaffolding.
+- Package scripts.
+- Test runner config.
+- CI workflows.
+
+Those should arrive only when a selected story needs them.
 
 ## US-094 requirements checkpoint — 2026-11-02
 
@@ -93,6 +93,11 @@ The main repository and `WingsTravel-us093` currently hard-link the same Harness
 database. Do not import or create a duplicate US-094 record when transferring
 the documents. Intake #175 and trace #347 remain valid historical records.
 See the story's [tracking record](stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/tracking.md).
+
+## Bảo trì ngày 23/11/2026
+
+[Bản ghi kiểm thử WingsGo, kiểm kê worktree và trạng thái PR #8](reviews/dead-code-worktrees-20261123.md)
+đối chiếu các nhánh với master sau khi gộp tám PR dọn mã.
 
 ## Durable Layer
 
@@ -313,38 +318,26 @@ A task is done only when:
   `scripts/bin/harness-cli backlog add`.
 - The final response says what changed and what was not attempted.
 
-## Available validation commands
+## Future Validation Ladder
 
-Run app checks from `app/`; confirm `package.json` when choosing a gate:
+No validation scripts exist yet. When implementation begins, the expected ladder
+is:
 
-| Command | Proof |
-| --- | --- |
-| `pnpm run lint` | ESLint |
-| `pnpm exec tsc --noEmit --incremental false` | TypeScript |
-| `pnpm run test:unit` | Vitest unit suite |
-| `pnpm run test:component` | Vitest component suite |
-| `pnpm run test:int` | Integration runner |
-| `pnpm run test:e2e` | Committed browser E2E runner |
-| `pnpm run build` | Production build and standalone preparation |
+```text
+validate:quick
+  format, lint, typecheck, unit tests, architecture check
 
-`validate:quick`, `test:integration`, `test:platform`, and `test:release` are
-not package script names in the current app. Platform/release proof uses the
-relevant story gates, ARM64 native verifier, readiness, logs, and real browser
-checks in the Oracle runbook. Record exact commands, exit codes, and timestamps.
+test:integration
+  backend, database, provider, or service checks as the stack requires
 
-On candidate `8efdbbf`, unit passed 1465/1465 and component passed 488/488 after
-rerunning with `--maxWorkers=2` to resolve a concurrent-run timeout. Build,
-TypeScript, and lint passed. Those are October 31 release results; a later docs
-update does not constitute another test run.
+test:e2e
+  user-visible end-to-end flows
 
-For CLI records, proof flags use `0` or `1`; trace outcomes are `completed`,
-`blocked`, `partial`, or `failed`. Query matrix after updates because CLI
-validation errors can be printed without a nonzero shell exit code.
+test:platform
+  shell, mobile, desktop, or deployment smoke checks as the stack requires
 
-## US-094 implementation checkpoint — 2026-11-04
+test:release
+  full suite, log checks, and performance smoke
+```
 
-Candidate branch work/us094-implementation-20261104 starts at e4e74614; main dirty changes preserved. Harness intake182, existing AGY wP:p1 implemented, root independently tested. Status in_progress / customer Đang rà soát / Partial; AC10 awaits real annual calendar/source confirmation by editor/admin. Root171 unit/98 component, scoped lint, build including TypeScript/postbuild, isolated PostgreSQL up/down/up, HTTP roles/tenant and anonymous VI/EN browser preview pass. First independent Codex release2P2 resolved with regressions; final re-review interrupted by usage limit, no GO claimed. No push/deploy/production CMS writes. Source docs/stories/epics/E07-tour-product-platform/US-094-wingsgo-homepage-working-day-departures/; run evidence E:/repo/WingsTravel/us094-implementation-20261104/. This checkpoint does not change historical delivered stories.
-
-### US-094 resumed review — 2026-11-04
-
-Codex final review resumed after quota recovery: GO for candidate/local technical readiness at4146f8cc, no remaining P1/P2/P3 in remediation scope; reviewer109unit/4component and UTC/Bangkok assertions exit0. This resolves the quota-related pending-review checkpoint above. App unchanged; root171unit/98component/build/postbuild/browser evidence retained. Story in_progress / Plane Đang rà soát / Partial, AC10 pending actual annual calendar/source confirmation by editor/admin. No production changes or Full-delivery claim. Transcript us094-implementation-20261104/release-review-resumed.log.
+Agents must not claim these commands pass until they exist and have been run.

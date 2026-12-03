@@ -1,6 +1,6 @@
 'use client'
 
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ProtectedEmailLink } from './ProtectedEmailLink'
 import { wingSideInternationalContacts } from '@/utilities/wingSideInternationalContacts'
@@ -8,43 +8,13 @@ import type { HotlineItem } from '@/utilities/siteHotlines'
 import { formatHotlineDisplay, resolveSiteHotlines } from '@/utilities/siteHotlines'
 import { getSharedZaloCTA } from '@/utilities/sharedConsultationChannels'
 import {
-  appendTourEnquiryContextParams,
   readSafeTourEnquiryContext,
   sanitizeContextSource,
   type TourEnquiryContext,
 } from '@/tours/enquiryContext'
+import { WingsGoContactRequest } from './WingsGoContactRequest'
 import { useSitePath } from '@/utilities/useSitePath'
-import { holdCopy, holdIdentity, type HoldAttempt } from './WingsGoHoldRequest/model'
-import './WingsGoHoldRequest/style.css'
-
-const ContactRequestFallback = ({ context, locale, onClose }: {
-  context: TourEnquiryContext
-  locale?: string | null
-  onClose: () => void
-}) => {
-  const toSitePath = useSitePath()
-  const isVi = locale === 'vi'
-  const copy = holdCopy[isVi ? 'vi' : 'en']
-  const query = new URLSearchParams()
-  appendTourEnquiryContextParams(query, context)
-  return <div className="p-4">
-    {context.intent === 'hold-seat' ? (
-      <div className="hold-header">
-        <h2 id="site-contact-title" tabIndex={-1}>{copy.initial[0]}</h2>
-        <button aria-label={copy.close} className="hold-close" onClick={onClose} type="button">×</button>
-      </div>
-    ) : null}
-    <p id="site-contact-description" role="alert">{copy.loadError}</p>
-    <a className="underline" href={toSitePath(`/lien-he?${query}`)}>
-      {isVi ? 'Mở trang liên hệ' : 'Open contact page'}
-    </a>
-  </div>
-}
-
-const WingsGoContactRequest = lazy(() => import('./WingsGoContactRequest').then(
-  (module) => ({ default: module.WingsGoContactRequest }),
-  () => ({ default: ContactRequestFallback }),
-))
+import { holdIdentity, type HoldAttempt } from './WingsGoHoldRequest/model'
 
 type Props = { locale?: string | null; siteCode?: string | null; hotlines?: HotlineItem[] }
 
@@ -63,7 +33,6 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
   const isVi = locale === 'vi'
   const isWingsGo = siteCode === 'wings-go'
   const isHold = isWingsGo && requestContext?.intent === 'hold-seat'
-  const copy = holdCopy[isVi ? 'vi' : 'en']
   const requestClose = useCallback(() => {
     if (isHold && dialogRef.current?.dispatchEvent(new Event('wingsgo-hold-close', { cancelable: true })) === false) return
     setOpen(false)
@@ -93,12 +62,11 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
       if (url.origin !== window.location.origin || !/\/lien-he\/?$/.test(url.pathname)) return
       if (link.closest('nav') && !url.searchParams.has('intent')) return
       if (!url.searchParams.has('intent') && !link.hasAttribute('data-wingsgo-contact')) return
-      if (link.hasAttribute('data-tour-consultation-trigger')) return
-      const context = readSafeTourEnquiryContext(url.searchParams)
-      const pending = pendingHolds.current.get(holdIdentity(context))
       event.preventDefault()
       event.stopPropagation()
       openerRef.current = link
+      const context = readSafeTourEnquiryContext(url.searchParams)
+      const pending = pendingHolds.current.get(holdIdentity(context))
       setRequestContext({
         ...(pending?.context || context),
         intent: pending ? 'hold-seat' : context.intent || 'contact',
@@ -244,24 +212,11 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
                 requestClose()
             }}
           >
-            {isHold && requestContext ? (
-              <Suspense fallback={
-                <div className="wingsgo-hold">
-                  <div className="hold-header">
-                    <h2 id="site-contact-title" tabIndex={-1}>{copy.initial[0]}</h2>
-                    <button aria-label={copy.close} className="hold-close" onClick={requestClose} type="button">×</button>
-                  </div>
-                  <p className="hold-lead" id="site-contact-description">{copy.initial[1]}</p>
-                  <p role="status">{copy.loading}</p>
-                </div>
-              }>
-                <WingsGoContactRequest
-                  active={open} context={requestContext} hotlines={resolvedHotlines}
-                  key={JSON.stringify(requestContext)} locale={locale} onClose={requestClose}
-                  onDismiss={() => setOpen(false)} pending={pendingHolds}
-                />
-              </Suspense>
-            ) : <>
+            {isHold && requestContext ? <WingsGoContactRequest
+              active={open} context={requestContext} hotlines={resolvedHotlines}
+              key={JSON.stringify(requestContext)} locale={locale} onClose={requestClose}
+              onDismiss={() => setOpen(false)} pending={pendingHolds}
+            /> : <>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -301,18 +256,16 @@ export const SiteContactFab: React.FC<Props> = ({ locale, siteCode, hotlines }) 
                   : 'The WingsSide team will receive your request and follow up.'}
             </p>
             {isWingsGo && requestContext ? (
-              <Suspense fallback={<p className="mt-4" role="status">{copy.loading}</p>}>
-                <WingsGoContactRequest
-                  active={open}
-                  context={requestContext}
-                  hotlines={resolvedHotlines}
-                  key={JSON.stringify(requestContext)}
-                  locale={locale}
-                  onClose={requestClose}
-                  onDismiss={() => setOpen(false)}
-                  pending={pendingHolds}
-                />
-              </Suspense>
+              <WingsGoContactRequest
+                active={open}
+                context={requestContext}
+                hotlines={resolvedHotlines}
+                key={JSON.stringify(requestContext)}
+                locale={locale}
+                onClose={requestClose}
+                onDismiss={() => setOpen(false)}
+                pending={pendingHolds}
+              />
             ) : null}
             <div className="mt-5 grid gap-3">
               {isWingsGo ? (

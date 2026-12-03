@@ -1,6 +1,6 @@
 # Deploy production Oracle Cloud ARM64
 
-Chuẩn bắt buộc cho WingsTravel; cập nhật ngày 05/11/2026. Runtime là Linux
+Chuẩn bắt buộc cho WingsTravel; cập nhật ngày 01/12/2026. Runtime là Linux
 ARM64/aarch64, Alpine musl, PostgreSQL và Redis. Windows x64 chỉ là máy chuẩn bị.
 Không đổi schema, dependency, CDN hoặc nội dung CMS ngoài phạm vi release đã duyệt.
 
@@ -8,7 +8,7 @@ Tài liệu đi kèm:
 
 - [Gate hiệu năng](production-performance-gate.md).
 - [Dọn VPS an toàn](production-vps-cleanup.md).
-- [Retention image: 3 bộ release và archive ngoài VPS](production-image-retention.md).
+- [Retention image: 2 bộ release và archive ngoài VPS](production-image-retention.md).
 - [Media, cache và byte ranges](us086-ac6-media-operations.md).
 
 ## Điều kiện GO
@@ -26,7 +26,7 @@ Mỗi release phải lưu bằng chứng có thời gian, lệnh, exit code và 
 | Hiệu năng | Baseline và candidate cùng điều kiện, không có regression chưa xử lý |
 | Review | Codex độc lập, tất cả P1/P2/P3 đã giải quyết và lưu biên bản |
 | Rollback | Release + image cũ còn dùng được; rollback được kiểm chứng |
-| Retention | Manifest hot3 + ngoại lệ/WIP, archive/restore proof và dung lượng sau dọn |
+| Retention | Manifest `hotReleaseCount: 2` (current + previous) + ngoại lệ/WIP, archive/restore proof và dung lượng sau dọn |
 
 Thiếu gate thì chưa cutover. HTTP 200, dung lượng zip hoặc agent báo done không
 thay thế kiểm chứng. Không ghi Full/Đã bàn giao khi còn gate chưa qua.
@@ -59,10 +59,12 @@ không chỉ khóa riêng lúc đổi symlink. Nếu lock đang bận hoặc có
 trình đang chạy thì dừng. Không xóa lock file để vượt qua phiên đang giữ khóa.
 
 Trước build đọc `shared/image-retention.json`; manifest thiếu/dở/mâu thuẫn thì
-reconcile theo runbook retention. Giữ ba bộ app/ops được chỉ định, mọi image có
+reconcile theo runbook retention. Giữ hai bộ app/ops được chỉ định (current + previous), mọi image có
 container tham chiếu và hạ tầng. Không giữ vô hạn image chỉ vì còn metadata cũ.
 Dùng >=80% là cảnh báo; >=90% dừng build/deploy, giải phóng có kiểm soát trước.
-Tính peak của WIP + hot3 + cache/backup; vẫn phải đạt dự phòng nêu trên.
+Tính peak của WIP + hot2 + mọi ngoại lệ chưa đủ cold proof + cache/backup; vẫn phải đạt dự phòng nêu trên.
+Legacy hot3 chỉ được đọc để tương thích/chuyển tiếp; cài wrapper mới trước khi
+parent đổi manifest atomic dưới cùng deploy lock theo runbook retention mục 8.
 
 Mốc đối chiếu 04/11/2026: production source `8054e258fb9dd622d262c342253457770ee5a864`,
 release `release-us094-8054e258`; chỉ là lịch sử, luôn đọc lại VPS trước release mới.
@@ -239,10 +241,11 @@ năng, browser/console, rollback proof và Codex review. Đồng bộ Harness/Pl
 thay đổi tracking; đọc lại API, không kế thừa Full từ lịch sử.
 
 Sau khi các gate đạt mới [dọn VPS theo allowlist](production-vps-cleanup.md).
-Áp dụng [retention image](production-image-retention.md): giữ ba bộ app/ops
-được chỉ định (current, previous và một mốc phục hồi mã), mọi container reference
-và hạ tầng. Mốc thứ ba chỉ được gọi rollback tương thích sau rehearsal riêng.
-Release ngoài hot3 phải archive mã hóa ngoài VPS, kiểm digest/load và có review
+Áp dụng [retention image](production-image-retention.md): giữ đúng hai bộ app/ops
+được chỉ định (current và previous), mọi container reference và hạ tầng.
+Promotion ghi `hotReleaseCount: 2`; giữ new current + old current, bảo vệ record
+bị đẩy ra cùng nguồn/IDs cho tới khi đủ cold verification.
+Release ngoài hot2 phải archive mã hóa ngoài VPS, kiểm digest/load và có review
 trước khi gỡ exact ID/tag; giữ nguyên metadata/compose và lịch sử PREVIOUS_RELEASE.
 Manifest xác định boundary hữu hạn; ref cold không tạo nghĩa vụ giữ image local
 vô hạn, nhưng thiếu phân loại/proof thì dừng, không suy từ tuổi/tag.
@@ -252,7 +255,7 @@ Mỗi release bắt buộc ghi inventory trước/sau, image count, archive proo
 dọn đúng builder/ID khi không build theo runbook. Chỉ kết thúc retention sau khi
 WIP đã chốt và release dư được archive/evict hoặc có ngoại lệ rõ owner/lý do.
 Không global prune; không xóa image rollback trước khi candidate qua gate.
-Archive và key có vòng đời backup riêng, không tự xóa khi đủ ba release.
+Archive và key có vòng đời backup riêng, không tự xóa khi đủ hai release.
 
 ## Tham chiếu kỹ thuật
 

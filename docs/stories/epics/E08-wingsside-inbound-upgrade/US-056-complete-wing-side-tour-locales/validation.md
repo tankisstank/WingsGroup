@@ -179,3 +179,37 @@ sign-off. US-056 remains `in_progress`.
 - Still open: five-locale editorial sign-off and explicit external metrics
   acknowledgement. Keep US-056 `in_progress` / Plane `Chờ xác nhận` until
   those stakeholder gates are recorded.
+
+## Published scope confirmed — 2026-11-06
+
+- User explicitly confirmed: keep the 11 unpublished tours as drafts. No production CMS write or publication was performed.
+- Read-only production PostgreSQL audit found tour IDs 62–72 published and 73–83 draft (changed 2026-10-30 UTC). Published wrappers for draft tours still exist; direct legacy detail URLs currently render empty site chrome with HTTP 200. This remains an open delivery defect, not evidence that draft tours should be published.
+- The route gate now accepts an explicit `WINGSSIDE_EXPECTED_PUBLISHED_TOURS` count, retaining the historical default 22. With the approved count 11, `WINGSSIDE_FULL_TOUR_LOCALE_GATE=true WINGSSIDE_EXPECTED_PUBLISHED_TOURS=11 PLAYWRIGHT_BASE_URL=https://wingside.vn PLAYWRIGHT_DISABLE_WEB_SERVER=true pnpm exec playwright test tests/e2e/wingsside-tour-locale-matrix.e2e.spec.ts --reporter=line` exited 0: 1/1 test, 55 unique URLs, 11 tours × 5 locales, canonical/lang/reciprocal hreflang passed.
+- Evidence: `us-remaining-20261105/us056-approved-e2e.log`, `production-tour-audit.log`, `us056-public-matrix.json`, `us056-missing-detail.png`. The earlier 110-URL assertion failure is retained as historical evidence and is superseded only for the approved published inventory.
+- Keep in_progress / Chờ xác nhận. Five-locale editorial sign-off and external metrics acknowledgement remain outstanding. No stakeholder acceptance is inferred from the technical gate.
+
+## Approved inventory and bounded repair — 2026-11-06
+
+- User explicitly retains11 tours draft. Approved current inventory is11published/11draft,110locale records preserved,55 localized public routes and55 intentional draft denials. Historical22published/110public expectations are superseded; do not republish to satisfy old counters.
+- Existing four-language and English editorial decisions persist. Independent `us-closure-20261106/us056-release-review.md` accepts the exact48-leaf repair; an unexplained historic catalog hash is a provenance caveat, not another editorial approval. External metrics acknowledgment is not introduced as an extra AC.
+- Complete production read-only export covers22 tours/110locales and stable arrays. Actual typed PostgreSQL rehearsal15gates passed:48apply,0reapply,48inverse, atomic fault after47updates, OLD/site/status/updatedAt/English/stable-parent rejection and actual two-connection lock conflict.12tables/all21FKs, no omitted FKs; no production/public-table writes. `us056-db-result.md` and `us056-db-proof.json`.
+- Existing full importer cannot safely execute this repair: it requires22published and disables versions. Normal Payload update can merge a pending draft into publication. The bounded version-aware adapter must preserve unrelated pending drafts, append history without eviction and prove draft/public readback before execution.
+- Fresh read-only version inventory found exactly one latest version per each8 affected product,5 latest drafts/3published, and no relevant document lock at2026-11-06T00:37:52Z. This metadata is not a full snapshot or later-lock guarantee. `production-version-inventory-readonly.txt`.
+- Cache refresh, backup/restore, guarded execution and55public/55draft/Journeys checks remain open. No repeated language approval requested; no production write/deploy. In_progress/Partial retained; `docs/releases/us-closure-20261106.md`.
+
+## Fresh Payload version and CMS concurrency proof — 2026-11-06
+
+Supersedes the prior pending-local-version-adapter note. Actual Payload/PG rehearsal:48 base leaf writes/11 version appends, reapply0/0, append-only inverse48/11, independent published/latest draft content preserved with full history and status checks. All-group status preflight rejects unsupported draft-base/published-latest before SQL. Fresh proof completed00:58:30Z, exit0 (`us056-version-preflight-final.log`, `us056-version-proof.json`).
+
+Actual CMS hooks hold the shared site lock: a repair waiter is observed in PostgreSQL, then rejects its stale ledger after the CMS commit. Another tenant saves while blocked. Timeout5040ms produces503, removes session, preserves ledger, and allows same-request/pool reuse plus fresh48/11 repair. Owned cleanup verified; final01:08:05Z PASS (`us056-version-concurrency-proof.json`). No production writes. Local-only helper is not an authorized production executor. Eleven tours remain draft;55 published locale routes is the approved target. Production backup/restore, execution/cache and55/55 final readback remain open; story remains in_progress. Central evidence: docs/releases/us-closure-20261106.md.
+
+
+## Bounded executor freeze — November 6, 2026
+
+Fresh actual Payload/PG combined US056/086 rehearsal01:45:13Z:66 base leaves/23 version appends, SQL fault rollback, committed refresh-pending receipt, recovery/reapply0/0, inverse66/23; public/draft/history preserved. Real lock/job/autosave/latest/clock/tamper guards tested. Final proof SHA256707ef5f82d26db5f3b2c864d5c25bb1e5c492162135da61d5b1eb9d51700c38c; independent read-only verifier exit0, P3 helper/mapping hash finding resolved. This supersedes the missing-local-executor note. Production remains disabled before connection; external maintenance exclusion, actual backup/restore, ARM64/cache and final55public/55draft/Journeys readback remain open.11 tours stay draft, no repeated editorial/metrics approval. In_progress/Partial, no production writes. Details: us-closure-20261106/content-release-report.md and docs/releases/us-closure-20261106.md.
+# Final package follow-up — 2026-11-06
+
+Final application source `f98fb3f7ee5d0e14e262af377a9839bf95ed60ef`, Build ID `n8f2YRHKn99KLGfW2OwlU`, archive SHA256 `7fb7cf961fbe0214472248791ec7ed44209d53b7b99886ab0b57a250268efd9a`. Actual extraction/CRC/public build environment and exact-build HTTP proofs pass. Focused projection71/71 and actual read-only PG10/10 supplement, rather than replace, the earlier full suites. See `docs/releases/us-closure-20261106.md` for authoritative logs and scope.
+
+The final bounded local Payload rehearsal66 leaves/23 versions covers this story's48 approved leaves plus US08618. Recovery/reapply0/0, fault rollback and inverse pass; hash-complete verifier and independent local review resolve the proof-hash P3. Production remains unconditionally disabled. Keep11 tours draft and the55 public/55 denied locale-route target. No production content/cache write occurred. Independent review of the final application delta is absent because Codex returned quota error; actual production repair/readback and ARM64/release gates remain open. Story remains in progress.
+

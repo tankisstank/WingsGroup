@@ -24,6 +24,7 @@ import type {
 } from './types'
 import {
   filterDepartureVariants,
+  resolveTourDetailContent,
   getFutureDepartures,
   getLowestPrice,
   getNextDeparture,
@@ -423,6 +424,7 @@ export const getDepartureVariantsForProduct = async ({
     draft,
     fallbackLocale,
     limit: 20,
+    sort: ['-createdAt','id'],
     locale,
     where: {
       tourProduct: {
@@ -433,6 +435,8 @@ export const getDepartureVariantsForProduct = async ({
 
   return filterDepartureVariants(result.docs as any[], { draft })
 }
+
+export { resolveTourDetailContent } from './utils'
 
 export const getResolvedTourDetailBySlug = async ({
   draft,
@@ -471,15 +475,7 @@ export const getResolvedTourDetailBySlug = async ({
     }),
   ])
 
-  const featuredVariant =
-    variants.find((variant) => variant.status === 'active' && variant.displayPriority === 0) ||
-    variants.find((variant) => variant.status === 'active') ||
-    (draft ? variants[0] || null : null)
-
-  const resolved = mergeTourVariant({
-    tour,
-    variant: featuredVariant,
-  })
+  const resolved = resolveTourDetailContent(tour, variants, draft)
 
   const resolvedTour = resolved.tour as Record<string, any>
   const configuredRelated = Array.isArray(resolvedTour.relatedTours)

@@ -34,6 +34,7 @@ import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 import { syncPagePathname } from './hooks/syncPagePathname'
+import { validateWingSidePagePublication } from './hooks/validateWingSidePagePublication'
 import { validateWingsSideHomeCuration } from './hooks/validateWingsSideHomeCuration'
 import { validateWingsGoTourCatalog } from './hooks/validateWingsGoTourCatalog'
 import { validateWingsGroupV3Governance } from './hooks/validateWingsGroupV3Governance'
@@ -305,6 +306,7 @@ export const Pages: CollectionConfig<'pages'> = {
     beforeChange: [
       enforceSiteAccess,
       syncPagePathname,
+      validateWingSidePagePublication,
       validateWingsGroupV3Governance,
       validateWingsSideHomeCuration,
       validateWingsGoTourCatalog,

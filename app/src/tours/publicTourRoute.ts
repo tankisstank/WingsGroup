@@ -20,6 +20,7 @@ import {
   type PublicTourRouteDecision,
 } from './publicTourRoutePath'
 import { getPublicTourLegacyRoute } from './publicTourLegacyRoutes'
+import { readWingSideRedirectOwner, wingSideOwnerWhere } from './wingSideTourOwnership'
 import { hasRenderableLocalizedPageContent } from '@/utilities/pageRuntimeResolvable'
 
 type Identity = {
@@ -288,11 +289,22 @@ const resolveInSnapshot = async (
 
   const candidates = await reads.find('redirects', { from: { equals: identity.path } }, {
     id: true, from: true, type: true, to: true,
-  }) as unknown as Array<{ type?: string; to?: { type?: string; url?: unknown } }>
+  }) as unknown as Array<{ id: number; type?: string; to?: { type?: string; url?: unknown; reference?: { relationTo?: string; value?: unknown } } }>
+  if (site.code === 'wing-side' && candidates.length > 1) return missing
   if (candidates.length === 1) {
     const candidate = candidates[0]
-    const candidateTarget = candidate.to?.url
-    if (candidate.type === '301' && candidate.to?.type === 'custom' && isCanonicalTourPath(candidateTarget) && candidateTarget !== identity.path) {
+    const reference = candidate.to?.reference
+    const wingSideReference = site.code === 'wing-side' && candidate.to?.type === 'reference' &&
+      reference?.relationTo === 'pages' && Boolean(relationID(reference.value))
+    let candidateTarget = candidate.to?.url
+    if (candidate.type === '301' && wingSideReference) {
+      const referencedPages = await reads.find('pages', {
+        and: [scope, published, { id: { equals: relationID(reference?.value) } }],
+      }, pageSelect)
+      if (referencedPages.length !== 1) return missing
+      candidateTarget = referencedPages[0].pathname
+    }
+    if (candidate.type === '301' && (candidate.to?.type === 'custom' || wingSideReference) && isCanonicalTourPath(candidateTarget) && candidateTarget !== identity.path) {
       const legacyRoute = getPublicTourLegacyRoute(identity.path)
       if (legacyRoute && candidateTarget === legacyRoute.target && site.code === 'wings-go' && legacyRoute.targetWrapperID) {
         for (const draft of [false, true]) {
@@ -339,12 +351,25 @@ const resolveInSnapshot = async (
       const oldSlug = identity.path.slice('/tour/'.length)
       const history = await reads.versions('tour-products', { 'version.slug': { equals: oldSlug } })
       const publishedHistory = history.filter((item) => item.version._status === 'published')
-      const owner = publishedHistory[0]
+      const wrapperID = relationID(reference?.value)
+      if (wingSideReference) await applyReadBudget(payload, req)
+      const recordedTour = wingSideReference
+        ? await readWingSideRedirectOwner(req, candidate.id, identity.path, site.id, wrapperID)
+        : null
+      if (recordedTour === 'conflict') return missing
+      const owner = recordedTour === null ? publishedHistory[0] : {
+        parent: recordedTour, version: { site: site.id },
+      }
       if (
         owner && sameID(owner.version.site, site.id) && relationID(owner.parent) &&
         history.every((item) => sameID(item.parent, owner.parent) && sameID(item.version.site, site.id))
       ) {
         const originalWrapperIDs = new Set(publishedHistory.map((item) => relationID(item.version.wrapperPage)).filter(Boolean))
+        if (recordedTour !== null) originalWrapperIDs.add(wrapperID)
+        if (site.code === 'wing-side' && (originalWrapperIDs.size !== 1 ||
+          history.some((item) => (item.version._status !== 'draft' || item.version.wrapperPage != null) &&
+            !originalWrapperIDs.has(relationID(item.version.wrapperPage))) ||
+          (wingSideReference && !originalWrapperIDs.has(relationID(reference?.value))))) return missing
         const oldPages = await reads.find('pages', pathWhere, pageSelect, true)
         const oldPageHistory = await reads.versions('pages', { 'version.pathname': { equals: identity.path } })
         const oldProducts = await reads.find('tour-products', { slug: { equals: oldSlug } }, identitySelect, true)
@@ -357,7 +382,8 @@ const resolveInSnapshot = async (
         const originalPublishedWrapper = oldPageHistory.some((item) =>
           item.version._status === 'published' && sameID(item.version.site, site.id) && originalWrapperIDs.has(relationID(item.parent)),
         )
-        const unambiguous = oldPages.length < 3 && oldProducts.length < 3 && currentLinks.length < 3 && publishedLinks.length < 3 && originalPublishedWrapper &&
+        const unambiguous = oldPages.length < 3 && oldProducts.length < 3 && currentLinks.length < 3 && publishedLinks.length < 3 &&
+          (originalPublishedWrapper || recordedTour !== null) &&
           oldPages.every((item) => sameID(item.site, site.id) && originalWrapperIDs.has(relationID(item.id))) &&
           oldPageHistory.every((item) => sameID(item.version.site, site.id) && originalWrapperIDs.has(relationID(item.parent))) &&
           oldProducts.every((item) => sameID(item.id, owner.parent) && sameID(item.site, site.id)) &&
@@ -382,6 +408,37 @@ const resolveInSnapshot = async (
             }, pageSelect)
             const chain = await reads.find('redirects', { from: { equals: target } }, { id: true }, false, 1)
             if (targetPages.length === 1 && sameID(product.wrapperPage, targetPages[0].id) && !chain.length) {
+              if (site.code === 'wing-side') {
+                if (!originalWrapperIDs.has(relationID(targetPages[0].id))) return missing
+                // Global collision checks expose counts, not another tenant's identities.
+                const checks = [
+                  ['pages', 'pathname', identity.path, targetPages[0].id],
+                  ['pages', 'pathname', target, targetPages[0].id],
+                  ['tour-products', 'slug', oldSlug, product.id],
+                  ['tour-products', 'slug', target.slice('/tour/'.length), product.id],
+                  ['tour-products', 'wrapperPage', targetPages[0].id, product.id],
+                ] as const
+                for (const [collection, field, value, expectedID] of checks) {
+                  for (const versions of [false, true]) {
+                    const prefix = versions ? 'version.' : ''
+                    const where: Where = { [`${prefix}${field}`]: { equals: value } }
+                    const ownerWhere: Where = { and: [
+                      where,
+                      ...wingSideOwnerWhere(collection, versions, expectedID, site.id, targetPages[0].id),
+                    ] }
+                    const count = async (predicate: Where) => {
+                      await applyReadBudget(payload, req)
+                      const options = { collection, req, overrideAccess: true, where: predicate }
+                      const result = await (versions ? payload.countVersions(options) : payload.count(options))
+                      if (!Number.isSafeInteger(result.totalDocs) || result.totalDocs < 0) {
+                        throw new Error('Tour provenance count unavailable')
+                      }
+                      return result.totalDocs
+                    }
+                    if (await count(where) !== await count(ownerWhere)) return missing
+                  }
+                }
+              }
               return { action: 'redirect', target }
             }
           }
@@ -390,6 +447,7 @@ const resolveInSnapshot = async (
     }
   }
 
+  if (site.code === 'wing-side' && candidates.some((candidate) => candidate.type === '301')) return missing
   if (!page) return missing
   const structured = await isStructuredTourWrapper({ payload, req, locale, pageID: page.id, siteID: site.id })
   if (!structured) return genericRedirect()

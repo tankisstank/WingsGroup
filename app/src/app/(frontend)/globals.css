@@ -4352,6 +4352,8 @@ body[data-site-code='wing-side'][data-public-route='/packages'] .layout-media--c
 
 /* Compact Home-only Specials navigation. It is mounted server-side only on WingSide `/`. */
 body[data-site-code='wing-side'][data-public-route='/'] .wingsside-specials {
+  /* Contact button: 1.25rem bottom inset + 2.75rem height + 0.75rem gap. */
+  --specials-bottom: 4.75rem;
   position: fixed;
   top: 168px;
   right: 20px;
@@ -4381,7 +4383,7 @@ body[data-site-code='wing-side'][data-public-route='/'] .wingsside-specials {
 @media (min-width: 768px) and (max-width: 1023px) {
   body[data-site-code='wing-side'][data-public-route='/'] .wingsside-specials {
     top: auto;
-    bottom: 20px;
+    bottom: var(--specials-bottom);
   }
 }
 
@@ -4396,7 +4398,7 @@ body[data-site-code='wing-side'][data-public-route='/']:has(.hero-presentation--
   body[data-site-code='wing-side'][data-public-route='/']:has(.hero-presentation--carousel)
     .wingsside-specials {
     top: auto;
-    bottom: 20px;
+    bottom: var(--specials-bottom);
   }
 }
 

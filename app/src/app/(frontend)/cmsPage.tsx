@@ -17,6 +17,8 @@ import { getWingsGoFeaturedTours, type WingsGoCatalogPage } from '@/tours/wingsG
 import { generateMeta } from '@/utilities/generateMeta'
 import { getCurrentLocale, getCurrentSite, getCurrentSitePrefix } from '@/utilities/siteContext'
 import { JsonLd } from '@/components/JsonLd'
+import { Playback } from '@/tourVideo/Playback'
+import { relationKey, videoSnapshot } from '@/tourVideo/snapshot'
 import PageClient from './[...slug]/page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { RelatedPages } from '@/components/RelatedPages'
@@ -765,7 +767,15 @@ const resolveStructuredTourPage = async ({
       )
     }
 
+    const videoLookup = !draft && locale === 'vi' && site.code === 'wings-go' && process.env.E13_VIDEO_ENABLED === '1'
+      ? new URLSearchParams({
+          tour: String(tourData.tour.id),
+          variant: relationKey(tourData.tour.variantMeta) || 'base',
+          digest: videoSnapshot(tourData.tour, String(site.id), false).digest,
+        }).toString()
+      : null
     return (
+      <>
       <TourDetailPage
         data={tourData}
         initialRenderTime={Date.now()}
@@ -774,6 +784,8 @@ const resolveStructuredTourPage = async ({
         presentation="retail"
         siteCode={site?.code}
       />
+      {videoLookup && <Playback lookup={videoLookup} />}
+      </>
     )
   }
 

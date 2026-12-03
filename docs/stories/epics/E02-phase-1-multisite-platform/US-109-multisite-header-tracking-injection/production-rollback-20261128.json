@@ -1,0 +1,128 @@
+{
+  "candidate": "bc8db04f00c4dce44b19a8722baf897c50c5ac8a",
+  "release": "release-us109-tour203-bc8db04f-20261127-r3",
+  "activationId": "e26a11f5-85fe-4828-b23d-f11af73c1a9d",
+  "status": "rolled-back",
+  "restoredRelease": "release-us110-7e678ada-20261127-r2",
+  "productionReadyAfterRollback": true,
+  "containerRestarts": 0,
+  "rollbackReadinessObservedAt": "2026-11-28T10:05:26.548Z",
+  "approvals": [
+    "LCP for this candidate",
+    "WingsGroup homepage CLS at 390px up to observed 0.0295032"
+  ],
+  "beforeReports": 66,
+  "afterReports": 54,
+  "repeatReports": 25,
+  "publicTTFBs": 180,
+  "mobileTBT": [
+    {
+      "route": "wingsgo.vn_-390",
+      "beforeMs": 155,
+      "afterMs": 367.00000000000045,
+      "repeatMedianMs": 298.5,
+      "rollbackSamplesMs": [
+        347.5,
+        273,
+        275,
+        238.5,
+        312
+      ],
+      "rollbackMedianMs": 275
+    },
+    {
+      "route": "wingsgo.vn_lich-khoi-hanh-390",
+      "beforeMs": 141,
+      "afterMs": 430,
+      "repeatMedianMs": 432,
+      "rollbackSamplesMs": [
+        284.5,
+        430.5000000000009,
+        330.5,
+        348.5,
+        445.4999999999991
+      ],
+      "rollbackMedianMs": 348.5
+    },
+    {
+      "route": "wingsgroup.vn_-390",
+      "beforeMs": 275,
+      "afterMs": 468.49999999999955,
+      "repeatMedianMs": 494.50000000000045,
+      "rollbackSamplesMs": [
+        451.5,
+        462,
+        460.00000000000045,
+        447,
+        454.99999999999955
+      ],
+      "rollbackMedianMs": 454.99999999999955
+    },
+    {
+      "route": "wingside.vn_vi-390",
+      "beforeMs": 68.5,
+      "afterMs": 136,
+      "repeatMedianMs": 141.5,
+      "rollbackSamplesMs": [
+        162,
+        134.5,
+        182.5,
+        116.5,
+        126.5
+      ],
+      "rollbackMedianMs": 134.5
+    }
+  ],
+  "cms": {
+    "occupiedPathTour": 203,
+    "visibleMatches": [
+      279,
+      401
+    ],
+    "observedAt": "2026-11-28T09:38:19.936Z",
+    "wingsGoTour": 181,
+    "wrapper": 381,
+    "departure": "Lịch khởi hành #411",
+    "unchecked": true,
+    "wingSideTour": 69,
+    "pairedPublicationControl": true,
+    "contentMutation": false
+  },
+  "impact": [
+    {
+      "host": "wingside.vn",
+      "path": "/",
+      "requests": 1
+    },
+    {
+      "host": "wingside.vn",
+      "path": "/vi",
+      "requests": 1
+    },
+    {
+      "host": "wingside.vn",
+      "path": "/destinations",
+      "requests": 0
+    },
+    {
+      "host": "wingside.vn",
+      "path": "/vi/destinations",
+      "requests": 0
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/",
+      "requests": 0
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/en/tour",
+      "requests": 0
+    },
+    {
+      "host": "wingsgo.vn",
+      "path": "/ve-wingsgo",
+      "requests": 0
+    }
+  ]
+}

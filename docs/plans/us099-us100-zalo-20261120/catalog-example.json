@@ -1,0 +1,39 @@
+{
+  "request": {
+    "locale": "vi",
+    "destination": "hue",
+    "departureDate": "2027-03-15"
+  },
+  "list": {
+    "items": [
+      {
+        "publicId": "tour-demo-hue",
+        "title": "Hành trình khám phá Huế",
+        "destination": "hue",
+        "departureDates": ["2027-03-15"],
+        "badges": ["hot"],
+        "image": null
+      }
+    ],
+    "nextCursor": null
+  },
+  "detail": {
+    "publicId": "tour-demo-hue",
+    "title": "Hành trình khám phá Huế",
+    "destination": "hue",
+    "departureDates": ["2027-03-15", "2027-03-22"],
+    "badges": ["hot"],
+    "image": null,
+    "itinerary": [
+      {"day": 1, "title": "Tham quan Đại Nội"}
+    ],
+    "included": ["Hướng dẫn viên"],
+    "excluded": ["Chi phí cá nhân"],
+    "conditions": "Liên hệ tư vấn để xác nhận điều kiện đổi lịch.",
+    "share": null
+  },
+  "empty": {
+    "items": [],
+    "nextCursor": null
+  }
+}

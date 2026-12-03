@@ -1510,7 +1510,9 @@ const TourWhyChooseSection = ({
             key={`${item.title}-${index}`}
           >
             <h3 className="text-lg font-semibold">{item.title}</h3>
-            <p className="mt-2 text-sm leading-7 text-muted-foreground">{item.description}</p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+              {item.description}
+            </p>
           </div>
         ))}
       </div>
@@ -1814,7 +1816,7 @@ const TourItinerarySection = ({
 
     if (hasRichText) {
       return (
-        <div className="mt-3 text-sm leading-7 text-muted-foreground prose prose-sm max-w-none [&_p]:my-2 [&_ul]:my-2 [&_li]:my-0.5">
+        <div className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground prose prose-sm max-w-none [&_p]:my-2 [&_ul]:my-2 [&_li]:my-0.5">
           <RichText data={day.content} enableGutter={false} />
         </div>
       )
