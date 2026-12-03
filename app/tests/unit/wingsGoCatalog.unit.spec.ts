@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   buildCatalogCursorContext,
@@ -13,6 +13,11 @@ import {
   WINGSGO_CATALOG_MAX_INVENTORY,
 } from '@/tours/wingsGoCatalog'
 import { validateWingsGoTourCatalog } from '@/collections/Pages/hooks/validateWingsGoTourCatalog'
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
+})
 
 afterEach(() => vi.useRealTimers())
 
@@ -296,8 +301,6 @@ describe('WingsGo dynamic catalog constraints', () => {
   })
 
   it('loads featured tours via getWingsGoFeaturedTours helper with locale and promoLabel', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-29T00:00:00.000Z'))
     const products = [
       product({ id: 1, slug: 'tour-1', title: 'Tour Seoul', wrapperPage: 101 }),
       product({ id: 2, slug: 'tour-2', title: 'Tour Tokyo', wrapperPage: 102 }),
