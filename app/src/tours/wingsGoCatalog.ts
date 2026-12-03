@@ -85,7 +85,7 @@ export type WingsGoCatalogCard = {
 
 export type WingsGoCatalogMarketSummary = {
   count: number
-  image: { alt: string; url: string } | null
+  image: WingsGoCatalogCard['image']
   lowestPrice:
     | { currency: string; kind: 'verified'; originalPrice?: number | null; value: number }
     | null
@@ -755,15 +755,14 @@ const selectDeterministicMarketImage = ({
   market: string
   now: Date
   siteID: number | string
-}): { alt: string; url: string } | null => {
+}): WingsGoCatalogMarketSummary['image'] => {
   const cardsWithImage = cardsInMarket.filter(
-    (card): card is WingsGoCatalogCard & { image: { alt: string; url: string } } =>
+    (card): card is WingsGoCatalogCard & { image: NonNullable<WingsGoCatalogCard['image']> } =>
       Boolean(card.image),
   )
   if (cardsWithImage.length === 0) return null
   if (cardsWithImage.length === 1) {
-    const { alt, url } = cardsWithImage[0].image
-    return { alt, url }
+    return cardsWithImage[0].image
   }
 
   const nonFeatured = featuredSlot1ID
@@ -779,8 +778,7 @@ const selectDeterministicMarketImage = ({
   const calendarDay = toBusinessCalendarDay(now) || ''
   const seed = `${siteID}|${market}|${calendarDay}`
   const index = fnv1a32(seed) % candidates.length
-  const { alt, url } = candidates[index].image
-  return { alt, url }
+  return candidates[index].image
 }
 
 const queryDocs = async (
