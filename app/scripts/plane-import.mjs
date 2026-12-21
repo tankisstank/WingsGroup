@@ -239,9 +239,24 @@ const STORY_TITLE_MAP = {
 
 const CHILD_TASK_TEXT = {
   'US-086': {
+    0: {
+      description: '06/12/2026 · AC1 hoàn tất trên production 84e19c49 (quick). Quét 290 URL trên WingsGo, WingsGroup và WingSide, gồm 71 trang nguồn từng có liên kết hỏng, không còn đích 404. Đã kiểm luồng giữ chỗ trên điện thoại và máy tính. 88 URL tiếng Anh cũ trả 404 vắng khỏi sitemap và liên kết nội bộ, ba URL chuyển hướng được giữ. Cả 21 nhóm đo sau phát hành đạt. LCP desktop trang lịch WingsGo tăng 17 ms, trong ngưỡng 131 ms. US-086 tiếp tục đang thực hiện. docs/reviews/us086-ac12-20261205.md',
+    },
+    1: {
+      description: '06/12/2026 · AC2. WingsGo có 88 URL EN cũ trả 404, vắng khỏi sitemap và các liên kết đã quét. Giữ ba chuyển hướng 307 sang VI. WingSide còn chờ duyệt nội dung dịch cho tour và bài. docs/reviews/us086-ac12-20261205.md',
+    },
+    3: {
+      description: "04/12/2026 · a81b583b: mô tả Trang tin và Liên hệ EN/VI riêng theo trang, ưu tiên metadata đã biên tập. QA WingSide xác nhận đúng một H1 trên Privacy ở năm locale và 404 cho bài thiếu bản dịch. Chờ xác minh production. docs/reviews/us086-ac456-20261204.md",
+    },
+    4: {
+      description: "04/12/2026 · a81b583b: sitemap, hreflang và bộ chuyển ngôn ngữ đọc bản dịch công khai đúng site. Đã tái hiện và xử lý tour/bài thiếu bản VI trên PostgreSQL QA. Chờ crawl sau phát hành và Rich Results. docs/reviews/us086-ac456-20261204.md",
+    },
     5: {
-      title: 'Tối ưu tốc độ tải, ảnh và kiểm chứng sau phát hành.',
+      title: 'Đo hiệu năng và kiểm ảnh trên WingsGo, WingsGroup và WingSide',
       description: [
+        "04/12/2026: AC4/AC5 đã sửa trên nhánh fix/us086-ac456-20261204, commit a81b583b. Build đạt, 2171 unit và 829 component đạt, 21 URL kiểm qua PostgreSQL QA. AC6 đã sửa tải ảnh WingSide/WingsGroup, bổ sung 36 lượt Lighthouse và 120 GET cho sáu trang production. LCP mobile còn vượt 2,5 giây. Chờ phát hành và đối chiếu CDN; production khi đo vẫn 405d4d7d. docs/reviews/us086-ac456-20261204.md.",
+        "Từ 03/12/2026, ghi riêng kết quả WingsGo (catalog, lịch và tour), WingsGroup (dịch vụ, Tin tức và Liên hệ VI/EN), WingSide (Home, Journeys, tour, Plan và Contact). WingSide kiểm các locale EN, VI, IT, ES, PT đã xuất bản. Mẫu đo mở rộng: us086-three-sites-20261203/REPORT.md.",
+        "Ngày 03/12/2026, đo lại production 405d4d7d sau các bản vá. 120/120 GET trả 200 trên sáu tuyến. LCP trung vị mobile 5,47–7,76 giây ở cả sáu tuyến, desktop 1,20–1,69 giây. Trang lịch có LCP mobile cao nhất, trang chủ WingsGroup có TBT mobile 351 ms. Crawl thấy 21 URL WingsGo trả 404, gồm 17 tour và bốn campaign. US-086 và AC6 tiếp tục Đang thực hiện. Bằng chứng: us086-remeasure-20261203/REPORT.md.",
         "QA ARM64 777ff758: 20 cặp, p95 giữ chỗ 556 → 2.774 ms khi xử lý ảnh (+398,87%, trượt ngưỡng +20%). Trên 389f745f, pilot tách lead/CMS giảm lead chịu tải 2.468 → 551 ms nhưng idle tăng 557 → 1.405 ms; chưa đủ p95. Tour 7C: tách riêng module lịch chỉ giảm 75 ms mô phỏng, dưới nhiễu 204 ms. Production vẫn 5be32d77. Evidence: source/strategy/us086-ac6-media-20261024/qa-20261123/REPORT.md.",
         "Ngày 24/11: master local a9fceb74 đã sửa cache thu hồi ảnh WingsGroup và hydration CTA lúc giao ngày. Build, TypeScript, 70 unit, 37 component đạt. Trên production 5be32d77 có 8/8 GET Range video đúng byte giữa origin và CDN. QA có 33 thumbnail WingsGo vượt 50 KiB. Đang chờ kiểm trên ARM64 và CDN đúng bản phát hành.",
         "Bản bfc24aa6 đã chạy trên origin ARM64 cô lập. Tour 7C có ảnh bìa AVIF 125.673 byte, ảnh WingsGroup trả no-store hai lượt. Production vẫn ở 5be32d77. VPS thiếu khoảng 2,32 GiB để nạp image operations trong mức dự phòng. Chờ đo CDN, Safari iOS và hoàn tất các gate AC6.",

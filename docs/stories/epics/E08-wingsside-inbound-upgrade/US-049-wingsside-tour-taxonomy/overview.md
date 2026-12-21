@@ -1,4 +1,47 @@
-# US-049: Add WingSide tour taxonomy and classify imported tours
+# US-049 — WingSide tour taxonomy, destinations and routes
+
+## Phạm vi mở rộng được duyệt ngày 15/12/2026
+
+Admin WingSide có thể thêm điểm đến và tạo tuyến nhiều chặng trong CMS.
+Sau lần triển khai tính năng, mỗi lần cập nhật danh mục chỉ cần xuất bản trong CMS.
+US-049 ngày 16/12/2026 đã hoàn thành kiểm thử cục bộ trên us049-integration tại 9ec5d4e8. Đạt 88 unit, 11 integration và 15 ca Chrome gồm Home chạy lại. Đã kiểm tra PostgreSQL, Redis và sửa đồng thời. Hồi quy toàn dự án còn lỗi. Phần mở rộng chưa triển khai production.
+Bằng chứng ngày 24/07/2026 thuộc đợt phân loại 22 tour.
+
+## Acceptance Criteria
+
+- Quản lý điểm đến WingSide trong CMS theo quyền Admin
+- Tạo tên đa ngôn ngữ, slug ổn định, ảnh và mô tả điểm đến
+- Tạo tuyến tour bằng cách chọn và sắp xếp các điểm dừng
+- Chọn điểm đến mới khi biên tập tour WingSide
+- Đồng bộ điểm đến đã xuất bản với Destinations và Journeys
+- Ẩn điểm đến an toàn và bảo toàn các tuyến đang dùng
+- Kiểm tra phân quyền theo site và tương thích dữ liệu cũ
+
+## Điều kiện nghiệm thu phần mở rộng
+
+1. Super Admin quản lý danh mục và tuyến của WingSide. Site Manager chỉ quản lý
+   site được gán. Editor được chọn điểm đến đã xuất bản khi sửa tour được phép,
+   còn thao tác quản lý danh mục và cấu trúc tuyến yêu cầu quyền quản trị.
+2. Tên và mô tả hỗ trợ EN, VI, IT, ES, PT với quy tắc fallback hiện có. Tự sinh
+   slug duy nhất theo site khi tạo, giữ khóa khi đổi tên. Cho phép chọn ảnh
+   hợp lệ cùng site, sắp xếp hiển thị, lưu nháp và xuất bản.
+3. Trong form tour, Admin tạo, sửa, ẩn và kéo thả thứ tự các chặng. Tuyến có
+   ít nhất hai điểm dừng khi xuất bản. Hà Nội → Hạ Long → Hà Nội phải hiển thị
+   đúng cả ba chặng sau khi lưu, mở lại và xuất bản.
+4. Admin có thể chọn Nha Trang, Thái Nguyên, Pù Luông và điểm vừa tạo. Tour chỉ
+   có điểm mới vẫn lưu được và đủ điều kiện lọc nếu đáp ứng các điều kiện khác.
+5. Sau xuất bản, liên kết trên Destinations mở Journeys với bộ lọc tương ứng.
+   Kết quả chỉ gồm tour công khai đúng site và điểm đến, mỗi tour xuất hiện
+   một lần. Khi chưa có tour, hiển thị trạng thái trống đúng ngôn ngữ.
+6. Ẩn hoặc đổi thứ tự cập nhật cả danh sách và bộ lọc sau khi làm mới trang.
+   Nếu có tuyến đang dùng, hiển thị các tour phụ thuộc và yêu cầu thay thế
+   trước khi ẩn điểm. Chặn xóa điểm có tham chiếu. Ẩn tuyến chỉ ẩn phần
+   trình bày hành trình, giữ các chặng để khôi phục.
+7. Kiểm cả CMS và API với tài khoản khác site, kể cả gửi ID trực tiếp.
+   Giữ URL cũ, phân loại 22 tour, sáu thẻ Home, bản nháp và lịch sử phiên bản.
+   Không suy thứ tự chặng từ danh sách tag.
+
+## Wave 1 — delivered 2026-07-24
 
 ## Current Behavior
 
@@ -20,7 +63,7 @@ As a WingSide content editor, I want every imported tour classified by its real
 destinations and travel styles so that I can filter, select, and feature tours
 consistently across Home and discovery pages.
 
-## Acceptance Criteria
+## Original acceptance criteria
 
 1. `TourProducts` supports multiple controlled destination and travel-style keys.
 2. Stable keys are stored independently from localized display labels.

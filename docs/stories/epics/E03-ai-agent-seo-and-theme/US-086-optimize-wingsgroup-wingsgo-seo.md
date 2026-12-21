@@ -1,4 +1,32 @@
-# US-086 Tối ưu SEO và hành trình tìm kiếm WingsGroup, WingsGo
+# US-086 Tối ưu SEO và hành trình tìm kiếm WingsGo, WingsGroup và WingSide
+
+## Kiểm AC1 ngày 06/12/2026
+
+06/12/2026 · AC1 hoàn tất trên production 84e19c49 (quick). Quét 290 URL trên WingsGo, WingsGroup và WingSide, gồm 71 trang nguồn từng có liên kết hỏng, không còn đích 404. Đã kiểm luồng giữ chỗ trên điện thoại và máy tính. 88 URL tiếng Anh cũ trả 404 vắng khỏi sitemap và liên kết nội bộ, ba URL chuyển hướng được giữ. Cả 21 nhóm đo sau phát hành đạt. LCP desktop trang lịch WingsGo tăng 17 ms, trong ngưỡng 131 ms. US-086 tiếp tục đang thực hiện. [Bằng chứng](../../../reviews/us086-ac12-20261205.md).
+
+## Kiểm AC1 và AC2 ngày 05/12/2026
+
+05/12/2026 · AC1/AC2, bản sửa cục bộ 32c7b82c. Trên production 595e29b2, crawl 340 URL thấy 21 đích 404 WingsGo và 29 WingSide. QA WingsGroup đạt 4/4 luồng dịch vụ và tin tức VI/EN tới Liên hệ. Còn chờ phát hành, crawl lại và duyệt nội dung theo ngôn ngữ. [Bảng đo và bằng chứng](../../../reviews/us086-ac12-20261205.md).
+
+## Sửa AC4, AC5 và AC6 ngày 04/12/2026
+
+Đã sửa metadata, H1, lọc bản dịch khỏi sitemap/hreflang và cách tải ảnh trên nhánh `fix/us086-ac456-20261204`, commit `a81b583b`. Bản QA PostgreSQL xác nhận mô tả EN của WingsGroup riêng theo trang, Privacy có H1 ở năm locale, tour và bài viết thiếu bản VI trả 404 và được loại khỏi sitemap. Build, 2.171 unit và 829 component đạt. Production tại đợt đo vẫn là `405d4d7d`. AC4/AC5 chờ kiểm sau phát hành, AC6 còn vượt ngưỡng mobile. [Hồ sơ sửa và số đo](../../../reviews/us086-ac456-20261204.md).
+
+## Phạm vi áp dụng từ ngày 03/12/2026
+
+US-086 thuộc Epic E03, dự án Core. Sáu tiêu chí nghiệm thu áp dụng theo từng website. Người kiểm ghi domain, locale, URL, bản phát hành, ngày đo và kết quả cho từng nhóm trang.
+
+| Website | Hành trình và ngôn ngữ cần kiểm |
+|---|---|
+| WingsGo · wingsgo.vn | Trang chủ → lịch khởi hành hoặc chiến dịch → tour → giữ chỗ. Kiểm nội dung VI và chính sách xử lý các URL EN cũ. |
+| WingsGroup · wingsgroup.vn | Từ trang chủ vào dịch vụ, từ Tin tức vào bài viết, từ hai luồng tới Liên hệ. Kiểm VI/EN, tiêu đề và mô tả riêng của trang Tin tức và Liên hệ, cùng đích chuyển sang website thương hiệu. |
+| WingSide · wingside.vn | Trang chủ → Journeys → tour → Contact hoặc Plan your trip. Kiểm thêm gói tour, Guide và Privacy. Đối chiếu EN, VI, IT, ES, PT theo nội dung đã xuất bản, locale đích và ngữ cảnh tour khi mở biểu mẫu. |
+
+Đo LCP, TBT, CLS và TTFB theo từng domain và loại trang ở mobile/desktop. Dùng ngưỡng AC6 và lưu riêng mọi URL chuyển hướng. [Kết quả WingsGo và WingsGroup ngày 03/12](../../../../us086-remeasure-20261203/REPORT.md) · [Mẫu mở rộng WingsGroup và WingSide](../../../../us086-three-sites-20261203/REPORT.md).
+
+## Đo lại production sau các bản vá ngày 03/12/2026
+
+Bản `405d4d7d` phục vụ 120/120 GET thành công trên sáu tuyến. Chrome 158 và Lighthouse 13.5.0 ghi LCP trung vị 5,47–7,76 giây ở 390 px, 1,20–1,69 giây ở 1.440 px. Lịch khởi hành chậm nhất trên mobile. TBT mobile trang chủ WingsGroup là 351 ms. WingsGo còn 21 URL nội bộ trả 404 (17 tour, bốn campaign). 13 đích lỗi có liên kết từ trang lịch. Hai trang Liên hệ và Tin tức tiếng Anh của WingsGroup còn trùng description. Giữ US-086 và AC6 ở trạng thái đang thực hiện. [Phạm vi, số đo từng trang và nguồn liên kết lỗi](../../../../us086-remeasure-20261203/REPORT.md).
 
 ## AC6 — Duyệt SHA 389f745f
 
@@ -145,12 +173,12 @@ high-risk
 
 ## Product Contract
 
-Khách từ tìm kiếm vào WingsGroup hoặc WingsGo gặp nội dung đúng ngôn ngữ,
+Khách từ tìm kiếm vào WingsGo, WingsGroup hoặc WingSide gặp nội dung đúng ngôn ngữ,
 thông tin liên hệ nhất quán, liên kết hoạt động và thông tin dịch vụ có căn cứ.
 Sitemap, canonical, hreflang và schema phản ánh đúng nội dung đã xuất bản của
 từng site. Tối ưu dựa trên baseline đo được, không cam kết thứ hạng.
 
-Đây là một US chung của E03, project Core, bao phủ wingsgroup.vn và wingsgo.vn.
+Đây là một US chung của E03, project Core, bao phủ wingsgo.vn, wingsgroup.vn và wingside.vn.
 Audit ngày 2026-10-24 là bằng chứng lập kế hoạch; chưa phải proof triển khai.
 
 ### Triển khai AC6 — intake 161
@@ -184,12 +212,12 @@ candidate local không đồng nghĩa nghiệm thu hiệu năng production hoặ
 
 ## Acceptance Criteria
 
-- Sửa liên kết tour và điều hướng VI/EN không còn 404.
-- Đồng bộ nội dung và trạng thái xuất bản tiếng Anh.
-- Đồng bộ hotline, mùa vụ và cam kết dịch vụ có căn cứ.
-- Chuẩn hóa metadata và liên kết bài viết WingsGroup.
-- Đồng bộ sitemap, hreflang và schema theo nội dung thật.
-- Tối ưu tốc độ tải, ảnh và kiểm chứng sau phát hành.
+- Sửa liên kết tour, dịch vụ, bài viết và điều hướng trên ba website.
+- Kiểm bản dịch, trạng thái xuất bản và chuyển ngôn ngữ từng site.
+- Đối chiếu liên hệ, mùa vụ và cam kết dịch vụ của từng thương hiệu.
+- Chuẩn hóa metadata và liên kết bài viết, dịch vụ, tour trên ba site.
+- Kiểm sitemap, canonical, hreflang và schema theo domain và locale.
+- Đo tốc độ tải, kiểm ảnh và xác minh hành trình sau phát hành trên ba website.
 
 ## Design Notes
 
@@ -200,7 +228,7 @@ AC5 tương ứng hạng mục 6; AC6 bao gồm hạng mục 7 và 8.
 
 | Hạng mục | Điều kiện hoàn thành |
 | --- | --- |
-| 1 | Crawl lại toàn bộ URL sitemap và link HTML cùng host của hai site; không còn link nội dung/điều hướng nội bộ dẫn tới 404/5xx. Sửa nguồn tạo slug tour ở trang chủ, lịch khởi hành, market và language switcher; alias cũ có redirect một bước nếu có đích tương đương thật. Không đưa mọi URL lỗi về trang chủ. |
+| 1 | Crawl lại toàn bộ URL sitemap và link HTML cùng host của cả ba website; không còn link nội dung/điều hướng nội bộ dẫn tới 404/5xx. Sửa nguồn tạo slug tour ở trang chủ, lịch khởi hành, market và language switcher; alias cũ có redirect một bước nếu có đích tương đương thật. Không đưa mọi URL lỗi về trang chủ. |
 | 2 | Các URL EN được public có main content, H1, title, description và CTA đúng tiếng Anh. Locale thiếu bản dịch phải có quy tắc ẩn/chuyển hướng/noindex rõ ràng và nhất quán với sitemap/hreflang, không xuất bản bản sao VI rồi khai báo EN. Không tự dịch điều khoản thương mại chưa được xác nhận. |
 | 3 | Thay hotline cũ trong body, FAQ và CTA bằng nguồn liên hệ đã duyệt; số phụ hợp lệ có nhãn riêng. Rà soát campaign hè 2026 tại ngày audit 2026-10-24; trang lịch sử có nhãn lưu trữ hoặc cập nhật thông tin thật, không chỉ đổi năm. Không sửa giá, lịch bay hoặc quyền lợi bằng phỏng đoán. |
 | 4 | Hai trang EN Contact và News có description riêng đúng ý định. Ba thẻ bài viết trang chủ WingsGroup dẫn bài tương ứng. Title/description theo mục đích trang; không coi giới hạn ký tự là lỗi xếp hạng tuyệt đối. |

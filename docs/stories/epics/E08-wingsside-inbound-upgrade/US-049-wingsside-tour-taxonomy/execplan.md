@@ -1,5 +1,19 @@
 # Exec Plan
 
+## Extension approved 2026-12-15 — planned, high risk
+
+1. Inventory current keys and references, including the three additions, drafts
+   and versions. Review duplicate and locale conflicts with editors.
+2. Add site-scoped catalog and optional relationships on PostgreSQL and SQLite.
+   Seed stable keys idempotently and retain old values and provenance.
+3. Implement CMS permissions and ordered stops, then enable dual-read discovery
+   and invalidate dependent caches. Preserve the six curated Home slots.
+4. Run the extension matrix in validation.md, rehearse rollback on a clone and
+   review any new-only assignments before reverting to a legacy reader.
+5. Record release evidence separately from the original batch.
+
+## Original plan
+
 ## Goal
 
 Create a governed taxonomy contract and classify the existing 22 WingSide

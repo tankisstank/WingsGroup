@@ -1,5 +1,25 @@
 # Design
 
+## Approved scope, proposed implementation — 2026-12-15
+
+Use a WingSide-scoped Destinations collection with a unique (site, key) index,
+localized name and description, image, display order and publication status.
+Reuse siteField and enforce site access on both the record and every relationship.
+Check merged updates and publication on the server, including imports and Local API.
+Enforce role checks on changed fields so a normal tour edit preserves existing stops.
+
+Extend TourProducts.routeViz.stops with a destination reference. Store the ordered
+sequence per tour, including repeats and localized label overrides. Keep the
+summary text separate. Filter by distinct destination IDs from explicit selections
+and linked stops. Resolve legacy keys through the site catalog for existing tours.
+Keep the existing label fallback and route rendering for legacy records.
+
+Invalidate affected localized pages, tour wrappers and Redis after commit.
+Use transactional dependency checks for hiding, replacement and concurrent edits.
+See [independent planning review](./planning-review-20261215.md).
+
+## Initial release
+
 ## Domain Model
 
 Extend `TourProducts` with controlled multi-value `select` fields:

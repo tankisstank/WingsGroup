@@ -1,5 +1,20 @@
 # Validation
 
+## Extension — 2026-12-15, awaiting implementation
+
+Planning review selected ordered stops on each tour. The site isolation,
+legacy eligibility, migration and cache controls are specified in design.md.
+All four proof categories for the extension are pending.
+
+| Coverage | Required evidence |
+| --- | --- |
+| Unit | Slug collisions, localized fallback, stable URLs, repeated and reordered stops, distinct filter matches |
+| Integration | Role matrix and forged cross-site references on create, partial update and publish, dependency checks, competing writes |
+| Browser | Create a new location, publish a round trip, reopen the CMS form, follow its Destinations link and verify filtered Journeys on desktop and mobile, then test hide and restore |
+| Platform | PostgreSQL upgrade and second dry run, SQLite bootstrap, draft/version parity, warm cache refresh in five locales, 22 historical mappings, Home slots, WingsGo isolation and rollback |
+
+## Original release evidence
+
 ## Required Evidence
 
 | Layer       | Required proof                                                                 |

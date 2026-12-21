@@ -45,12 +45,13 @@ architecture and avoids building a parallel site, CMS, or page builder.
 | US-046A | high-risk | implemented         | WingSide 8-page hi-fi funnel remediation                            |
 | US-047  | normal    | production released | Governed 24-record credentials catalog and reusable CMS block       |
 | US-048  | high-risk | implemented         | Eight-page hi-fi parity remediation and DOM review contract         |
-| US-049  | high-risk | production released | WingSide tour taxonomy and BestPrice 22 classification             |
+| US-049  | high-risk | extension planned | 22 tours released, CMS destinations and ordered routes approved 2026-12-15 |
 | US-050  | high-risk | production released | Real-tour Home discovery and BUG-WS-001 remediation                 |
 | US-051  | normal    | production released | WingSide homepage process-board redesign                            |
 | US-052  | high-risk | production released | WingSide credentials Proof Archive                                  |
 | US-053  | high-risk | planned             | Multilingual public-acquisition blocker remediation                 |
 | US-054  | high-risk | implemented, release pending | Guided Tour Discovery MVP                                  |
+| US-121  | normal    | implemented                  | WingSide Journeys search debounce, IME guard & quick clear |
 
 ## Current evidence
 

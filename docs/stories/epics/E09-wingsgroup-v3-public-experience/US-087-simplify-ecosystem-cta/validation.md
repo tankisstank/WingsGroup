@@ -70,3 +70,11 @@ The combined US-087/US-092 suite passed all seven scenarios. The US-087 scenario
 - Codex closure review: GO for engineering closure, no new P1/P2/P3. Existing production delta remains release8a0e470 under US088; no new production edit/deploy/push/migration or customer acceptance by this task.
 
 This supersedes the earlier browser save/read/restore open item. Harness implemented with unit/integration/E2E/platform proof1; Plane is synchronized as engineering delivery, with historical planned dates retained.
+
+## Nghiệm thu ngày 11/12/2026
+
+Chủ dự án xác nhận hoàn thành và yêu cầu đóng US-087 sau khi phát hành `6c10bc39`. Trên trang chủ và `/he-sinh-thai`, năm thương hiệu có liên kết website riêng và nút đen mở trang giới thiệu. Biên tập viên có thể đặt nhãn riêng cho nút đen. Với trường trống, bản VI hiển thị “Chi tiết về [thương hiệu]”.
+
+Kiểm tra công khai đạt 10/10 tổ hợp trang và thương hiệu, 18/18 nhóm hiệu năng. Ngoại lệ TBT mobile của trang chủ chỉ áp dụng cho phép đo nội bộ trước khi chạy thử. Migration `20261211_120000_ecosystem_cta_intro_label` đã hoàn thành. Chưa thử lưu nhãn qua giao diện CMS production. Bản quay lui là `a1ea7474`.
+
+Bằng chứng tại worktree phát hành `wingsgroup-f6ad83e3-hotfix/proof/`: `intro-public.json`, `intro-label-qa/public-after-gate.json`, `intro-migration-live.log` và `intro-trial.log`.

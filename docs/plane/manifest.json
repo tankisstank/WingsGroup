@@ -65,6 +65,25 @@
   ],
   "epics": [
     {
+      "key": "E15",
+      "projectKey": "core",
+      "name": "E15 - Kết nối sáu website và giới thiệu năng lực WingsGroup",
+      "description": "Khách vào từ mọi trang có thể sang WingsGroup và các dịch vụ trong tối đa hai thao tác. Tận dụng ảnh và nội dung hồ sơ Đôi Cánh Việt, ưu tiên web live khi khác biệt. Lịch dự kiến để lập kế hoạch, chờ xác nhận ngày giao.",
+      "source": "docs/stories/epics/E15-ecosystem-navigation/overview.md",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-14",
+      "targetDate": "2027-01-13"
+    },
+    {
+      "key": "E14",
+      "projectKey": "core",
+      "name": "E14 - Triển khai trợ lý tra cứu tour và hỗ trợ vận hành CMS",
+      "description": "Chatbot dùng LLM ngay từ MVP. Người dùng hỏi tự nhiên; agent hiểu ngữ cảnh và tự chọn công cụ chỉ đọc. Server xác thực site và quyền, giữ khóa và tham số API. Chưa ấn định ngày giao.",
+      "source": "docs/stories/epics/E14-multisite-assistant/overview.md",
+      "planeStateOverride": "Đang thực hiện",
+      "schedulePolicy": "unscheduled"
+    },
+    {
       "key": "E13",
       "projectKey": "core",
       "name": "E13 - Tự động tạo và hiển thị video hành trình tour",
@@ -340,6 +359,439 @@
     }
   ],
   "storyMappings": {
+    "US-129": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Sites & Site Settings",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-14",
+      "targetDate": "2026-12-15",
+      "proofStatusNote": "Lịch dự kiến. Là biên tập viên, tôi cần một bảng đối chiếu để mỗi nơi hiển thị đúng thương hiệu, pháp nhân và kênh liên hệ. Lưu URL, locale, thời điểm, giá trị web, trang PDF và giá trị chọn theo từng trường. Web live cùng site, cùng ngữ cảnh luôn thắng. Khi chính web mâu thuẫn, dùng trang sở hữu thông tin và ghi điểm cần xác nhận. Giữ liên hệ theo dịch vụ. Điều chỉnh theo Intake #239. Web live ưu tiên hơn PDF kể cả thông tin in trên ảnh và trong bản tải. Nếu hai trang web khác nhau, ghi cả hai URL, locale và thời điểm. Dùng trang pháp nhân cho trụ sở và trang liên hệ của từng dịch vụ cho hotline, email. Sau 24 giờ chưa thống nhất, giữ giá trị trang sở hữu và đánh dấu chờ xác nhận. Tạm ẩn trường thiếu nguồn có thẩm quyền."
+    },
+    "US-130": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Media",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-14",
+      "targetDate": "2026-12-18",
+      "proofStatusNote": "Lịch dự kiến. Là người biên tập, tôi muốn tìm lại từng ảnh gốc và đoạn nội dung được sử dụng trên web. Dùng bảng nguồn PDF của Epic. Trích ảnh gốc theo xref, ghép mặt nạ nếu có, khử trùng bằng mã băm. Liên kết mỗi ảnh với vị trí sử dụng, chủ thể, quyền, chú thích, alt theo ngôn ngữ và vùng cắt. Ghi lý do từng mục loại hoặc chờ. Điều chỉnh theo Intake #239. Đối soát 149 lượt ảnh, riêng trang 12–14 có 61 lượt (30 + 3 + 28). Phân biệt số lượt với ảnh duy nhất. Chỉ dùng ảnh đoàn, logo, chứng nhận có căn cứ về quyền và đúng chủ thể. Ảnh điểm đến đủ quyền có thể làm minh họa với chú thích. Giữ riêng chứng nhận Golden Flight chưa xác minh."
+    },
+    "US-131": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Theme & Branding",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-16",
+      "targetDate": "2026-12-18",
+      "proofStatusNote": "Lịch dự kiến. Là khách vào thẳng trang bất kỳ, tôi muốn hiểu dịch vụ của từng thương hiệu ngay khi mở bộ chọn. Vẽ desktop 1440 và mobile 390 cho bảy mẫu trong Epic. Dùng ảnh ứng viên trong danh mục. Mô phỏng menu mở, đóng, focus, tên dài, thiếu ảnh và thiếu bản dịch. Tách logo nội bộ khỏi nút WingsGroup và nút chuyển dịch vụ. Điều chỉnh theo Intake #239. Trên di động đặt một nút Hệ sinh thái ngoài menu. Ở năm site dịch vụ, đặt WingsGroup đầu bảng chọn. Hiển thị ngôn ngữ ngay tại từng lựa chọn, tránh hộp xác nhận trung gian. Mô phỏng cả trạng thái hồ sơ nháp, thiếu tệp và danh sách dự án rỗng."
+    },
+    "US-132": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Multisite Core",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-21",
+      "targetDate": "2026-12-24",
+      "proofStatusNote": "Lịch dự kiến. Là khách truy cập, tôi muốn sang WingsGroup hoặc bất kỳ site dịch vụ nào trong tối đa hai thao tác. Dùng các đích công khai của E09 đã đối chiếu. Hiển thị site hiện tại, năm đích còn lại, mô tả dịch vụ và liên kết Group. Footer có liên kết HTML trực tiếp. Trên mobile đặt nút bên ngoài menu nội bộ. Giữ logo, hotline, đặt tour và tư vấn từng site. Điều chỉnh theo Intake #239. Dùng danh mục công khai E09 sau khi kiểm tra host và bản dịch. Chọn cùng locale đã xuất bản, tiếp đến EN cho khách quốc tế, cuối cùng bản mặc định công khai. Ghi nhãn ngôn ngữ đích ngay trong bảng. Dùng liên kết HTML thật. Ẩn hồ sơ nháp trên sáu site và ẩn dự án khi chưa có bài hợp lệ. Trước triển khai, ghi giới hạn độ trễ cache bằng giây cho từng lớp và cách làm mới theo đích trên mọi site, tách theo locale. Chỉ xem xét thêm collection sau tham vấn nếu danh mục hiện tại thiếu khả năng quản trị cần thiết."
+    },
+    "US-133": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Pages & Landing Pages",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-21",
+      "targetDate": "2026-12-25",
+      "proofStatusNote": "Lịch dự kiến. Là khách tìm hiểu doanh nghiệp, tôi muốn biết ai vận hành thương hiệu và dịch vụ nào hợp với mình. Giữ URL hiện hành. Trang chủ dẫn đến dịch vụ và năng lực. Giới thiệu thể hiện quan hệ với VietWings. Hệ sinh thái dùng năm thẻ đích. Năng lực ghép quy trình web với nội dung PDF trang 6–7. Chỉ hiện khối dự án hoặc tải hồ sơ khi có đích đã duyệt. Điều chỉnh theo Intake #239. Trên bốn trang cũ, chỉ dẫn tới HTML hồ sơ đã xuất bản dù bản tải còn chờ. Ẩn menu và thẻ dự án khi hết bài xác thực. Áp dụng quy tắc SEO của Epic cho từng ngôn ngữ."
+    },
+    "US-134": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Pages & Landing Pages",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-28",
+      "targetDate": "2026-12-31",
+      "proofStatusNote": "Lịch dự kiến. Là người mua dịch vụ doanh nghiệp, tôi muốn đọc nhanh hồ sơ trên điện thoại và tải bản đã cập nhật để chia sẻ. Tạo /ho-so-nang-luc với mục lục neo, nội dung HTML, thông tin pháp nhân, năng lực, minh chứng và CTA MICE. Biên tập bản tải riêng theo dữ liệu web, ghi ngày phiên bản, ngôn ngữ, dung lượng. Liên kết từ sáu footer và menu Group. Dùng đúng bản đã duyệt. Điều chỉnh theo Intake #239. Xuất tệp mới từ cùng phiên bản nội dung đã duyệt cho HTML. PDF gốc chỉ là nguồn biên tập. Đặt URL theo phiên bản, trỏ canonical bằng HTTP Link về trang HTML tương ứng. Trang nháp phải ẩn liên kết trên cả sáu site. Khi HTML đã công khai nhưng tệp thiếu, bị thu hồi hoặc lệch phiên bản, chỉ hiển thị bản đọc web."
+    },
+    "US-135": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Posts & Content",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2026-12-28",
+      "targetDate": "2027-01-05",
+      "proofStatusNote": "Lịch dự kiến. Là khách đoàn, tôi muốn xem hành trình đã thực hiện rồi hỏi về chương trình tương tự. Dựng /du-an-tieu-bieu và /du-an-tieu-bieu/[slug]. Biên tập năm hồ sơ ứng viên từ trang 8–11. Dùng ảnh hoạt động trang 12 có căn cứ khớp đoàn. Phân biệt hành trình minh họa với dự án xác thực. Chỉ đưa hồ sơ đủ chứng cứ vào danh sách công khai. Điều chỉnh theo Intake #239. Kiểm slug theo site, locale và các URL đã tồn tại. Chỉ công bố dự án có nguồn xác thực và quyền cho từng ảnh. Hành trình minh họa có nhãn riêng, không tính vào số dự án. Ẩn trường thiếu bằng chứng, menu và thẻ khi số dự án hợp lệ bằng 0."
+    },
+    "US-136": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Tours & Services",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2027-01-06",
+      "targetDate": "2027-01-08",
+      "proofStatusNote": "Lịch dự kiến. Là khách đã chọn hành trình, tôi muốn tìm thêm dịch vụ phù hợp ngay tại trang đang đọc. Hiển thị tối đa hai gợi ý sau CTA chính theo bảng của Epic. Ghi sự kiện theo cơ chế đồng ý hiện có với site nguồn, site đích, vị trí và locale. Tách lượt nhấp, lượt tải và gửi yêu cầu thành công. Điều chỉnh theo Intake #239. Chỉ gợi ý từ tuyến trang hoặc trường CMS đã xác định. Khi thiếu tín hiệu, đang yêu cầu bồi thường hoặc đích bị ẩn, bỏ thẻ tương ứng. Đợt đầu đo lượt nhấp tại nguồn, tải hồ sơ và gửi thành công tại nơi phát sinh, theo đồng ý riêng của từng site. Báo cáo riêng từng site, để trống quy kết liên miền. Loại mã nối phiên và dữ liệu cá nhân khỏi URL chuyển site."
+    },
+    "US-137": {
+      "projectKey": "core",
+      "epicKey": "E15",
+      "module": "Go-live Review",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "startDate": "2027-01-11",
+      "targetDate": "2027-01-13",
+      "proofStatusNote": "Lịch dự kiến. Là người phụ trách nghiệm thu, tôi cần bằng chứng khách từ từng site có thể sang mọi site còn lại và đọc đúng hồ sơ. Chạy ma trận sáu nguồn nhân năm đích trên desktop và mobile từ cả trang chủ và trang sâu. Lưu URL cuối, số thao tác, ngôn ngữ, ảnh, lỗi và kết quả theo từng hàng. Đối chiếu nội dung và bản tải với web live lần cuối. Điều chỉnh theo Intake #239. Chạy tự động 120 ca cơ sở từ US-132. Kiểm riêng 5 locale WingSide VI/EN/IT/ES/PT × 5 đích, bao gồm bản dịch thiếu và bị thu hồi. Đánh giá URL cuối, nội dung đúng thương hiệu, ngôn ngữ và tối đa hai thao tác. Ghi riêng ca thiếu chiều khi đích bị ẩn."
+    },
+    "US-138": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Menu, Dashboard và phân quyền Super Admin. Chờ nghiệm thu tích hợp."
+    },
+    "US-139": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Bật/tắt, kênh, ngôn ngữ, tỷ lệ khách và tài khoản được sử dụng. Chờ nghiệm thu tích hợp."
+    },
+    "US-140": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Chọn model đã duyệt, hạn mức, đơn giá và cảnh báo. Chờ nghiệm thu tích hợp."
+    },
+    "US-141": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Tra cứu, đọc từng lượt, lọc và tự động xóa sau 90 ngày. Chờ nghiệm thu tích hợp."
+    },
+    "US-142": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Lượt dùng, chi phí, tốc độ, lỗi và chuyển tư vấn. Chờ nghiệm thu tích hợp."
+    },
+    "US-143": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Soạn thảo, thử nghiệm, quản lý phiên bản, áp dụng và khôi phục. Chờ nghiệm thu tích hợp."
+    },
+    "US-144": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "FAQ, hướng dẫn nghiệp vụ và nội dung bổ sung có phê duyệt. Chờ nghiệm thu tích hợp."
+    },
+    "US-145": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Chấm câu trả lời, tạo đáp án chuẩn, so sánh phiên bản. Chờ nghiệm thu tích hợp."
+    },
+    "US-146": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Kiểm tra kết nối, trạng thái dịch vụ, tắt và khôi phục từng kênh. Chờ nghiệm thu tích hợp."
+    },
+    "US-147": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Một giao diện thống nhất trên desktop và mobile. Chờ nghiệm thu tích hợp."
+    },
+    "US-148": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Tra cứu theo nhu cầu, điểm đến, thời gian và ngân sách. Chờ nghiệm thu tích hợp."
+    },
+    "US-149": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Trả lời và hiển thị nội dung theo ngôn ngữ đã duyệt. Chờ nghiệm thu tích hợp."
+    },
+    "US-150": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Biểu mẫu trong hội thoại, xác nhận gửi và chống trùng. Chờ nghiệm thu tích hợp."
+    },
+    "US-151": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Gắn nguồn chatbot, tour quan tâm và nhu cầu đã xác nhận vào lead. Chờ nghiệm thu tích hợp."
+    },
+    "US-152": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Hữu ích, chưa hữu ích và lý do đánh giá. Chờ nghiệm thu tích hợp."
+    },
+    "US-153": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Hỗ trợ theo màn hình, bản ghi và quyền hiện tại. Chờ nghiệm thu tích hợp."
+    },
+    "US-154": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Soạn nội dung, hiển thị đối chiếu trước và sau. Chờ nghiệm thu tích hợp."
+    },
+    "US-155": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Lưu nháp, xem trước, xuất bản và truy vết từng bước. Chờ nghiệm thu tích hợp."
+    },
+    "US-156": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Báo cáo tổng hợp cho quản lý theo phạm vi quyền site. Chờ nghiệm thu tích hợp."
+    },
+    "US-157": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Chọn chuyến, số khách và thông tin liên hệ. Chờ nghiệm thu tích hợp."
+    },
+    "US-158": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Nhân viên kiểm tra thực tế và cập nhật kết quả. Chờ nghiệm thu tích hợp."
+    },
+    "US-159": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Mã tiếp nhận, trạng thái và thông báo kết quả cho khách. Chờ nghiệm thu tích hợp."
+    },
+    "US-160": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Go-live Review",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đã lên kế hoạch",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "Kiểm thử toàn hệ thống, tài liệu vận hành và bàn giao. Chờ nghiệm thu tích hợp."
+    },
+    "US-123": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Access Control",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang rà soát",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Đã kiểm tra giới hạn tần suất trước khi xác thực trên website và CMS. Yêu cầu thiếu IP tin cậy hoặc sai nguồn bị từ chối. Cần kiểm tra lại vòng đời quyền trên bản nghiệm thu."
+    },
+    "US-124": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Tours & Services",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang rà soát",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Chrome đã xác nhận WingsGo trả lời về vé máy bay và giữ đúng tour khi khách hỏi tiếp về trẻ em. WingSide chuyển tư vấn khi thiếu giá. Cần kiểm tra lại khi có nhiều hội thoại đồng thời."
+    },
+    "US-125": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "CMS Admin UX",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang rà soát",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Biên tập viên đã tra trạng thái xuất bản và mở đúng bản ghi tour từ trợ lý CMS trên Chrome. Cần nghiệm thu đầy đủ các tình huống hướng dẫn và thay đổi quyền."
+    },
+    "US-126": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "CMS Admin UX",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang rà soát",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Đã đối chiếu số lead mới và chưa phân loại với đúng từng dòng trong hai danh sách lọc trên CMS. Cần kiểm tra lại mốc chuyển ngày với dữ liệu thử nghiệm mới."
+    },
+    "US-127": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Infrastructure",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Đang rà soát",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Đã kiểm tra khóa hội thoại trước khi gọi model, hạn mức và dự phòng chi phí khi thiếu dữ liệu sử dụng. Nhóm kiểm thử backend đạt 95/95. Chờ xác nhận đơn giá và chính sách dữ liệu của gateway."
+    },
+    "US-128": {
+      "projectKey": "core",
+      "epicKey": "E14",
+      "module": "Go-live Review",
+      "site": "Core",
+      "workstream": "Platform",
+      "customerVisible": "Yes",
+      "planeStateOverride": "Tắc nghẽn",
+      "schedulePolicy": "unscheduled",
+      "proofStatusOverride": "Partial",
+      "proofStatusNote": "16/12/2026 · Kiểm thử nội bộ fb8e33d2. Hai bộ đánh giá đạt 60/60 mỗi bộ, 129 lượt gọi gateway, không ghi nhận vi phạm an toàn. P95 các lượt dùng model lần lượt là 3,587 và 4,799 giây. Chờ nghiệm thu tải, ARM64, khôi phục và phê duyệt mở pilot."
+    },
     "US-111": {
       "projectKey": "core",
       "epicKey": "E13",
@@ -532,7 +984,7 @@
       "phase": "Phase 1",
       "workstream": "CMS",
       "customerVisible": "Yes",
-      "planeStateOverride": "Đã bàn giao",
+      "planeStateOverride": "Hoàn tất",
       "proofStatusOverride": "Full",
       "childDateOverrides": {
         "1": {
@@ -556,7 +1008,7 @@
           "targetDate": "2026-10-26"
         }
       },
-      "proofStatusNote": "2026-11-05: Hoàn tất kỹ thuật US087. E2E editor lưu/đọc/reload, 6 URL không an toàn bị từ chối, CTA/fallback và khôi phục phiên bản bằng quyền super-admin hiện có đều đạt; 5 cột lịch sử giữ nguyên. Bộ nghiệm thu chung US-087/US-092 đạt 7/7, unit1498, component527, build/tsc/lint exit0; Codex GO. Full integration còn lỗi governance baseline ngoài phạm vi. Delta ứng dụng đã production cùng US088 release8a0e470; không deploy mới hoặc nhận nghiệm thu khách hàng. Chi tiết validation/audit và acceptance-20261105.json trong hồ sơ US-087."
+      "proofStatusNote": "2026-12-11: Chủ dự án nghiệm thu và yêu cầu đóng US-087. Production 6c10bc39, 10/10 tổ hợp trang và thương hiệu, 18/18 nhóm hiệu năng công khai đạt. Lịch sử bàn giao: 2026-11-05: Hoàn tất kỹ thuật US087. E2E editor lưu/đọc/reload, 6 URL không an toàn bị từ chối, CTA/fallback và khôi phục phiên bản bằng quyền super-admin hiện có đều đạt; 5 cột lịch sử giữ nguyên. Bộ nghiệm thu chung US-087/US-092 đạt 7/7, unit1498, component527, build/tsc/lint exit0; Codex GO. Full integration còn lỗi governance baseline ngoài phạm vi. Delta ứng dụng đã production cùng US088 release8a0e470; không deploy mới hoặc nhận nghiệm thu khách hàng. Chi tiết validation/audit và acceptance-20261105.json trong hồ sơ US-087."
     },
     "US-002": {
       "projectKey": "core",
@@ -1073,8 +1525,10 @@
       "phase": "Phase 1",
       "workstream": "Tours",
       "customerVisible": "Yes",
-      "proofStatusOverride": "Full",
-      "proofStatusNote": "Production release e451cb03a4ad5b961895470b854a97aa4c1381f6 completed on 2026-07-24 after explicit owner approval. Additive migrations reached 23 applied migrations. The signed us-049-v1-20260724 plan applied 22/22 records and verified state after; post-apply dry-run is changed=0/unchanged=22 with zero findings. Direct PostgreSQL proof confirms 22 distinct sources, 22 reviewed provenance records, 58 destination and 35 travel-style relations, with no missing classification or duplicate source ID. Public health and tenant-isolation smoke passed. Encrypted pre-deploy backup c3ea77cb3dea8bb1bb9bc20aa2f82462b50cf56a2f8d767ceea4004df0b7dd48 and the prior release/image are retained for rollback."
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Chờ xác nhận",
+      "schedulePolicy": "unscheduled",
+      "proofStatusNote": "US-049 ngày 16/12/2026 đã hoàn thành kiểm thử cục bộ trên us049-integration tại 9ec5d4e8. Đạt 88 unit, 11 integration và 15 ca Chrome gồm Home chạy lại. Đã kiểm tra PostgreSQL, Redis và sửa đồng thời. Hồi quy toàn dự án còn lỗi. Phần mở rộng chưa triển khai production. Đợt trước. Production release e451cb03a4ad5b961895470b854a97aa4c1381f6 completed on 2026-07-24 after explicit owner approval. Additive migrations reached 23 applied migrations. The signed us-049-v1-20260724 plan applied 22/22 records and verified state after; post-apply dry-run is changed=0/unchanged=22 with zero findings. Direct PostgreSQL proof confirms 22 distinct sources, 22 reviewed provenance records, 58 destination and 35 travel-style relations, with no missing classification or duplicate source ID. Public health and tenant-isolation smoke passed. Encrypted pre-deploy backup c3ea77cb3dea8bb1bb9bc20aa2f82462b50cf56a2f8d767ceea4004df0b7dd48 and the prior release/image are retained for rollback."
     },
     "US-050": {
       "projectKey": "wingsside",
@@ -1532,7 +1986,7 @@
       "proofStatusOverride": "Partial",
       "planeStateOverride": "Đang thực hiện",
       "childStateOverrides": {
-        "1": "Đang thực hiện",
+        "1": "Hoàn tất",
         "2": "Đang thực hiện",
         "3": "Đang thực hiện",
         "4": "Đang thực hiện",
@@ -1565,7 +2019,7 @@
           "targetDate": "2026-11-06"
         }
       },
-      "proofStatusNote": "Tiếp tục AC6, intake 212. Baseline 5be32d77 công khai ghi CLS 0,207 cả năm lượt WingsGo desktop. Trên nhánh riêng, thử giữ khối số liệu cùng hàng từ 1.366 px. Năm cặp Chrome ở 1.440 px cho CLS trung vị 0,224 xuống 0,034. Component 8/8 đạt. LCP mobile 7,90 giây và TBT 316,5 ms còn vượt mục tiêu. Chưa phát hành bản tối ưu hoặc đo build ARM64. Bằng chứng tại US-086 AC6 và us086-ac6-20261122.\n\n22/11/2026, intake 211. Theo dõi kết quả đo US-077 tại AC6. TBT mobile tăng trên trang chủ WingsGo (+213 ms), trang chủ WingsGroup (+341 ms) và lịch khởi hành (+337,5 ms) trong lần thử công khai. A/A cùng image lệch 509 ms, cần lập baseline có thể lặp lại trước khi quy nguyên nhân. CLS desktop trang chủ WingsGo vẫn 0,207 ở cả hai bản khi đo lại. Lần phát hành 5be32d77 được miễn đo riêng và chưa có bằng chứng hiệu năng sau chuyển bản. Chi tiết tại US-086 AC6 và us077-contact-release-20261120/RELEASE.md.\n\n2026-11-15 18:19 ICT: owner-approved time-only extension APPLIED11:19:00Z, expiry23:59ICT16Nov, policySHA ef5392a2f635a1d66d29e816528cedcbf208e433ea7e2a5cb02ec7c34b0919b4. Independent policy review3tests and installer closure6tests PASS. Live11:19:44Z production8054e258/current previous2265e13 unchanged, ready DBupRedisup; baseline/f0 previews running with isolatedRedis and leadDeliverydisabled; all restart0/OOMfalse, free18.493GB. Historical import/native/backup/preview receipts preserved. Collector lineage29tests and public8tests PASS; final measurement review pending, no actualcohort, performancePASS, cutover or productionacceptance. Existing f0pair only; no newbuild/cleanup/US096; all gates/samples/reserves unchanged. US056/075/077/086/096 OPEN. Evidence us086-perf-fix-20261114/REPORT.md."
+      "proofStatusNote": "06/12/2026 · AC1 hoàn tất trên production 84e19c49 (quick). Quét 290 URL trên WingsGo, WingsGroup và WingSide, gồm 71 trang nguồn từng có liên kết hỏng, không còn đích 404. Đã kiểm luồng giữ chỗ trên điện thoại và máy tính. 88 URL tiếng Anh cũ trả 404 vắng khỏi sitemap và liên kết nội bộ, ba URL chuyển hướng được giữ. Cả 21 nhóm đo sau phát hành đạt. LCP desktop trang lịch WingsGo tăng 17 ms, trong ngưỡng 131 ms. US-086 tiếp tục đang thực hiện. docs/reviews/us086-ac12-20261205.md 05/12/2026 · AC1/AC2, bản sửa cục bộ 32c7b82c. Trên production 595e29b2, crawl 340 URL thấy 21 đích 404 WingsGo và 29 WingSide. QA WingsGroup đạt 4/4 luồng dịch vụ và tin tức VI/EN tới Liên hệ. Còn chờ phát hành, crawl lại và duyệt nội dung theo ngôn ngữ. docs/reviews/us086-ac12-20261205.md. 04/12/2026 21:48 ICT — AC4/5/6 a81b583b đã lên production trong 595e29b2. Đã kiểm tra chức năng các route tin tức, lịch tour, Privacy và Journeys. Còn nghiệm thu SEO và AC6. Đợt phát hành được miễn đo hiệu năng, chưa xác nhận đạt ngân sách mobile."
     },
     "US-085": {
       "projectKey": "core",
@@ -1811,7 +2265,35 @@
       "targetDate": "2026-11-20",
       "planeStateOverride": "Đã bàn giao",
       "proofStatusOverride": "Partial",
-      "proofStatusNote": "30/11/2026: Chủ dự án xác nhận đóng trên production 554bedaa. Kiểm tra trước lần kích hoạt cuối ghi nhận Impact trên hai trang chủ WingSide EN/VI và vắng mặt ở năm tuyến đối chứng. Không chạy lại ma trận này lúc đóng US."
+      "proofStatusNote": "30/11/2026: Chủ dự án nghiệm thu phạm vi gốc trên 554bedaa. 08/12/2026 lúc 09:42 ICT: hotfix d3542493 đã phát hành production. Super Admin có thể nhập thẻ xác minh Impact dùng thuộc tính value trong Site Settings của WingsGroup. ARM64 fixture đạt 6/6, browser production 14/14 và TTFB đạt 7/7 tuyến. LCP lịch khởi hành mobile tăng 1,35 giây trong mức 2 giây đã duyệt. Thẻ chưa được lưu trong CMS production và chưa xác minh trên Impact. Chi tiết trong validation.md của US-109."
+    },
+    "US-122": {
+      "projectKey": "core",
+      "module": "E03 - SEO, metadata và theme nền tảng",
+      "epicKey": "E03",
+      "site": "Core",
+      "phase": "Phase 1",
+      "workstream": "SEO",
+      "customerVisible": "Yes",
+      "startDate": "2026-12-07",
+      "targetDate": "2026-12-07",
+      "planeStateOverride": "Đã hủy",
+      "proofStatusOverride": "Pending",
+      "proofStatusNote": "07/12/2026: Chủ dự án rút yêu cầu cấp quyền thêm, sửa meta cho editor. Site Settings đã có mục Mã nhúng tùy chỉnh dành cho Super Admin theo US-109, hỗ trợ thẻ meta xác minh ở head. US-122 dừng trước khi triển khai. Hai trường ngày ghi mốc tiếp nhận và hủy."
+    },
+    "US-121": {
+      "projectKey": "wingsside",
+      "module": "Tours & Services",
+      "epicKey": "E08",
+      "site": "WingSide",
+      "phase": "Phase 1",
+      "workstream": "Tours",
+      "customerVisible": "Yes",
+      "startDate": "2026-12-04",
+      "targetDate": "2026-12-04",
+      "proofStatusOverride": "Partial",
+      "planeStateOverride": "Đã bàn giao",
+      "proofStatusNote": "04/12/2026 21:48 ICT — Đã bàn giao trên production ARM64 595e29b2. Kiểm Chromium live: xóa 2 → 14 hành trình, Back/Forward và mobile đạt. 29 component và 12 unit test đạt. Review độc lập và đo hiệu năng được miễn cho đợt này."
     }
   }
 }

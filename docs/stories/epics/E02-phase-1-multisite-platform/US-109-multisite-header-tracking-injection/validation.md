@@ -68,3 +68,12 @@ R5 ngày 30/11/2026 áp dụng ngoại lệ tối đa 8,507 ms cho TTFB trung v�
 ## Bàn giao production ngày 30/11/2026
 
 Kiểm tra trước lần kích hoạt cuối ghi nhận Impact trên hai trang chủ WingSide EN/VI và vắng mặt ở năm tuyến đối chứng. Không chạy lại ma trận này lúc đóng US. Chủ dự án xác nhận phát hành thành công và yêu cầu đóng US-109. [Biên bản bàn giao](../../../../releases/closure-554bedaa.md).
+
+## Hotfix xác minh Impact cho WingsGroup ngày 08/12/2026
+
+- Production xác nhận `PRODUCTION_ACCEPTED` lúc 09:42:20 ICT cho release `release-us109-d354249358fa-20261208-lcp2000`, source `d354249358fa4791f7c62e185fb310f01204fdb6`. Bản rollback là `84e19c49`. Readiness `ready`, PostgreSQL và Redis `up`, lead delivery `configured`. Hotfix không có migration.
+- Hotfix chấp nhận thuộc tính `value` có giá trị cho đúng tên `impact-site-verification` trong `<head>`. Quyền vẫn giới hạn ở `super-admin`. Unit, TypeScript, lint và E2E đã đạt trên bản ứng viên. Fixture image ARM64 đạt 6/6, xác nhận đúng thẻ trong HTML trang chủ WingsGroup, vắng ở trang con, WingsGo và hai chế độ preview.
+- Hai lần phát hành đầu rollback sau kiểm tra hiệu năng công khai. Lần phát hành cuối thu 140 mẫu TTFB và 72 báo cáo Lighthouse, cả 14 lượt kiểm browser HTTPS đều đạt. LCP mô phỏng lịch khởi hành mobile từ 6.080 lên 7.434 ms, tăng 1.353 ms trong giới hạn +2.000 ms đã duyệt. Desktop tăng 388 ms trong ngoại lệ +495 ms đã duyệt trước đó. Các giới hạn còn lại giữ theo biên bản ngoại lệ. Herdr đã rà soát gói kích hoạt v9.
+- Smoke production kiểm tra đúng build, trang đăng nhập Site Settings #14 và HTML công khai. Trang chủ WingsGroup có 0 thẻ Impact vì cấu hình chưa được lưu trong CMS production. Chưa thực hiện xác minh tên miền trong hệ thống Impact.
+
+[Biên bản vận hành](../../../../../us109-impact-meta-value-20261207/artifacts/us109-impact-release/STATUS.md) · [Số đo công khai](../../../../../us109-impact-meta-value-20261207/artifacts/us109-impact-release-lcp-2000/public-final-comparison.json) · [Rà soát Herdr](../../../../../us109-impact-meta-value-20261207/artifacts/us109-impact-release-lcp-2000/herdr-activation-review-v9.md)

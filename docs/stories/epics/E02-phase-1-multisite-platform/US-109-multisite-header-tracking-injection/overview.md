@@ -2,7 +2,11 @@
 
 ## Status
 
-Đã bàn giao ngày 30/11/2026 theo xác nhận của chủ dự án. Production chạy ‘554bedaa’. Kiểm tra trước lần kích hoạt cuối ghi nhận Impact trên hai trang chủ WingSide EN/VI và vắng mặt ở năm tuyến đối chứng. Không chạy lại ma trận này lúc đóng US.
+Phạm vi US-109 đã được chủ dự án nghiệm thu ngày 30/11/2026 trên bản `554bedaa`. Hotfix ngày 08/12/2026 đã được phát hành lên production ở bản `d3542493`, bổ sung hỗ trợ thẻ xác minh Impact dùng thuộc tính `value`. Xem [kiểm chứng production](validation.md#hotfix-xác-minh-impact-cho-wingsgroup-ngày-08122026).
+
+Chỉ `super-admin` quản lý mục **Mã nhúng tùy chỉnh** trong Site Settings. Với WingsGroup, mở Site Settings #14, bật mã nhúng tùy chỉnh và tạo một mục riêng. Đặt **Name** là `impact-site-verification`, **Content** là `<meta name='impact-site-verification' value='MÃ_XÁC_MINH'>`, **Position** là `head`, **Scope** là `homepage-only` và bật **Is Active**. Dùng mã do Impact cấp, rồi kiểm tra HTML công khai của trang chủ sau khi lưu. Khi cần gỡ thẻ, tắt riêng mục đó.
+
+Tại thời điểm kiểm chứng phát hành, thẻ chưa được lưu trong CMS production. Yêu cầu cấp quyền cho editor đã được rút trong [US-122](../../E03-ai-agent-seo-and-theme/US-122-editor-custom-meta-tags/overview.md).
 
 ### Lịch sử trước khi bàn giao
 
@@ -47,7 +51,7 @@ Ngày 20/11/2026, phát sinh yêu cầu đăng ký dịch vụ đối tác affil
 - Project `core` / Nền tảng lõi WingsGroup; Epic `E02`.
 - Module `E02 - Nền tảng multisite giai đoạn 1`; workstream `Platform`; label `feature`.
 - Owner `c0508g`; reviewer và liên kết dependency Plane để trống vì chưa chỉ định.
-- Harness `planned`; Plane `Kế hoạch`; proof `unit/integration/e2e/platform = 0/0/0/0`.
+- Harness `implemented`; Plane `Đã bàn giao`. Xem ma trận Harness và `validation.md` để theo dõi từng lớp kiểm chứng.
 - Ngày checkpoint `2026-11-20`. Start/target trên Plane cùng ngày checkpoint phục vụ tracking.
 
 ## Acceptance Criteria
